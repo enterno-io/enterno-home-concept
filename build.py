@@ -71,7 +71,7 @@ CHANNELS = [
     ('splunk', 'Splunk On-Call', 'Splunk On-Call'), ('sprite:smartphone', 'Push-уведомления', 'Push notifications'),
     ('sprite:plug', 'Вебхук с HMAC', 'Webhook with HMAC'),
 ]
-VIA = [('zapier', 'Zapier'), ('make', 'Make'), ('n8n', 'n8n'), ('mattermost-icon', 'Mattermost'), ('opsgenie', 'Opsgenie')]
+VIA = [('zapier', 'Zapier'), ('make', 'Make'), ('n8n', 'n8n'), ('mattermost-icon', 'Mattermost')]
 SOCIAL = [('telegram', 'Telegram', '@enterno_io', 'https://t.me/enterno_io'),
           ('vk', 'ВКонтакте', 'vk.ru/enterno_io', 'https://vk.ru/enterno_io'),
           ('dzen', 'Дзен', 'dzen.ru/enterno_io', 'https://dzen.ru/enterno_io')]
@@ -134,13 +134,15 @@ T = {
               ('32.7', 1, ' тыс.', 'запросов к API за все время'),
               ('69', 0, '', 'бесплатных инструментов диагностики')],
         live_src='На сайте цифры берутся из базы раз в 5 минут. В концепте — значения с живой главной на 15.12.2026.',
-        why=[('gift', 'Бесплатно', 'Базовые проверки без регистрации, 10 мониторов навсегда и без карты.'),
-             ('zap', 'Быстро', 'Результат за секунды. Серверы в России, минимальная задержка для Рунета.'),
-             ('sparkles', 'AI-диагноз и готовое ТЗ', 'AI объясняет причину каждой проблемы и пишет задачу для разработчика с готовым кодом.'),
+        why=[('gift', '10 мониторов бесплатно', 'Проверки без регистрации и 10 мониторов раз в 5 минут навсегда. Карта не нужна.'),
+             ('zap', 'До 12 точек проверки', 'Результат за секунды. На «Штурмане» сайт проверяется из 12 точек, данные хранятся в России.'),
+             ('sparkles', 'AI-диагноз и готовое ТЗ', 'YandexGPT объясняет причину каждой проблемы и пишет задачу для разработчика с готовым кодом.'),
              ('code', 'API, вебхуки и MCP', 'REST API для автоматизации, вебхуки с HMAC-подписью, MCP-сервер для AI-ассистентов.'),
-             ('bell', 'Мониторинг 24/7', 'Сбои, скорый конец SSL и домена: сообщим в Telegram, Битрикс24 и еще 10 каналов.'),
+             ('bell', 'Мониторинг 24/7', 'Проверка до раза в минуту. Сбой, конец SSL или домена: сообщим в Telegram, Битрикс24 и еще 10 каналов.'),
              ('layout-dashboard', 'Статус-страницы', 'Публичная страница доступности для ваших клиентов на любом тарифе.')],
-        ai_h='AI находит проблему и сразу пишет ТЗ',
+        ai_h='AI находит проблему и сразу пишет ТЗ', ai_model='YandexGPT',
+        ai_models=[('shield-check', 'Русские отчеты: YandexGPT', 'Модель работает в Яндекс Облаке. Данные сайта не покидают Россию, обработка по 152-ФЗ.'),
+                   ('globe', 'Английские отчеты: ChatGPT', 'Модели OpenAI подключаются только с вашего согласия на передачу данных за рубеж.')],
         ai_p='Пример отчета: слева проверка сайта, справа задача, которую AI написал по найденной проблеме. Можно скопировать и отправить разработчику.',
         rep_h='Проверка example.ru', rep_score='78 из 100', rep=[('ok', 'HTTPS и редирект с HTTP'), ('warn', 'SSL: 12 дней до окончания'), ('bad', 'Content-Security-Policy не задан'),
                                                                ('warn', 'HSTS без includeSubDomains'), ('warn', 'TTFB 420 мс, норма до 200 мс'), ('ok', 'DNS и MX-записи')],
@@ -153,8 +155,8 @@ T = {
         caps_h='Где еще работает AI',
         caps=[('lightbulb', 'AI-рекомендации', 'Советы AI по сайтам под наблюдением в кабинете. С тарифа «Штурман».', '/pricing'),
               ('bot', 'MCP-сервер', 'AI-ассистент (Claude, Cursor и другие) сам проверяет сайт через Enterno.io.', '/mcp-server'),
-              ('scan-line', 'AI Readiness', None, '/ai-check'),
-              ('trending-up', 'AI-видимость', None, '/ai-visibility'),
+              ('scan-line', 'AI Readiness', 'Пускает ли сайт AI-краулеры: GPTBot, ClaudeBot, PerplexityBot, YandexAdditional.', '/ai-check'),
+              ('trending-up', 'AI-видимость', 'Упоминают ли ваш бренд ChatGPT, Perplexity, Google AI Overviews и YandexGPT. Первая проверка бесплатно.', '/ai-visibility'),
               ('file-text', 'llms.txt', None, '/llms-txt')],
         how_h='Как это работает',
         steps=[('Проверьте сайт', '48 проверок: HTTP-ответ, редиректы, DNS, SSL, заголовки безопасности, Core Web Vitals.'),
@@ -230,9 +232,9 @@ T = {
               ('code', 'HTTP', '/headers', [('HTTP-заголовки', '/headers'), ('HTTP-коды ответа', '/status-codes')])],
         faq_h='Вопросы о сервисе', faq_ask='Не нашли ответ? Напишите нам:',
         faq=[('Проверка сайта действительно бесплатная?', 'Да. Проверки без регистрации доступны всем с дневными лимитами. После регистрации — 10 мониторов бесплатно навсегда и история проверок.'),
-             ('Что делает AI в отчете?', 'После проверки AI разбирает результаты: объясняет простым языком, что не так и чем это грозит, и пишет задачу для разработчика с примером настройки сервера. Это бесплатно.'),
+             ('Что делает AI в отчете?', 'После проверки AI разбирает результаты: объясняет простым языком, что не так и чем это грозит, и пишет задачу для разработчика с примером настройки сервера. Русские отчеты разбирает YandexGPT в Яндекс Облаке, данные остаются в России. Английские — модели OpenAI (ChatGPT), только с вашего согласия. Это бесплатно.'),
              ('Чем проверка отличается от мониторинга?', 'Проверка показывает состояние сайта в момент запуска. Монитор повторяет ее каждые 1–5 минут и сообщает о сбое, а также о скором окончании SSL или домена.'),
-             ('Куда приходят оповещения?', 'На почту, в Telegram через бота @enterno_monitor_bot, в Битрикс24, Slack, Discord, Microsoft Teams, Google Chat, PagerDuty, Jira, Splunk On-Call, push-уведомлением и на вебхук с HMAC-подписью. Через вебхук подключаются Zapier, Make, n8n, Mattermost и Opsgenie. Каналы доступны на любом тарифе.'),
+             ('Куда приходят оповещения?', 'На почту, в Telegram через бота @enterno_monitor_bot, в Битрикс24, Slack, Discord, Microsoft Teams, Google Chat, PagerDuty, Jira, Splunk On-Call, push-уведомлением и на вебхук с HMAC-подписью. Через вебхук подключаются Zapier, Make, n8n, и Mattermost. Каналы доступны на любом тарифе.'),
              ('Нужна ли карта для пробного периода?', 'Нет. После подтверждения почты аккаунт получает 14 дней тарифа «Штурман». Бесплатный «Разведчик» остается с вами бессрочно.'),
              ('Как перенести мониторы из UptimeRobot?', 'Выгрузите CSV и загрузите его в разделе «Мониторы → Импорт». Сначала покажем, что будет создано, и только после подтверждения создадим мониторы.'),
              ('Есть ли API и подключение AI-ассистентов?', 'Да: REST API (200 запросов в день на бесплатном тарифе), вебхуки и MCP-сервер, через который AI-ассистент проверяет сайт сам.'),
@@ -277,13 +279,15 @@ T = {
               ('32.7', 1, 'K', 'API requests, all time'),
               ('69', 0, '', 'free diagnostic tools')],
         live_src='On the site the figures come from the database every 5 minutes. The concept shows the live homepage values as of 15.12.2026.',
-        why=[('gift', 'Free', 'Core checks without sign-up, 10 monitors free forever, no card.'),
-             ('zap', 'Fast', 'Results in seconds from servers in Russia.'),
-             ('sparkles', 'AI diagnosis and a ready task', 'AI explains the cause of every problem and writes a task for your developer with ready-to-paste code.'),
+        why=[('gift', '10 free monitors', 'Checks without sign-up and 10 monitors every 5 minutes, free forever. No card needed.'),
+             ('zap', 'Up to 12 check locations', 'Results in seconds. On Navigator every site is checked from 12 locations.'),
+             ('sparkles', 'AI diagnosis and a ready task', 'ChatGPT explains the cause of every problem and writes a task for your developer with ready-to-paste code.'),
              ('code', 'API, webhooks and MCP', 'A REST API for automation, HMAC-signed webhooks and an MCP server for AI assistants.'),
-             ('bell', '24/7 monitoring', 'Downtime, SSL and domain expiry: we tell you on Telegram, Slack and 10 more channels.'),
+             ('bell', '24/7 monitoring', 'Checks up to every minute. Downtime, SSL or domain expiry: we tell you on Telegram, Slack and 10 more channels.'),
              ('layout-dashboard', 'Status pages', 'A public uptime page for your customers on every plan.')],
-        ai_h='AI finds the problem and writes the fix',
+        ai_h='AI finds the problem and writes the fix', ai_model='ChatGPT',
+        ai_models=[('globe', 'English reports: ChatGPT', 'OpenAI\'s ChatGPT models analyse the report. We ask for your consent before any data is sent abroad.'),
+                   ('shield-check', 'Russian reports: YandexGPT', 'Runs in Yandex Cloud, so the data stays in Russia under Federal Law 152-FZ.')],
         ai_p='Example report: the site check on the left, the task AI wrote for the problem it found on the right. Copy it and send it to your developer.',
         rep_h='Check of example.ru', rep_score='78 of 100', rep=[('ok', 'HTTPS and HTTP redirect'), ('warn', 'SSL: 12 days to expiry'), ('bad', 'Content-Security-Policy missing'),
                                                               ('warn', 'HSTS without includeSubDomains'), ('warn', 'TTFB 420 ms, target under 200 ms'), ('ok', 'DNS and MX records')],
@@ -296,8 +300,8 @@ T = {
         caps_h='Where else AI helps',
         caps=[('lightbulb', 'AI recommendations', 'AI advice on the sites you monitor, in your account. From the Navigator plan.', '/pricing'),
               ('bot', 'MCP server', 'Your AI assistant (Claude, Cursor and others) checks the site through Enterno.io on its own.', '/mcp-server'),
-              ('scan-line', 'AI Readiness', None, '/ai-check'),
-              ('trending-up', 'AI Visibility', None, '/ai-visibility'),
+              ('scan-line', 'AI Readiness', 'Whether your site lets AI crawlers in: GPTBot, ClaudeBot, PerplexityBot, YandexAdditional.', '/ai-check'),
+              ('trending-up', 'AI Visibility', 'Whether ChatGPT, Perplexity, Google AI Overviews and YandexGPT mention your brand. First scan free.', '/ai-visibility'),
               ('file-text', 'llms.txt', None, '/llms-txt')],
         how_h='How it works',
         steps=[('Check your site', '48 checks: HTTP response, redirects, DNS, SSL, security headers, Core Web Vitals.'),
@@ -371,9 +375,9 @@ T = {
               ('code', 'HTTP', '/headers', [('HTTP headers', '/headers'), ('HTTP status codes', '/status-codes')])],
         faq_h='Questions about the service', faq_ask='Did not find an answer? Write to us:',
         faq=[('Is the website check really free?', 'Yes. Checks without sign-up are open to everyone with daily limits. After sign-up you get 10 monitors free forever and your check history.'),
-             ('What does AI do in the report?', 'After the check AI goes through the results: it explains in plain words what is wrong and why it matters, and writes a task for your developer with an example server config. It is free.'),
+             ('What does AI do in the report?', 'After the check AI goes through the results: it explains in plain words what is wrong and why it matters, and writes a task for your developer with an example server config. English reports are analysed by OpenAI ChatGPT models, only after you agree to send data abroad. Russian reports run on YandexGPT in Yandex Cloud and stay in Russia. It is free.'),
              ('What is the difference between a check and monitoring?', 'A check shows the state of the site at the moment you run it. A monitor repeats it every 1–5 minutes and tells you about downtime and about SSL or domain expiry.'),
-             ('Where do alerts go?', 'Email, Telegram via @enterno_monitor_bot, Bitrix24, Slack, Discord, Microsoft Teams, Google Chat, PagerDuty, Jira, Splunk On-Call, push notifications and HMAC-signed webhooks. Zapier, Make, n8n, Mattermost and Opsgenie connect through a webhook. Every channel is available on every plan.'),
+             ('Where do alerts go?', 'Email, Telegram via @enterno_monitor_bot, Bitrix24, Slack, Discord, Microsoft Teams, Google Chat, PagerDuty, Jira, Splunk On-Call, push notifications and HMAC-signed webhooks. Zapier, Make, n8n, and Mattermost connect through a webhook. Every channel is available on every plan.'),
              ('Do I need a card for the trial?', 'No. After you confirm your email the account gets a 14-day Navigator trial. The free Scout plan stays with you after that.'),
              ('How do I move monitors from UptimeRobot?', 'Export a CSV and upload it in Monitors → Import. We show what will be created first and create the monitors only after you confirm.'),
              ('Is there an API and AI assistant support?', 'Yes: a REST API (200 requests a day on the free plan), webhooks and an MCP server that lets an AI assistant check the site on its own.'),
@@ -587,13 +591,14 @@ def main_html(t):
       </div>
       <div class="aiw__link" aria-hidden="true">{ico('sparkles')}</div>
       <div class="frame frame--ai">
-        <div class="frame__bar"><span class="ai">{ico('sparkles', 'ico ico--sm')}AI</span><span class="flag">{e(t['ai_flag'])}</span></div>
+        <div class="frame__bar"><span class="ai">{ico('sparkles', 'ico ico--sm')}AI: {e(t['ai_model'])}</span><span class="flag">{e(t['ai_flag'])}</span></div>
         <h3 class="pan__h">{e(t['ai_t'])}</h3><p class="pan__p">{e(t['ai_why'])}</p>
         <p class="pan__spec">{e(t['ai_spec'])}</p>
         <div class="code"><pre id="csp-code" tabindex="0" aria-label="{e(t['ai_spec'])}"><code>{e(CSP)}</code></pre><button class="btn btn--soft btn--sm code__copy" type="button" data-copy="csp-code" data-done="{e(t['copied'])}" data-fail="{e(t['copy_fail'])}">{ico('copy', 'ico ico--sm')}<span aria-live="polite">{e(t['copy'])}</span></button></div>
         <p class="pan__note">{ico('alert-triangle', 'ico ico--sm')}{e(t['ai_note'])}</p>
       </div>
     </div>
+    <ul class="aim">{''.join(f'<li>{ico(i, "ico")}<div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for i, h, p in t['ai_models'])}</ul>
     <h3 class="sub-h">{e(t['caps_h'])}</h3>
     <ul class="caps">{caps}</ul>
     <h3 class="sub-h">{e(t['how_h'])}</h3>

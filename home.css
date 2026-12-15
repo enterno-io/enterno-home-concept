@@ -196,6 +196,13 @@
 .hs h3{margin-top:6px}
 .hs p{margin-top:6px!important;color:var(--text-2);font-size:.875rem;line-height:1.55;padding-right:12px}
 
+/* какие модели разбирают отчет */
+.aim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px!important}
+.aim li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--secondary-line);border-radius:14px;background:rgba(45,212,191,.06)}
+.aim .ico{width:22px;height:22px;margin-top:1px;color:var(--secondary)}
+.aim h3{font-size:.9375rem}
+.aim p{margin-top:4px!important;color:var(--text-2);font-size:.875rem;line-height:1.5}
+
 /* мониторинг */
 .mon{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:start}
 .spw>h3{margin-top:24px}
@@ -220,6 +227,7 @@
 .ch{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:16px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--text);font-size:.8125rem;font-weight:500;text-align:center;line-height:1.3;transition:border-color .2s,transform .2s}
 .ch:hover{border-color:var(--border-3);transform:translateY(-2px)}
 .ch .lg,.ch__sp{width:44px;height:44px;padding:8px;border-radius:12px;background:var(--logo-bg);box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.ch .lg[src$="splunk.svg"]{width:72px;padding:12px 8px}
 .ch__sp{display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--primary);box-shadow:inset 0 0 0 1px var(--tint-line)}
 .ch__sp .ico{width:24px;height:24px}
 .via{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:.8125rem}
@@ -486,7 +494,7 @@
   .live-l{white-space:normal}
   .lv{padding:20px 16px}
   .lv__v{font-size:1.875rem}
-  .wys,.rvs,.rss,.caps,.aud,.hubs{grid-template-columns:1fr}
+  .wys,.rvs,.rss,.caps,.aud,.hubs,.aim{grid-template-columns:1fr}
   .frame{padding:16px}
   .rep{grid-template-columns:1fr;gap:16px}
   .grade{grid-auto-flow:column;align-items:baseline;justify-content:start;width:auto;gap:12px}
