@@ -142,7 +142,7 @@ T = {
              ('layout-dashboard', 'Статус-страницы', 'Публичная страница доступности для ваших клиентов на любом тарифе.')],
         ai_h='AI находит проблему и сразу пишет ТЗ', ai_model='YandexGPT',
         ai_models=[('shield-check', 'Русские отчеты: YandexGPT', 'Модель работает в Яндекс Облаке. Данные сайта не покидают Россию, обработка по 152-ФЗ.'),
-                   ('globe', 'Английские отчеты: ChatGPT', 'Модели OpenAI подключаются только с вашего согласия на передачу данных за рубеж.')],
+                   ('gift', 'Бесплатно и без регистрации', 'AI-диагноз входит в бесплатную проверку сайта: вставьте адрес и получите отчет с готовым ТЗ.')],
         ai_p='Пример отчета: слева проверка сайта, справа задача, которую AI написал по найденной проблеме. Можно скопировать и отправить разработчику.',
         rep_h='Проверка example.ru', rep_score='78 из 100', rep=[('ok', 'HTTPS и редирект с HTTP'), ('warn', 'SSL: 12 дней до окончания'), ('bad', 'Content-Security-Policy не задан'),
                                                                ('warn', 'HSTS без includeSubDomains'), ('warn', 'TTFB 420 мс, норма до 200 мс'), ('ok', 'DNS и MX-записи')],
@@ -155,8 +155,8 @@ T = {
         caps_h='Где еще работает AI',
         caps=[('lightbulb', 'AI-рекомендации', 'Советы AI по сайтам под наблюдением в кабинете. С тарифа «Штурман».', '/pricing'),
               ('bot', 'MCP-сервер', 'AI-ассистент (Claude, Cursor и другие) сам проверяет сайт через Enterno.io.', '/mcp-server'),
-              ('scan-line', 'AI Readiness', 'Пускает ли сайт AI-краулеры: GPTBot, ClaudeBot, PerplexityBot, YandexAdditional.', '/ai-check'),
-              ('trending-up', 'AI-видимость', 'Упоминают ли ваш бренд ChatGPT, Perplexity, Google AI Overviews и YandexGPT. Первая проверка бесплатно.', '/ai-visibility'),
+              ('scan-line', 'AI Readiness', 'Пускает ли сайт AI-краулеры: YandexAdditional, Google-Extended, PerplexityBot и другие.', '/ai-check'),
+              ('trending-up', 'AI-видимость', 'Упоминают ли ваш бренд YandexGPT, Perplexity и Google AI Overviews. Первая проверка бесплатно.', '/ai-visibility'),
               ('file-text', 'llms.txt', None, '/llms-txt')],
         how_h='Как это работает',
         steps=[('Проверьте сайт', '48 проверок: HTTP-ответ, редиректы, DNS, SSL, заголовки безопасности, Core Web Vitals.'),
@@ -232,16 +232,16 @@ T = {
               ('code', 'HTTP', '/headers', [('HTTP-заголовки', '/headers'), ('HTTP-коды ответа', '/status-codes')])],
         faq_h='Вопросы о сервисе', faq_ask='Не нашли ответ? Напишите нам:',
         faq=[('Проверка сайта действительно бесплатная?', 'Да. Проверки без регистрации доступны всем с дневными лимитами. После регистрации — 10 мониторов бесплатно навсегда и история проверок.'),
-             ('Что делает AI в отчете?', 'После проверки AI разбирает результаты: объясняет простым языком, что не так и чем это грозит, и пишет задачу для разработчика с примером настройки сервера. Русские отчеты разбирает YandexGPT в Яндекс Облаке, данные остаются в России. Английские — модели OpenAI (ChatGPT), только с вашего согласия. Это бесплатно.'),
+             ('Что делает AI в отчете?', 'После проверки AI разбирает результаты: объясняет простым языком, что не так и чем это грозит, и пишет задачу для разработчика с примером настройки сервера. Русские отчеты разбирает YandexGPT в Яндекс Облаке, данные остаются в России. Это бесплатно.'),
              ('Чем проверка отличается от мониторинга?', 'Проверка показывает состояние сайта в момент запуска. Монитор повторяет ее каждые 1–5 минут и сообщает о сбое, а также о скором окончании SSL или домена.'),
              ('Куда приходят оповещения?', 'На почту, в Telegram через бота @enterno_monitor_bot, в Битрикс24, Slack, Discord, Microsoft Teams, Google Chat, PagerDuty, Jira, Splunk On-Call, push-уведомлением и на вебхук с HMAC-подписью. Через вебхук подключаются Zapier, Make, n8n, и Mattermost. Каналы доступны на любом тарифе.'),
              ('Нужна ли карта для пробного периода?', 'Нет. После подтверждения почты аккаунт получает 14 дней тарифа «Штурман». Бесплатный «Разведчик» остается с вами бессрочно.'),
              ('Как перенести мониторы из UptimeRobot?', 'Выгрузите CSV и загрузите его в разделе «Мониторы → Импорт». Сначала покажем, что будет создано, и только после подтверждения создадим мониторы.'),
              ('Есть ли API и подключение AI-ассистентов?', 'Да: REST API (200 запросов в день на бесплатном тарифе), вебхуки и MCP-сервер, через который AI-ассистент проверяет сайт сам.'),
              ('Где хранятся данные?', 'Серверы и данные находятся в России, обработка по 152-ФЗ. Оплата в рублях.')],
-        news_h='Следите за новостями Enterno.io', news_p='Релизы, исследования и разборы сбоев. Читайте там, где вам удобнее.',
-        soc_d=['Новости и релизы', 'Статьи и новости', 'Статьи и исследования'], soc_go='Подписаться',
-        nl_h='Дайджест на почту', nl_p='Дайджесты и релизы. Без спама.', nl_l='Email', nl_ph='Ваш email', nl_btn='Подписаться',
+        news_h='Разборы сбоев и новости для владельцев сайтов', news_p='В Telegram разбираем новости: что они значат для вашего сайта и что проверить у себя. ВКонтакте и в Дзене — наши статьи и исследования.',
+        soc_d=['Разборы новостей и что проверить на своем сайте', 'Статьи и исследования о сайтах', 'Длинные статьи и исследования'], soc_go='Подписаться',
+        nl_h='Дайджест на почту', nl_p='Новые исследования, релизы сервиса и разборы сбоев одним письмом. Без спама.', nl_l='Email', nl_ph='Ваш email', nl_btn='Подписаться',
         nl_err='Введите email, например name@example.ru', nl_demo='В концепте форма ничего не отправляет. На сайте здесь будет подписка.',
         fin_h='Первый монитор за минуту',
         fin_p='Вставьте адрес, выберите, куда писать, и монитор начнет проверять сайт. Карта не нужна.',
@@ -382,9 +382,9 @@ T = {
              ('How do I move monitors from UptimeRobot?', 'Export a CSV and upload it in Monitors → Import. We show what will be created first and create the monitors only after you confirm.'),
              ('Is there an API and AI assistant support?', 'Yes: a REST API (200 requests a day on the free plan), webhooks and an MCP server that lets an AI assistant check the site on its own.'),
              ('How do I pay?', 'English pages show prices in USD for reference; you pay the ruble amount and your bank converts it. Cards from some countries, including the US, Canada and Turkey, are not accepted yet.')],
-        news_h='Follow Enterno.io news', news_p='Releases, research and outage write-ups. Read them where it suits you.',
-        soc_d=['News and releases', 'Articles and news', 'Articles and research'], soc_go='Follow',
-        nl_h='Email digest', nl_p='Digests and releases. No spam.', nl_l='Email', nl_ph='Your email', nl_btn='Subscribe',
+        news_h='Outage breakdowns and news for site owners', news_p='On Telegram we break down the news: what it means for your site and what to check. VK and Dzen carry our articles and research.',
+        soc_d=['News breakdowns and what to check on your site', 'Articles and research on websites', 'Long reads and research'], soc_go='Follow',
+        nl_h='Email digest', nl_p='New research, product releases and outage breakdowns in one email. No spam.', nl_l='Email', nl_ph='Your email', nl_btn='Subscribe',
         nl_err='Enter an email, for example name@example.com', nl_demo='In the concept the form sends nothing. On the site this is the newsletter sign-up.',
         fin_h='Your first monitor in a minute',
         fin_p='Paste the address, choose where to get alerts, and the monitor starts checking. No card required.',
@@ -716,6 +716,8 @@ def footer_html(t):
 def shell(lang, main):
     t = T[lang]
     src = (HDR / t['file']).read_text(encoding='utf-8')
+    if lang == 'ru':  # на русской версии ChatGPT не упоминаем
+        src = src.replace('Рекомендует ли ChatGPT, Perplexity и YandexGPT ваш бизнес', 'Рекомендуют ли YandexGPT и Perplexity ваш бизнес')
     head, rest = src.split('<main id="main">', 1)
     tail = rest.split('</main>', 1)[1]
     head = re.sub(r'<title>.*?</title>', f'<title>{escape(t["title"])}</title>', head)

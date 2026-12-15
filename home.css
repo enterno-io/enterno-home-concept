@@ -379,7 +379,7 @@
 .so--vk:hover{border-color:rgba(0,119,255,.55)}
 .so--dzen:hover{border-color:var(--border-3)}
 .so .lg{width:48px;height:48px;border-radius:14px}
-.so--dzen .lg{box-shadow:0 0 0 1px var(--border-3);border-radius:50%}
+.so--dzen .lg{box-shadow:0 0 0 1px var(--border-3)}
 .so__n{display:block;color:var(--text);font-weight:600}
 .so__h{display:block;color:var(--muted);font:400 .8125rem/1.4 var(--mono)}
 .so__d{display:block;margin-top:2px;color:var(--text-2);font-size:.8125rem}
@@ -434,7 +434,7 @@
 .fsocs{display:grid;gap:8px;margin:20px 0 0;padding:0;list-style:none}
 .fsoc{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px 0 8px;border:1px solid var(--border-2);border-radius:var(--r-pill);color:var(--text);font-size:.8125rem;font-weight:500;text-decoration:none;transition:border-color .15s,background .15s}
 .fsoc:hover{border-color:var(--border-3);background:var(--surface-2)}
-.fsoc .lg{width:24px;height:24px;border-radius:50%}
+.fsoc .lg{width:24px;height:24px;border-radius:6px}
 .fcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
 .fcol h2{margin:0 0 12px;color:var(--text);font-size:.8125rem;font-weight:600}
 .fcol ul{margin:0;padding:0;list-style:none;display:grid;gap:0}
