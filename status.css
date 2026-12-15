@@ -70,12 +70,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 /* шапка страницы статуса */
 .top{position:sticky;top:0;z-index:20;margin-top:12px;background:var(--hdr);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .top__in{display:flex;align-items:center;gap:16px;max-width:960px;margin:0 auto;padding:12px 24px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;min-width:0;flex:0 1 auto}
+.brand__n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand__m{width:32px;height:32px;flex:none;border-radius:8px}
 .brand__m--cl{display:grid;place-items:center;background:var(--a);color:var(--a-on);font-weight:700;font-size:1rem}
 .brand__n{font-weight:650;font-size:1.0625rem;letter-spacing:-.01em}
 .brand__sub{padding-left:10px;border-left:1px solid var(--border-3);color:var(--muted);font-size:.875rem;white-space:nowrap}
 .top__nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lsw{display:inline-flex;padding:3px;border:1px solid var(--border-2);border-radius:var(--r-pill);background:var(--surface)}
+.lsw__a{display:grid;place-items:center;min-width:36px;height:30px;padding:0 8px;border-radius:var(--r-pill);color:var(--muted);font-size:.75rem;font-weight:600;letter-spacing:.02em;text-decoration:none}
+.lsw__a:hover{color:var(--text)}
+.lsw__a[aria-current="page"]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border-3)}
 .top__a{padding:8px 10px;color:var(--text-2);font-size:.875rem;text-decoration:none;border-radius:var(--r-sm)}
 .top__a:hover{color:var(--text);background:var(--surface-2)}
 
@@ -226,6 +231,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .wrap{padding:20px 16px 48px}
   .top__in{padding:10px 16px}
   .top__a{display:none}
+  .top__nav{gap:6px;flex:none}
+  .btn--s{width:40px;padding:0}
+  .btn__l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .proto,.cp{margin-left:12px;margin-right:12px}
   .c__row{padding:12px 14px;gap:10px}
   .g__sub{display:none}

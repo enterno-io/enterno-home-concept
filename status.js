@@ -36,6 +36,16 @@
   }
 
   // Подписка: проверяем адрес и показываем, что будет дальше. В макете ничего не отправляем.
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    ok: 'Almost done: on the live page a confirmation link is emailed here. The mockup sends nothing.',
+    bad: 'Check the address: it is missing "@" or a domain.',
+    empty: 'Enter your email address.'
+  } : {
+    ok: 'Почти готово: на живой странице сюда придет письмо со ссылкой для подтверждения. В макете письмо не отправляется.',
+    bad: 'Проверьте адрес: в нем нет «@» или домена.',
+    empty: 'Введите адрес почты.'
+  };
   var form = document.querySelector('[data-sub]');
   if (form) {
     var input = form.querySelector('input[type="email"]');
@@ -46,9 +56,7 @@
       var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
       input.setAttribute('aria-invalid', ok ? 'false' : 'true');
       msg.className = 'sub__msg ' + (ok ? 'sub__msg--ok' : 'sub__msg--err');
-      msg.textContent = ok
-        ? 'Почти готово: на живой странице сюда придет письмо со ссылкой для подтверждения. В макете письмо не отправляется.'
-        : (v ? 'Проверьте адрес: в нем нет «@» или домена.' : 'Введите адрес почты.');
+      msg.textContent = ok ? T.ok : (v ? T.bad : T.empty);
       if (!ok) input.focus();
     });
     input.addEventListener('input', function () {
