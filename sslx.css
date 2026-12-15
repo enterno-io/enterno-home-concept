@@ -242,7 +242,7 @@
 .rh__acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rh__acts li{display:inline-flex;align-items:center;gap:8px}
 
-.rm{padding-top:0}
+.rm{padding-top:40px}
 .rm__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
 .rm .frame{padding:24px}
 .sai .frame__bar,.wt__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -363,3 +363,5 @@ main [hidden]{display:none!important}
 
 .pl__note{margin-top:14px!important;color:var(--muted);font-size:.8125rem;line-height:1.5}
 @media (max-width:600px){.rh__share b{font-size:.8125rem}}
+@media (max-width:600px){.rm{padding-top:32px}}
+.hm h2.rp__h{font-size:1.125rem;line-height:1.35;letter-spacing:0}
