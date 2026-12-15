@@ -10,6 +10,7 @@
 Каналы оповещений — integrations.php и src/platform/notify.php. Логотипы сервисов — brand/ (icons-credits.json).
 """
 import json
+from urllib.parse import quote
 import re
 from html import escape
 from pathlib import Path
@@ -25,14 +26,13 @@ EXTRA = {  # lucide, нет в наборе шапки
     'store': '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>',
     'server': '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
     'minus': '<path d="M5 12h14"/>',
-    'quote': '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
     'newspaper': '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
 }
 ICONS = ['bell', 'gift', 'timer', 'map-pin', 'lock', 'activity', 'globe', 'code', 'users', 'briefcase', 'store', 'search',
          'trending-up', 'copy', 'check', 'x', 'alert-triangle', 'circle-check', 'zap', 'send', 'file-text', 'bar-chart-2',
          'plug', 'book-open', 'shield-check', 'arrow-right', 'chevron-down', 'layout-dashboard', 'credit-card', 'server',
          'heart-pulse', 'sparkles', 'calculator', 'download', 'minus', 'mail', 'settings', 'gauge', 'list-checks', 'bot',
-         'file-code', 'lightbulb', 'scan-line', 'smartphone', 'quote', 'newspaper', 'rocket', 'clock', 'megaphone']
+         'file-code', 'lightbulb', 'scan-line', 'smartphone', 'newspaper', 'rocket', 'clock', 'megaphone', 'list']
 ICONS += sorted({it['i'] for g in TOOLS['ru']['groups'] for it in g['items']})
 
 e = escape
@@ -121,21 +121,22 @@ T = {
         h1='Проверка сайта онлайн с AI-диагнозом и мониторинг 24/7',
         lead='Проверим доступность, SSL, DNS, заголовки безопасности и скорость за несколько секунд. AI объяснит, что не так, и напишет готовое ТЗ для разработчика, а монитор сообщит в Telegram или Битрикс24, если сайт перестанет отвечать.',
         f_l='Адрес сайта', f_ph='example.ru', f_btn='Проверить сайт', f_err='Введите адрес сайта, например example.ru',
-        chips_l='Проверим:', chips=['HTTP-ответ', 'SSL', 'DNS', 'Скорость', 'Безопасность'], chips_more='еще {n}',
+        tabs_aria='Что проверить', tabs=[('Сайт целиком', '/health', 'Проверить сайт'), ('SSL', '/ssl', 'Проверить SSL'), ('DNS', '/dns', 'Проверить DNS'), ('Скорость', '/speed', 'Проверить скорость')],
+        ex_l='Попробуйте:', ex=['enterno.io', 'ya.ru', 'gosuslugi.ru'], ex_aria='Подставить адрес {d}',
         f_hint='Без регистрации. В отчете оценка, AI-диагноз и список исправлений.',
-        trust=[('credit-card', 'Без карты'), ('server', 'Серверы и данные в России'), ('shield-check', 'Оплата в рублях, возврат 7 дней')],
+        trust=[('bell', 'Тревога только после 3 неудачных проверок подряд'), ('credit-card', 'Без карты'), ('server', 'Серверы и данные в России')],
         or_mon='Сразу добавить монитор',
         board_aria='Пример панели мониторинга', board_h='Мониторы', board_tag='Пример', days='30 дней',
         st={'up': 'Работает', 'warn': 'Внимание', 'down': 'Не отвечает'},
         toast_h='Telegram, @enterno_monitor_bot', toast='old.example.ru не отвечает: HTTP 502 во всех 3 точках проверки. Начало в 14:02.',
         why_h='Почему Enterno.io', live_l='Счетчики обновляются автоматически',
-        live=[('1.6', 1, ' млн', 'проверок инструментами за последние 90 дней'),
-              ('895', 0, '', 'мониторов следят за сайтами прямо сейчас'),
-              ('32.7', 1, ' тыс.', 'запросов к API за все время'),
+        live=[('279', 0, ' тыс.', 'проверок мониторов за последние сутки, со всех точек'),
+              ('196', 0, '', 'сбоев зафиксировали за сутки'),
+              ('1.6', 1, ' млн', 'проверок инструментами за последние 90 дней'),
               ('69', 0, '', 'бесплатных инструментов диагностики')],
-        live_src='На сайте цифры берутся из базы раз в 5 минут. В концепте — значения с живой главной на 15.12.2026.',
+        live_src='На сайте цифры за сутки считаются по проверкам мониторов и инцидентам в базе, обновление раз в 5 минут. В концепте — значения с сервиса на 15.12.2026, 17:02 МСК.',
         why=[('gift', '10 мониторов бесплатно', 'Проверки без регистрации и 10 мониторов раз в 5 минут навсегда. Карта не нужна.'),
-             ('zap', 'До 12 точек проверки', 'Результат за секунды. На «Штурмане» сайт проверяется из 12 точек, данные хранятся в России.'),
+             ('shield-check', 'Тревога только по подтвержденному сбою', 'Пишем после трех неудачных проверок подряд, а не после одной. На «Штурмане» сайт проверяют 12 точек: если он не открывается только из одной страны, это частичный сбой, и он не будит вас ночью.'),
              ('sparkles', 'AI-диагноз и готовое ТЗ', 'YandexGPT объясняет причину каждой проблемы и пишет задачу для разработчика с готовым кодом.'),
              ('code', 'API, вебхуки и MCP', 'REST API для автоматизации, вебхуки с HMAC-подписью, MCP-сервер для AI-ассистентов.'),
              ('bell', 'Мониторинг 24/7', 'Проверка до раза в минуту. Сбой, конец SSL или домена: сообщим в Telegram, Битрикс24 и еще 10 каналов.'),
@@ -210,10 +211,24 @@ T = {
         cur=' ₽', pop_idx=2, top_idx=3,
         pr_note=[('gift', '14 дней «Штурмана» после подтверждения почты, карта не нужна'), ('shield-check', 'Возврат в течение 7 дней без вопросов')],
         pr_all='Сравнить все тарифы',
-        rv_h='Что говорят пользователи',
-        rv=[('Перешли с UptimeRobot на Enterno — мониторинг быстрее, интерфейс удобнее, и все на русском. Теперь следим за 30+ сайтами клиентов.', 'Алексей М.', 'DevOps-инженер, веб-студия', 'А'),
-            ('API простой и понятный. Встроил проверки в CI/CD за час — теперь каждый деплой проверяет SSL и заголовки безопасности автоматически.', 'Дмитрий К.', 'Фулстек-разработчик', 'Д'),
-            ('Для фрилансера — идеальный инструмент. Бесплатный план покрывает мои нужды, а PDF-отчеты отправляю клиентам как есть.', 'Мария С.', 'Фрилансер, веб-разработка', 'М')],
+        inc_h='Как выглядит один сбой', inc_p='Пример на «Штурмане», проверка раз в минуту. Время московское.',
+        inc=[('14:02', 'down', 'Первая проверка не прошла', 'HTTP 502. Пока молчим: одна ошибка бывает и случайной.'),
+             ('14:04', 'down', 'Сбой подтвержден', 'Третья проверка подряд снова 502, и не из одной точки, а из всех.'),
+             ('14:04', 'warn', 'Сообщение в Telegram и Битрикс24', '«shop.example.ru не отвечает: HTTP 502». Дежурный видит его в рабочем чате.'),
+             ('14:04', 'warn', 'Статус-страница', 'Клиенты видят «Не работает» без вашего участия.'),
+             ('14:31', 'up', 'Сайт снова отвечает', 'Приходит «Восстановлен», статус-страница снова зеленая.')],
+        inc_sum='Простой 29 минут: причина и длительность остаются в истории инцидентов.',
+        dc_h='Сколько стоит ваш простой', dc_p='Посчитайте прямые потери выручки и сравните их с ценой мониторинга.',
+        dc_rev='Выручка сайта в месяц, ₽', dc_rev_v=1000000, dc_min='Сколько длился простой, минут', dc_min_v=60,
+        dc_price=490, dc_plan='«Пионер»', dc_cur='₽',
+        dc_big='Такой простой стоит около {loss}: в {x} раза больше, чем месяц тарифа {plan} ({price}).',
+        dc_small='Такой простой стоит около {loss}. Месяц тарифа {plan} — {price}, а сбой за месяц редко бывает один.',
+        dc_empty='Введите выручку и длительность простоя — посчитаем потери.', dc_lt='меньше 1 ₽',
+        dc_note='Только прямая выручка. Зарплата инженеров, штрафы по SLA и репутация — в полном калькуляторе.', dc_more='Полный калькулятор простоя',
+        rv_h='Все, что мы пишем, можно проверить', rv_p='Не просим верить на слово: вот что открыто каждому.',
+        proof=[('list', 'Открытый журнал изменений', '190 записей за полгода, у каждой дата. Последняя — 3 декабря 2026.', '/changelog', 'Открыть журнал'),
+               ('shield-check', 'Открытые правила оценки', 'Пороги каждой оценки опубликованы. Отметку «Проверено Enterno» сейчас держат 52 домена, и она снимается сама, если сайт перестал проходить проверки.', '/verified', 'Посмотреть каталог'),
+               ('bar-chart-2', 'Сравнение с конкурентами', 'UptimeRobot, Better Stack, Pingdom и StatusCake: цены, лимиты и где мы слабее.', '/compare', 'Сравнить')],
         badges=[('lock', 'SSL-шифрование'), ('server', 'Хостинг в России'), ('shield-check', 'Соответствие 152-ФЗ'), ('activity', 'Целевая доступность 99,5%')],
         mat_h='Статьи, исследования и справочники', mat_p='Пишем о мониторинге, безопасности и скорости сайтов. Новые материалы появляются здесь сами.',
         res=[('7,3 млн', 'проверок мониторов разобрали: медианный аптайм 99,48%', 'Состояние аптайма сайтов в 2026 году', '/articles/state-of-website-uptime-2026'),
@@ -241,7 +256,12 @@ T = {
              ('Где хранятся данные?', 'Серверы и данные находятся в России, обработка по 152-ФЗ. Оплата в рублях.')],
         news_h='Разборы сбоев и новости для владельцев сайтов', news_p='В Telegram разбираем новости: что они значат для вашего сайта и что проверить у себя. ВКонтакте и в Дзене — наши статьи и исследования.',
         soc_d=['Разборы новостей и что проверить на своем сайте', 'Статьи и исследования о сайтах', 'Длинные статьи и исследования'], soc_go='Подписаться',
-        nl_h='Дайджест на почту', nl_p='Новые исследования, релизы сервиса и разборы сбоев одним письмом. Без спама.', nl_l='Email', nl_ph='Ваш email', nl_btn='Подписаться',
+        nl_h='Дайджест на почту', nl_p='Раз в неделю, по вторникам в 10:00: новые статьи и справочники за неделю. Отписаться можно одной ссылкой в письме.', nl_l='Email', nl_ph='Ваш email', nl_btn='Подписаться',
+        upd_h='Что изменилось в сервисе', upd_all='Весь журнал', upd_rss='RSS журнала', upd_idea='Предложить функцию',
+        upd=[('2026-12-03', '3 декабря', 'Heartbeat-мониторы присылают «Недоступен» и «Восстановлен» и для сбоев, о которых сообщает сама задача.'),
+             ('2026-11-30', '30 ноября', 'Проверка блокировок РКН честнее: при чистом результате предупреждает, что блокировки через ТСПУ без записи в реестре она не видит.'),
+             ('2026-11-30', '30 ноября', 'Проверка блокировок РКН снова показывает доступность сайта с узлов в России.')],
+        stat_h='Статус самого Enterno.io', stat_p='Сбои и плановые работы сервиса — на открытой статус-странице. Подпишитесь, и узнаете о них раньше, чем заметите сами.', stat_btn='Открыть статус', stat_ok='Все системы работают',
         nl_err='Введите email, например name@example.ru', nl_demo='В концепте форма ничего не отправляет. На сайте здесь будет подписка.',
         fin_h='Первый монитор за минуту',
         fin_p='Вставьте адрес, выберите, куда писать, и монитор начнет проверять сайт. Карта не нужна.',
@@ -266,21 +286,22 @@ T = {
         h1='Website checker with AI diagnosis and 24/7 uptime monitoring',
         lead='We check availability, SSL, DNS, security headers and speed in seconds. AI explains what is wrong and writes a ready-made task for your developer, and a monitor messages you on Telegram or Slack the moment the site stops responding.',
         f_l='Website address', f_ph='example.com', f_btn='Check website', f_err='Enter a website address, for example example.com',
-        chips_l='We check:', chips=['HTTP response', 'SSL', 'DNS', 'Speed', 'Security'], chips_more='{n} more',
+        tabs_aria='What to check', tabs=[('Whole site', '/health', 'Check website'), ('SSL', '/ssl', 'Check SSL'), ('DNS', '/dns', 'Check DNS'), ('Speed', '/speed', 'Check speed')],
+        ex_l='Try:', ex=['enterno.io', 'wikipedia.org', 'github.com'], ex_aria='Use {d}',
         f_hint='No sign-up. The report has a score, an AI diagnosis and a list of fixes.',
-        trust=[('credit-card', 'No card required'), ('layout-dashboard', 'Status page on every plan'), ('shield-check', '7-day refund')],
+        trust=[('bell', 'Alerts only after 3 failed checks in a row'), ('credit-card', 'No card required'), ('layout-dashboard', 'Status page on every plan')],
         or_mon='Add a monitor right away',
         board_aria='Example monitoring dashboard', board_h='Monitors', board_tag='Example', days='30 days',
         st={'up': 'Up', 'warn': 'Attention', 'down': 'Down'},
         toast_h='Telegram, @enterno_monitor_bot', toast='old.example.ru is down: HTTP 502 from all 3 check locations. Started at 14:02.',
         why_h='Why Enterno.io', live_l='Counters update automatically',
-        live=[('1.6', 1, 'M', 'tool checks over the last 90 days'),
-              ('895', 0, '', 'monitors watching sites right now'),
-              ('32.7', 1, 'K', 'API requests, all time'),
+        live=[('279', 0, 'K', 'monitor checks in the last 24 hours, from every location'),
+              ('196', 0, '', 'outages recorded in 24 hours'),
+              ('1.6', 1, 'M', 'tool checks over the last 90 days'),
               ('69', 0, '', 'free diagnostic tools')],
-        live_src='On the site the figures come from the database every 5 minutes. The concept shows the live homepage values as of 15.12.2026.',
+        live_src='On the site the 24-hour figures are counted from monitor checks and incidents in the database every 5 minutes. The concept shows the service values as of 15.12.2026, 17:02 Moscow time.',
         why=[('gift', '10 free monitors', 'Checks without sign-up and 10 monitors every 5 minutes, free forever. No card needed.'),
-             ('zap', 'Up to 12 check locations', 'Results in seconds. On Navigator every site is checked from 12 locations.'),
+             ('shield-check', 'Alerts only for confirmed outages', 'We message you after three failed checks in a row, not after one. On Navigator 12 locations check the site: if it fails from just one country, that is a partial outage and it does not wake you up at night.'),
              ('sparkles', 'AI diagnosis and a ready task', 'ChatGPT explains the cause of every problem and writes a task for your developer with ready-to-paste code.'),
              ('code', 'API, webhooks and MCP', 'A REST API for automation, HMAC-signed webhooks and an MCP server for AI assistants.'),
              ('bell', '24/7 monitoring', 'Checks up to every minute. Downtime, SSL or domain expiry: we tell you on Telegram, Slack and 10 more channels.'),
@@ -353,10 +374,24 @@ T = {
         cur='', pop_idx=2, top_idx=3,
         pr_note=[('gift', '14-day Navigator trial after email confirmation, no card'), ('shield-check', 'Full refund within 7 days')],
         pr_all='Compare all plans',
-        rv_h='What our users say',
-        rv=[('Switched from UptimeRobot to Enterno — faster monitoring, better UI, and everything in Russian. Now tracking 30+ client sites.', 'Alexey M.', 'DevOps Engineer, Web Agency', 'A'),
-            ('Simple, clear API. Integrated checks into CI/CD in an hour — now every deploy automatically verifies SSL and security headers.', 'Dmitry K.', 'Full-stack Developer', 'D'),
-            ('Perfect tool for freelancers. Free plan covers my needs, and I send PDF reports to clients as-is.', 'Maria S.', 'Freelance Web Developer', 'M')],
+        inc_h='What one outage looks like', inc_p='An example on Navigator, checking every minute. Moscow time.',
+        inc=[('14:02', 'down', 'The first check fails', 'HTTP 502. We stay quiet: a single error can be random.'),
+             ('14:04', 'down', 'Outage confirmed', 'The third check in a row returns 502 again, and from every location, not just one.'),
+             ('14:04', 'warn', 'Message on Telegram and Slack', '“shop.example.com is down: HTTP 502”. The person on call sees it in the team chat.'),
+             ('14:04', 'warn', 'Status page', 'Your customers see “Down” without you lifting a finger.'),
+             ('14:31', 'up', 'The site is back', 'A “Recovered” message arrives and the status page turns green again.')],
+        inc_sum='29 minutes of downtime: the cause and duration stay in the incident history.',
+        dc_h='What your downtime costs', dc_p='Work out the direct revenue loss and compare it with the price of monitoring.',
+        dc_rev='Site revenue per month, $', dc_rev_v=20000, dc_min='How long the outage lasted, minutes', dc_min_v=60,
+        dc_price=9, dc_plan='Pioneer', dc_cur='$',
+        dc_big='This outage costs about {loss}: {x} times a month of {plan} ({price}).',
+        dc_small='This outage costs about {loss}. A month of {plan} is {price}, and a month rarely has just one outage.',
+        dc_empty='Enter revenue and outage length to see the loss.', dc_lt='under $1',
+        dc_note='Direct revenue only. Engineer time, SLA credits and reputation are in the full calculator.', dc_more='Full downtime calculator',
+        rv_h='Everything we say can be checked', rv_p='No need to take our word for it: here is what anyone can open.',
+        proof=[('list', 'Public changelog', '190 entries over six months, each dated. The latest is from 3 December 2026.', '/changelog', 'Open the changelog'),
+               ('shield-check', 'Published scoring rules', 'The threshold for every score is public. 52 domains hold the Verified by Enterno mark right now, and it is removed automatically once a site stops passing.', '/verified', 'See the catalog'),
+               ('bar-chart-2', 'Comparison with competitors', 'UptimeRobot, Better Stack, Pingdom and StatusCake: prices, limits and where we are weaker.', '/compare', 'Compare')],
         badges=[('lock', 'SSL encrypted'), ('server', 'Hosted in Russia'), ('shield-check', '152-FZ compliant'), ('activity', '99.5% target availability')],
         mat_h='Articles, research and reference', mat_p='We write about monitoring, security and site speed. New pieces show up here on their own.',
         res=[('7.3M', 'monitor checks analyzed: median uptime 99.48%', 'State of Website Uptime 2026', '/articles/state-of-website-uptime-2026'),
@@ -384,7 +419,12 @@ T = {
              ('How do I pay?', 'English pages show prices in USD for reference; you pay the ruble amount and your bank converts it. Cards from some countries, including the US, Canada and Turkey, are not accepted yet.')],
         news_h='Outage breakdowns and news for site owners', news_p='On Telegram we break down the news: what it means for your site and what to check. VK and Dzen carry our articles and research.',
         soc_d=['News breakdowns and what to check on your site', 'Articles and research on websites', 'Long reads and research'], soc_go='Follow',
-        nl_h='Email digest', nl_p='New research, product releases and outage breakdowns in one email. No spam.', nl_l='Email', nl_ph='Your email', nl_btn='Subscribe',
+        nl_h='Email digest', nl_p='Once a week, on Tuesdays at 10:00 Moscow time: new articles and reference pages from the week. Unsubscribe with one link in the email.', nl_l='Email', nl_ph='Your email', nl_btn='Subscribe',
+        upd_h='What changed in the service', upd_all='Full changelog', upd_rss='Changelog RSS', upd_idea='Suggest a feature',
+        upd=[('2026-12-03', '3 December', 'Heartbeat monitors now send “Down” and “Recovered” for failures the job reports itself.'),
+             ('2026-11-30', '30 November', 'The Russian block check is more honest: on a clean result it warns that it cannot see blocks made through TSPU without a registry entry.'),
+             ('2026-11-30', '30 November', 'The Russian block check again shows whether the site is reachable from nodes in Russia.')],
+        stat_h='Status of Enterno.io itself', stat_p='Service outages and maintenance are on a public status page. Subscribe and hear about them before you notice.', stat_btn='Open status', stat_ok='All systems operational',
         nl_err='Enter an email, for example name@example.com', nl_demo='In the concept the form sends nothing. On the site this is the newsletter sign-up.',
         fin_h='Your first monitor in a minute',
         fin_p='Paste the address, choose where to get alerts, and the monitor starts checking. No card required.',
@@ -442,8 +482,9 @@ def main_html(t):
                  f'<span class="mrow__n">{e(name)}</span><span class="mrow__s"><span class="sr">{e(t["st"][st])}. </span>{e(d_ru if ru else d_en)}</span>'
                  f'{strip(pat, f"{t["days"]}: {up}")}<span class="mrow__u">{e(up)}</span></li>')
     trust = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in t['trust'])
-    chips = ''.join(f'<li>{e(c)}</li>' for c in t['chips'])
-    chips += f'<li><a href="{L("/tools")}">{e(t["chips_more"].format(n=n_tools - len(t["chips"])))}</a></li>'
+    tabs = ''.join(f'<button type="button" class="tab" role="radio" aria-checked="{"true" if k == 0 else "false"}" tabindex="{0 if k == 0 else -1}" data-act="{L(u)}" data-btn="{e(b)}">{e(n)}</button>'
+                   for k, (n, u, b) in enumerate(t['tabs']))
+    exs = ''.join(f'<li><button type="button" class="ex" data-ex="{e(d)}" aria-label="{e(t["ex_aria"].format(d=d))}">{e(d)}</button></li>' for d in t['ex'])
 
     # почему: живые счетчики и шесть преимуществ
     live = ''.join(f'<li class="lv"><span class="lv__v"><span class="lv__n" data-to="{v}" data-dec="{dec}">{e(fmt_live(t, v, dec))}</span>{e(u)}</span><span class="lv__l">{e(lab)}</span></li>'
@@ -459,6 +500,7 @@ def main_html(t):
     steps = ''.join(f'<li class="hs"><span class="hs__n" aria-hidden="true">{k + 1}</span><div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for k, (h, p) in enumerate(t['steps']))
 
     # мониторинг
+    inc = ''.join(f'<li class="ev ev--{st}"><time class="ev__t">{e(tm)}</time><span class="ev__d" aria-hidden="true"></span><div><h4>{e(h)}</h4><p>{e(d)}</p></div></li>' for tm, st, h, d in t['inc'])
     sp_rows = ''
     for k, (n, u) in enumerate(t['sp_rows']):
         pat = 'o' * 90 if k == 1 else ('o' * 61 + 'w' + 'o' * 28 if k == 0 else 'o' * 40 + 'd' + 'o' * 34 + 'w' + 'o' * 14)
@@ -519,9 +561,10 @@ def main_html(t):
                   f'<a class="btn {"btn--primary" if pop else "btn--soft"} btn--block" href="{L(url)}"{"" if n in cta else f' aria-label="{e(cta)}: {e(n)}"'}>{e(cta)}</a></li>')
     prn = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in t['pr_note'])
 
-    rv = ''.join(f'<li class="rv spot"><span class="rv__q">{ico("quote")}</span><blockquote><p>{e(q)}</p></blockquote>'
-                 f'<div class="rv__by"><span class="rv__av" aria-hidden="true">{e(a)}</span><span><span class="rv__n">{e(n)}</span><span class="rv__r">{e(r)}</span></span></div></li>'
-                 for q, n, r, a in t['rv'])
+    proof = ''.join(f'<li><a class="pf spot" href="{L(u)}"><span class="ft__ic">{ico(i)}</span><h3>{e(h)}</h3><p>{e(d)}</p><span class="pf__go">{e(c)}{ico("arrow-right", "ico ico--sm")}</span></a></li>'
+                    for i, h, d, u, c in t['proof'])
+    upd = ''.join(f'<li class="up"><time datetime="{dt}">{e(dl)}</time><p>{e(x)}</p></li>' for dt, dl, x in t['upd'])
+    idea = 'mailto:support@enterno.io?subject=' + quote('Идея для Enterno.io' if ru else 'Feature idea for Enterno.io')
     badges = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in t['badges'])
 
     res = ''.join(f'<li><a class="rs spot" href="{L(u)}"><span class="rs__v">{e(v)}</span><span class="rs__l">{e(l)}</span><span class="rs__h">{e(h)}{ico("arrow-right", "ico ico--sm")}</span></a></li>'
@@ -556,13 +599,14 @@ def main_html(t):
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
       <form class="chk" id="check" action="{L('/health')}" method="get" novalidate data-chk>
+        <div class="tabs" role="radiogroup" aria-label="{e(t['tabs_aria'])}">{tabs}</div>
         <label class="chk__l" for="chk-url">{e(t['f_l'])}</label>
         <div class="chk__row">
           <div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(t['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
-          <button class="btn btn--primary btn--lg" type="submit">{ico('sparkles', 'ico ico--sm')}{e(t['f_btn'])}</button>
+          <button class="btn btn--primary btn--lg" type="submit">{ico('sparkles', 'ico ico--sm')}<span data-btn-l>{e(t['f_btn'])}</span></button>
         </div>
         <p class="chk__err" id="chk-err" role="alert" data-msg="{e(t['f_err'])}"></p>
-        <div class="chips"><span>{e(t['chips_l'])}</span><ul>{chips}</ul></div>
+        <div class="chips"><span>{e(t['ex_l'])}</span><ul>{exs}</ul></div>
         <p class="chk__hint" id="chk-hint">{e(t['f_hint'])} <a href="{L('/register')}">{e(t['or_mon'])}</a></p>
       </form>
       <ul class="trust">{trust}</ul>
@@ -614,6 +658,11 @@ def main_html(t):
       </div>
       <ul class="fts">{feats}</ul>
     </div>
+    <div class="inc">
+      <div class="inc__head"><h3>{e(t['inc_h'])}</h3><p>{e(t['inc_p'])}</p></div>
+      <ol class="evs">{inc}</ol>
+      <p class="inc__sum">{ico('clock', 'ico ico--sm')}{e(t['inc_sum'])}</p>
+    </div>
     <div class="chans">
       <div class="chans__head"><h3>{e(t['ch_h'])}</h3><p>{e(t['ch_p'])}</p></div>
       <ul class="chs">{chans}</ul>
@@ -635,12 +684,19 @@ def main_html(t):
       <div class="seg" role="group" aria-label="{e(t['bill_aria'])}"><button type="button" class="seg__b" data-bill-set="m" aria-pressed="true">{e(t['bill'][0])}</button><button type="button" class="seg__b" data-bill-set="y" aria-pressed="false">{e(t['bill'][1])}</button></div></div>
     <div class="calc"><label for="calc-n">{ico('calculator', 'ico ico--sm')}{e(t['calc_l'])}</label><div class="calc__row"><input type="range" id="calc-n" min="0" max="11" value="7" data-steps="5,10,20,30,50,75,100,150,300,500,750,1000" aria-describedby="calc-out"><output id="calc-out" for="calc-n" aria-live="polite" data-fit="{e(t['calc_fit'])}" data-big="{e(t['calc_big'])}"></output></div></div>
     <ol class="plans">{plans}</ol>
+    <div class="dc" data-dc data-price="{t['dc_price']}" data-plan="{e(t['dc_plan'])}" data-cur="{e(t['dc_cur'])}" data-lang="{t['lang']}" data-big="{e(t['dc_big'])}" data-small="{e(t['dc_small'])}" data-empty="{e(t['dc_empty'])}" data-lt="{e(t['dc_lt'])}">
+      <div class="dc__txt"><h3>{ico('calculator', 'ico ico--sm')}{e(t['dc_h'])}</h3><p>{e(t['dc_p'])}</p></div>
+      <div class="dc__f"><label for="dc-rev">{e(t['dc_rev'])}</label><input class="chk__in dc__in" id="dc-rev" type="number" inputmode="numeric" min="0" step="1000" value="{t['dc_rev_v']}"></div>
+      <div class="dc__f"><label for="dc-min">{e(t['dc_min'])}</label><input class="chk__in dc__in" id="dc-min" type="number" inputmode="numeric" min="1" step="5" value="{t['dc_min_v']}"></div>
+      <output class="dc__out" for="dc-rev dc-min" aria-live="polite"></output>
+      <p class="dc__note">{e(t['dc_note'])} <a href="{L('/downtime-calc')}">{e(t['dc_more'])}</a></p>
+    </div>
     <ul class="prn">{prn}<li><a href="{L('/pricing')}">{e(t['pr_all'])}{ico('arrow-right', 'ico ico--sm')}</a></li></ul>
   </section>
 
   <section class="sec" id="reviews" aria-labelledby="rv-h">
-    <div class="sec__head"><h2 id="rv-h">{e(t['rv_h'])}</h2></div>
-    <ul class="rvs">{rv}</ul>
+    <div class="sec__head"><h2 id="rv-h">{e(t['rv_h'])}</h2><p class="sec__p">{e(t['rv_p'])}</p></div>
+    <ul class="pfs">{proof}</ul>
     <ul class="bdg">{badges}</ul>
   </section>
 
@@ -674,6 +730,12 @@ def main_html(t):
         <div class="nl__row"><input class="chk__in nl__in" id="nl-email" type="email" autocomplete="email" placeholder="{e(t['nl_ph'])}" aria-describedby="nl-msg"><button class="btn btn--primary" type="submit">{e(t['nl_btn'])}</button></div>
         <p class="nl__msg" id="nl-msg" aria-live="polite" data-err="{e(t['nl_err'])}" data-demo="{e(t['nl_demo'])}"></p>
       </form>
+    </div>
+    <div class="upw">
+      <div class="upd"><div class="mat__h"><h3>{e(t['upd_h'])}</h3><a href="{L('/changelog')}">{e(t['upd_all'])}{ico('arrow-right', 'ico ico--sm')}</a></div>
+        <ul class="ups">{upd}</ul>
+        <p class="upd__more"><a href="{L('/changelog.rss')}">{e(t['upd_rss'])}</a><a href="{e(idea)}">{ico('lightbulb', 'ico ico--sm')}{e(t['upd_idea'])}</a></p></div>
+      <a class="stc spot" href="{L('/status/enterno')}"><span class="stc__ok"><span class="dot dot--up" aria-hidden="true"></span>{e(t['stat_ok'])}</span><h3>{e(t['stat_h'])}</h3><p>{e(t['stat_p'])}</p><span class="pf__go">{e(t['stat_btn'])}{ico('arrow-right', 'ico ico--sm')}</span></a>
     </div>
   </section>
 
@@ -716,8 +778,6 @@ def footer_html(t):
 def shell(lang, main):
     t = T[lang]
     src = (HDR / t['file']).read_text(encoding='utf-8')
-    if lang == 'ru':  # на русской версии ChatGPT не упоминаем
-        src = src.replace('Рекомендует ли ChatGPT, Perplexity и YandexGPT ваш бизнес', 'Рекомендуют ли YandexGPT и Perplexity ваш бизнес')
     head, rest = src.split('<main id="main">', 1)
     tail = rest.split('</main>', 1)[1]
     head = re.sub(r'<title>.*?</title>', f'<title>{escape(t["title"])}</title>', head)
@@ -729,6 +789,7 @@ def shell(lang, main):
     out = head + sprite + main + '\n' + footer_html(t) + tail
     out = out.replace('30% с оплат клиентов 12 месяцев', '30% с оплат клиентов').replace('30% of client payments for 12 months', '30% of client payments')
     assert 'ё' not in out and 'Ё' not in out
+    assert lang != 'ru' or 'ChatGPT' not in out, 'на русской версии ChatGPT не показываем'
     return out
 
 

@@ -1,4 +1,4 @@
-/* Главная enterno.io — концепт: проверка адреса, копирование, счетчики, подсветка карточек, подписка, тарифы и подбор тарифа. */
+/* Главная enterno.io — концепт: проверка адреса, вкладки и примеры, калькулятор простоя, копирование, счетчики, подсветка карточек, подписка, тарифы. */
 (function () {
   'use strict';
 
@@ -21,6 +21,65 @@
     input.addEventListener('input', function () {
       if (input.getAttribute('aria-invalid')) { input.removeAttribute('aria-invalid'); err.textContent = ''; }
     });
+
+    /* вкладки: что проверить — меняют адрес формы и подпись кнопки; стрелки переключают, как у radiogroup */
+    var tabs = Array.prototype.slice.call(form.querySelectorAll('.tab'));
+    var btnL = form.querySelector('[data-btn-l]');
+    var pick = function (tab, focus) {
+      tabs.forEach(function (x) { var on = x === tab; x.setAttribute('aria-checked', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; });
+      form.action = tab.getAttribute('data-act');
+      if (btnL) btnL.textContent = tab.getAttribute('data-btn');
+      if (focus) tab.focus();
+    };
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { pick(tab, false); });
+      tab.addEventListener('keydown', function (ev) {
+        var k = ev.key, n = tabs.length, j = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % n;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i - 1 + n) % n;
+        else if (k === 'Home') j = 0;
+        else if (k === 'End') j = n - 1;
+        if (j < 0) return;
+        ev.preventDefault();
+        pick(tabs[j], true);
+      });
+    });
+
+    /* примеры адресов: подставить в поле, фокус на кнопку — остается нажать Enter */
+    form.querySelectorAll('[data-ex]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        input.value = b.getAttribute('data-ex');
+        input.removeAttribute('aria-invalid');
+        err.textContent = '';
+        form.querySelector('button[type="submit"]').focus();
+      });
+    });
+  }
+
+  /* калькулятор простоя: прямые потери выручки за минуты простоя против месячной цены тарифа */
+  var dc = document.querySelector('[data-dc]');
+  if (dc) {
+    var dcRev = dc.querySelector('#dc-rev'), dcMin = dc.querySelector('#dc-min'), dcOut = dc.querySelector('.dc__out');
+    var dcLoc = dc.getAttribute('data-lang') === 'ru' ? 'ru-RU' : 'en-US';
+    var dcCur = dc.getAttribute('data-cur'), dcPrice = +dc.getAttribute('data-price');
+    var money = function (v) {
+      var s = new Intl.NumberFormat(dcLoc, { maximumFractionDigits: 0 }).format(Math.round(v));
+      return dcCur === '₽' ? s + ' ₽' : dcCur + s;
+    };
+    var dcCalc = function () {
+      var rev = Math.max(0, parseFloat(dcRev.value) || 0), min = Math.max(0, parseFloat(dcMin.value) || 0);
+      var loss = rev / 30 / 24 / 60 * min;
+      if (!rev || !min) { dcOut.textContent = dc.getAttribute('data-empty'); dc.classList.remove('dc--big'); return; }
+      var ratio = dcPrice > 0 ? loss / dcPrice : 0;
+      var big = ratio >= 1.5;
+      var x = new Intl.NumberFormat(dcLoc, { maximumFractionDigits: ratio < 10 ? 1 : 0 }).format(ratio);
+      var tpl = dc.getAttribute(big ? 'data-big' : 'data-small');
+      dcOut.textContent = tpl.replace('{loss}', loss < 1 ? dc.getAttribute('data-lt') : money(loss)).replace('{x}', x).replace('{plan}', dc.getAttribute('data-plan')).replace('{price}', money(dcPrice));
+      dc.classList.toggle('dc--big', big);
+    };
+    dcRev.addEventListener('input', dcCalc);
+    dcMin.addEventListener('input', dcCalc);
+    dcCalc();
   }
   document.querySelectorAll('[data-focus-check]').forEach(function (a) {
     a.addEventListener('click', function (ev) {
