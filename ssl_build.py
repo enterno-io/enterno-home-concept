@@ -65,6 +65,7 @@ T = {
         bw_h='Откроется ли сайт в любом браузере',
         bw_p='Браузеры доверяют разным удостоверяющим центрам. С лета 2026 года часть российских сайтов работает только на сертификатах Минцифры, а их признают не все браузеры. Проверка покажет, кто из посетителей увидит ошибку.',
         bw_new='Новое в концепте',
+        bt_h='Откроется в браузерах', bt_more='Браузеры и сертификат Минцифры',
         bw_cols=['Сайт и издатель', 'Chrome', 'Safari', 'Firefox', 'Яндекс Браузер'],
         bw_rows=[('example.ru', 'Let’s Encrypt', ['y', 'y', 'y', 'y']),
                  ('bank.example', 'НУЦ Минцифры', ['n', 'n', 'n', 'y'])],
@@ -101,13 +102,15 @@ T = {
         ch_p='Каналы подключаются на любом тарифе, включая бесплатный.',
         mon_cta='Следить за сертификатом бесплатно', mon_cta2='Как работает мониторинг',
 
-        pl_h='Что дают тарифы для сертификатов',
-        pl_p='Мониторинг SSL есть на любом тарифе. Платные добавляют частоту, точки проверки, историю и отчеты для клиентов.',
-        pl_rows=['Цена в месяц', 'Мониторов', 'Частота проверки', 'Точки проверки', 'История', 'Отчеты', 'Команда'],
-        pl_vals=[['1', '1', 'до 12', 'до 12'], ['—', 'PDF-экспорт', 'AI-рекомендации', 'White-label'], ['—', 'Доступ и журнал', 'До 5 человек', 'До 30, с ролями']],
+        pl_h='SSL-мониторинг бесплатный. Что дают платные тарифы',
+        pl_p='Срок, цепочку и смену сертификата мы проверяем на любом тарифе, включая «Разведчик». Платные — про остальное: AI-разбор проверок, проверки чаще и из 12 точек, вебхуки, отчеты для клиентов и статус-страница под вашим брендом.',
+        pl_rows=['Цена в месяц', 'Мониторов', 'Частота проверки', 'Точки проверки', 'История', 'AI-разбор проверок', 'Наблюдений за результатами проверок', 'Вебхук-уведомления', 'Статус-страница', 'Отчеты', 'Команда'],
+        pl_vals=[['1', '1', 'до 12', 'до 12'], ['—', 'Есть', 'Есть', 'Есть'], ['3', '25', '100', '500'], ['—', '—', 'Есть', 'Есть'],
+                 ['Есть', 'Есть', 'Без подписи Enterno', 'На своем домене'], ['—', 'PDF-экспорт', 'PDF-экспорт', 'PDF и White-label'], ['—', 'Доступ и журнал', 'До 5 человек', 'До 30, с ролями']],
         pl_every='раз в {m} мин', pl_hist='{d} дней', pl_pop='Популярный',
         pl_ctas=['Начать бесплатно', 'Выбрать', 'Попробовать 14 дней', 'Выбрать'],
         pl_all='Все тарифы и сравнение',
+        pl_note='AI-разбор работает в оплаченный период, в пробные 14 дней не входит. Суточные лимиты AI и вебхуки через API — на странице тарифов.',
 
         er_h='Ошибки сертификата в браузере',
         er_p='Проверка покажет причину, а справочник подскажет, как ее устранить.',
@@ -200,6 +203,7 @@ T = {
         bw_h='Will every browser open the site',
         bw_p='Browsers trust different certificate authorities, and browsers drop authorities they stop trusting. The check shows which visitors will see an error.',
         bw_new='New in this concept',
+        bt_h='Opens in browsers', bt_more='Why browsers differ',
         bw_cols=['Site and issuer', 'Chrome', 'Safari', 'Firefox', 'Yandex Browser'],
         bw_rows=[('example.com', 'Let’s Encrypt', ['y', 'y', 'y', 'y']),
                  ('bank.example', 'Russian Ministry of Digital Development CA', ['n', 'n', 'n', 'y'])],
@@ -236,13 +240,15 @@ T = {
         ch_p='Channels work on every plan, the free one included.',
         mon_cta='Watch the certificate for free', mon_cta2='How monitoring works',
 
-        pl_h='What plans add for certificates',
-        pl_p='SSL monitoring is on every plan. Paid plans add frequency, check locations, history and client reports.',
-        pl_rows=['Price per month', 'Monitors', 'Check interval', 'Check locations', 'History', 'Reports', 'Team'],
-        pl_vals=[['1', '1', 'up to 12', 'up to 12'], ['—', 'PDF export', 'AI recommendations', 'White-label'], ['—', 'Access and audit log', 'Up to 5 people', 'Up to 30, with roles']],
+        pl_h='SSL monitoring is free. What paid plans add',
+        pl_p='Expiry, chain and certificate changes are watched on every plan, including Scout. Paid plans add the rest: AI reviews of checks, faster checks from 12 locations, webhooks, client reports and a status page under your brand.',
+        pl_rows=['Price per month', 'Monitors', 'Check interval', 'Check locations', 'History', 'AI review of checks', 'Watched check results', 'Webhook alerts', 'Status page', 'Reports', 'Team'],
+        pl_vals=[['1', '1', 'up to 12', 'up to 12'], ['—', 'Yes', 'Yes', 'Yes'], ['3', '25', '100', '500'], ['—', '—', 'Yes', 'Yes'],
+                 ['Yes', 'Yes', 'No Enterno badge', 'On your own domain'], ['—', 'PDF export', 'PDF export', 'PDF and white-label'], ['—', 'Access and audit log', 'Up to 5 people', 'Up to 30, with roles']],
         pl_every='every {m} min', pl_hist='{d} days', pl_pop='Popular',
         pl_ctas=['Start free', 'Choose', 'Try 14 days free', 'Choose'],
         pl_all='All plans and comparison',
+        pl_note='AI reviews work in a paid period and are not part of the 14-day trial. Daily AI limits and API webhooks are on the pricing page.',
 
         er_h='Certificate errors in the browser',
         er_p='The check shows the cause, and the guide shows how to fix it.',
@@ -306,6 +312,10 @@ def main_html(lang):
 
     crumbs = ''.join(f'<li><a href="{L(u)}">{e(n)}</a></li>' for n, u in t['crumbs']) + f'<li aria-current="page">{e(t["crumb"])}</li>'
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{e(d)}" aria-label="{e(t["ex_aria"].format(d=d))}">{e(d)}</button></li>' for d in t['ex'])
+    bt_li = ''.join(f'<li class="bt__{"ok" if v == "y" else "bad"}">{ico("circle-check" if v == "y" else "octagon-x", "ico ico--sm")}{e(n)}<span class="sr"> — {e(t["yes"] if v == "y" else t["no"])}</span></li>'
+                    for n, v in zip(t['bw_cols'][1:], t['bw_rows'][0][2]))
+    bt = (f'<div class="bt"><p class="bt__h"><span>{e(t["bt_h"])}</span><span class="tag tag--prop">{e(t["bw_new"])}</span></p>'
+          f'<ul class="bt__l">{bt_li}</ul><a class="sx__more" href="#browsers">{e(t["bt_more"])}{ico("arrow-right", "ico ico--sm")}</a></div>')
     trust = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in t['trust'])
     ckico = {'ok': 'circle-check', 'warn': 'alert-triangle', 'bad': 'x'}
     sx_ck = ''.join(f'<li class="ck ck--{s}">{ico(ckico[s], "ico ico--sm")}<span>{e(x)}</span></li>' for s, x in t['sx_ck'])
@@ -361,7 +371,7 @@ def main_html(lang):
     every = [5, 3, 1, 1]
     hist = [14, 60, 90, 730]
     rows = [[p[2] for p in plans], [str(p[1]) for p in plans], [t['pl_every'].format(m=m) for m in every],
-            t['pl_vals'][0], [t['pl_hist'].format(d=f'{d:,}'.replace(',', ' ')) for d in hist], t['pl_vals'][1], t['pl_vals'][2]]
+            t['pl_vals'][0], [t['pl_hist'].format(d=f'{d:,}'.replace(',', ' ')) for d in hist]] + t['pl_vals'][1:]
     pl_body = ''
     for name, vals in zip(t['pl_rows'], rows):
         pl_body += f'<tr><th scope="row">{e(name)}</th>' + ''.join(f'<td{" class=\"me\"" if k == 2 else ""} data-l="{e(plans[k][0])}">{e(v)}</td>' for k, v in enumerate(vals)) + '</tr>'
@@ -430,11 +440,12 @@ def main_html(lang):
         <p class="life__ends" aria-hidden="true"><span>{e(t['life_a'])}</span><span>{e(t['life_b'])}</span></p>
         <p class="sr">{e(t['life_sr'])}</p>
       </div>
+      {bt}
       <ul class="cks">{sx_ck}</ul>
       <a class="sx__more" href="#report">{e(t['sx_more'])}{ico('arrow-right', 'ico ico--sm')}</a>
     </div>
   </section>
-{ssl_states.error_block(lang, L)}{ssl_states.result_head(lang, L, t['score'].format(n=total))}
+{ssl_states.error_block(lang, L)}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     <div class="rp">
@@ -499,6 +510,7 @@ def main_html(lang):
   <section class="sec" id="plans" aria-labelledby="pl-h">
     <div class="sec__head"><h2 id="pl-h">{e(t['pl_h'])}</h2><p class="sec__p">{e(t['pl_p'])}</p></div>
     <div class="cmp plt"><table><caption class="sr">{e(t['pl_h'])}</caption><thead><tr>{pl_head}</tr></thead><tbody>{pl_body}{pl_cta}</tbody></table></div>
+    <p class="pl__note">{e(t['pl_note'])}</p>
     <p class="cmpl"><a href="{L('/pricing')}">{e(t['pl_all'])}</a></p>
   </section>
 

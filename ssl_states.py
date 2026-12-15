@@ -12,7 +12,7 @@ S = {
     'ru': dict(
         sw_h='Показать страницу как', sw_who='Кто смотрит', sw_view='Экран',
         who=[('guest', 'Гость'), ('free', 'Вошел, «Разведчик»'), ('paid', 'Вошел, «Штурман»')],
-        views=[('landing', 'До проверки'), ('result', 'После проверки'), ('error', 'Ошибка проверки')],
+        views=[('landing', 'До проверки'), ('progress', 'Идет проверка'), ('result', 'После проверки'), ('error', 'Ошибка проверки')],
         sw_note='Переключатель есть только в концепте. У каждого состояния своя ссылка, например ?acct=paid&view=result.',
         prop='Предложение',
         rh_aria='Результат проверки', rh_meta='Проверено 15.12.2026 в 14:32 за 0,8 с',
@@ -60,11 +60,19 @@ S = {
         er_again='Проверить еще раз',
         er_note='Сейчас продукт показывает системный текст вроде «Не удалось подключиться: Connection timed out (код 110)».',
         mine='Ваш тариф',
+        pg_h='Проверяем', pg_aria='Проверка идет',
+        pg_ph=['Проверяем…', 'Проверка идет дольше обычного…', 'Ответа нет больше минуты. Сайт может не отвечать — можно обновить страницу и повторить.'],
+        pg_sec='с', pg_busy='Проверяем…',
+        pg_inc_h='Что входит в проверку',
+        pg_inc=['Сертификат и срок', 'Цепочка доверия', 'Протоколы и шифры', 'HSTS', 'Журналы CT', 'Отзыв сертификата'],
+        pg_cancel='Отменить',
+        pg_demo='Только в концепте — как это выглядит через:',
+        pg_note='Один вид для всех инструментов. Время и фразы на 15 и 60 секундах — как в продукте, этапов, которых страница не видит, нет. Новое: адрес, желтая полоса после 15 секунд, «Отменить» и заготовка отчета.',
     ),
     'en': dict(
         sw_h='Show the page as', sw_who='Who is looking', sw_view='Screen',
         who=[('guest', 'Guest'), ('free', 'Signed in, Scout'), ('paid', 'Signed in, Navigator')],
-        views=[('landing', 'Before the check'), ('result', 'After the check'), ('error', 'Check failed')],
+        views=[('landing', 'Before the check'), ('progress', 'Checking'), ('result', 'After the check'), ('error', 'Check failed')],
         sw_note='The switcher exists only in the concept. Every state has its own link, for example ?acct=paid&view=result.',
         prop='Proposal',
         rh_aria='Check result', rh_meta='Checked on 15 Dec 2026 at 14:32 in 0.8 s',
@@ -112,6 +120,14 @@ S = {
         er_again='Check again',
         er_note='Today the product shows the raw system text, like “Could not connect: Connection timed out (code 110)”.',
         mine='Your plan',
+        pg_h='Checking', pg_aria='Check in progress',
+        pg_ph=['Checking…', 'Taking longer than usual…', 'No answer for over a minute. The site may not be responding — you can reload and try again.'],
+        pg_sec='s', pg_busy='Checking…',
+        pg_inc_h='What the check covers',
+        pg_inc=['Certificate and expiry', 'Chain of trust', 'Protocols and ciphers', 'HSTS', 'CT logs', 'Revocation'],
+        pg_cancel='Cancel',
+        pg_demo='Concept only — how it looks after:',
+        pg_note='One look for every tool. The time and the phrases at 15 and 60 seconds are as in the product, with no stages the page cannot see. New: the address, a yellow bar after 15 seconds, Cancel and the report skeleton.',
     ),
 }
 
@@ -143,7 +159,7 @@ def switcher(lang):
 '''
 
 
-def result_head(lang, L, score):
+def result_head(lang, L, score, bt=''):
     s = S[lang]
     host = 'example.ru' if lang == 'ru' else 'example.com'
     return f'''  <section class="sec v-res rh" aria-label="{e(s['rh_aria'])}">
@@ -156,6 +172,7 @@ def result_head(lang, L, score):
           <p class="sx__by">{e(s['rh_left'])}. {e(s['rh_meta'])}</p>
         </div>
       </div>
+      {bt}
       <div class="rh__bar">
         <p class="rh__share"><span>{e(s['share_l'])}</span> <b id="rh-link">{e(s['share_url'])}</b></p>
         <ul class="rh__acts">
@@ -229,6 +246,32 @@ def result_more(lang, L):
           <p class="ai__n">{e(s['wp_note'])}</p>
         </div>
       </div>
+    </div>
+  </section>
+'''
+
+
+def progress_block(lang):
+    s = S[lang]
+    host = 'example.ru' if lang == 'ru' else 'example.com'
+    inc = ''.join(f'<li>{e(x)}</li>' for x in s['pg_inc'])
+    jumps = ''.join(f'<button type="button" class="prg__j" data-prg-jump="{n}">{n} {e(s["pg_sec"])}</button>' for n in (20, 65))
+    return f'''  <section class="sec v-prg prg-st" aria-label="{e(s['pg_aria'])}">
+    <div class="frame prg" data-prg data-ph="{e('|'.join(s['pg_ph']))}" data-sec="{e(s['pg_sec'])}">
+      <div class="wt__top"><h2 class="prg__h"><span class="prg__spin" aria-hidden="true"></span>{e(s['pg_h'])} <span class="prg__host">{host}:443</span></h2>{tag(s)}</div>
+      <div class="prg__bar" aria-hidden="true"><span></span></div>
+      <p class="prg__st"><span class="prg__ph" role="status">{e(s['pg_ph'][0])}</span><span class="prg__t" aria-hidden="true"></span></p>
+      <div class="prg__inc"><p class="prg__l">{e(s['pg_inc_h'])}</p><ul>{inc}</ul></div>
+      <div class="prg__ft">
+        <button type="button" class="btn btn--ghost btn--sm" data-prg-cancel>{e(s['pg_cancel'])}</button>
+        <p class="prg__demo"><span>{e(s['pg_demo'])}</span>{jumps}</p>
+      </div>
+      <p class="ai__n">{e(s['pg_note'])}</p>
+    </div>
+    <div class="frame prg-sk" aria-hidden="true">
+      <div class="prg-sk__top"><span class="sk sk--gr"></span><span class="prg-sk__c"><span class="sk sk--l"></span><span class="sk sk--m"></span><span class="sk sk--s"></span></span></div>
+      <span class="sk sk--bar"></span>
+      <span class="prg-sk__row"><span class="sk sk--b"></span><span class="sk sk--b"></span><span class="sk sk--b"></span></span>
     </div>
   </section>
 '''

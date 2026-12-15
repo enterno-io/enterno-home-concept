@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var body = document.body;
-  var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'result', 'error'];
+  var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'progress', 'result', 'error'];
   var planBtn = document.querySelector('.stw [data-st="plan"]');
   var input = document.getElementById('chk-url');
   var host = (document.documentElement.lang === 'ru') ? 'example.ru' : 'example.com';
@@ -26,8 +26,11 @@
     press('acct', acct);
     press('view', view);
     /* поле трогаем только при смене экрана, введенное при смене аккаунта не теряется */
-    if (input && view !== lastView) input.value = view === 'landing' ? '' : host;
+    var changed = view !== lastView;
+    if (input && changed) input.value = view === 'landing' ? '' : host;
     lastView = view;
+    syncDomain();
+    if (changed) progress(view === 'progress');
     if (push && window.history && history.replaceState) {
       var q = new URLSearchParams(location.search);
       q.set('acct', acct); q.set('view', view);
@@ -41,6 +44,91 @@
   document.querySelectorAll('.stw [data-view]').forEach(function (b) {
     b.addEventListener('click', function () { apply(body.getAttribute('data-acct'), b.getAttribute('data-view'), true); });
   });
+
+  /* Домен из формы уходит в регистрацию, как у кнопки после результата в продукте:
+     гость — /register?m=<домен>&utm_source=tool_ssl (монитор SSL создастся после регистрации),
+     вошедший — «Сразу следить» ведет на добавление монитора в один клик. */
+  function hostOf(v) {
+    v = String(v || '').trim().replace(/^https?:\/\//i, '');
+    if (!v || /[\s@]/.test(v.split(/[\/?#]/)[0])) return '';
+    var hn; try { hn = new URL('https://' + v).hostname.replace(/\.$/, ''); } catch (er) { return ''; }
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(hn) && hn.length <= 253 ? hn : '';
+  }
+  /* register.php проверяет m через validateUrl(), ей нужна схема — поэтому https://домен; метки как в _tool-result-cta.php */
+  var UTM = [['utm_source', 'tool_ssl'], ['utm_medium', 'internal'], ['utm_campaign', 'save_track']];
+  var hint = document.querySelector('#chk-hint a');
+  var hintHref = hint ? hint.getAttribute('href') : '';
+  function syncDomain() {
+    var h = hostOf(input && input.value), guest = body.getAttribute('data-acct') === 'guest';
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      if (a === hint) return;
+      var u; try { u = new URL(a.href); } catch (er) { return; }
+      if (u.hostname !== 'enterno.io' || !/\/register$/.test(u.pathname)) return;
+      UTM.forEach(function (kv) { if (h) u.searchParams.set(kv[0], kv[1]); else u.searchParams.delete(kv[0]); });
+      if (h) u.searchParams.set('m', 'https://' + h); else u.searchParams.delete('m');
+      a.href = u.toString();
+    });
+    if (!hint) return;
+    var u2 = new URL(hintHref, location.href);
+    if (!guest) {
+      u2.pathname = u2.pathname.replace(/\/register$/, '/monitors');
+      u2.search = '';
+      u2.searchParams.set('add', '1'); u2.searchParams.set('type', 'ssl');
+      if (h) u2.searchParams.set('url', h);
+    } else if (h) { u2.searchParams.set('m', 'https://' + h); }
+    if (h || !guest) UTM.forEach(function (kv) { u2.searchParams.set(kv[0], kv[1]); });
+    hint.href = u2.toString();
+  }
+  if (input) input.addEventListener('input', syncDomain);
+  /* примеры под формой (home.js) и «Проверить другой домен» меняют поле без события input */
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('[data-ex],[data-again]')) setTimeout(syncDomain, 0);
+  });
+
+  /* «Идет проверка»: как Ent.form.setLoading в продукте — полоса без процентов, секунды и фраза по порогам
+     15 и 60 с (ENT-016: этапов, которых страница не видит, не показываем). Кнопка формы занята. */
+  var prg = document.querySelector('[data-prg]');
+  var submit = document.querySelector('#check button[type="submit"]');
+  var submitLabel = submit ? submit.querySelector('span') : null;
+  var submitText = submitLabel ? submitLabel.textContent : '';
+  var prgTimer = null, prgStart = 0, prgTick = null;
+  function progress(on) {
+    if (prgTimer) { clearInterval(prgTimer); prgTimer = null; }
+    if (submit) {
+      submit.disabled = on;
+      submit.classList.toggle('is-busy', on);
+      if (on) submit.setAttribute('aria-busy', 'true'); else submit.removeAttribute('aria-busy');
+      if (submitLabel) submitLabel.textContent = on ? (prg ? prg.getAttribute('data-ph').split('|')[0] : submitText) : submitText;
+    }
+    if (!on || !prg) return;
+    var ph = prg.getAttribute('data-ph').split('|'), unit = prg.getAttribute('data-sec');
+    var phEl = prg.querySelector('.prg__ph'), tEl = prg.querySelector('.prg__t');
+    prgStart = Date.now();
+    function tick() {
+      var sec = Math.floor((Date.now() - prgStart) / 1000);
+      var label = sec >= 60 ? ph[2] : sec >= 15 ? ph[1] : ph[0];
+      if (phEl.textContent !== label) phEl.textContent = label;
+      tEl.textContent = sec > 0 ? sec + ' ' + unit : '';
+      prg.classList.toggle('prg--slow', sec >= 15);
+      prg.classList.toggle('prg--stuck', sec >= 60);
+    }
+    prgTick = tick;
+    tick();
+    prgTimer = setInterval(tick, 1000);
+  }
+  if (prg) {
+    var cancel = prg.querySelector('[data-prg-cancel]');
+    if (cancel) cancel.addEventListener('click', function () {
+      apply(body.getAttribute('data-acct'), 'landing', true);
+      if (input) { input.value = host; syncDomain(); input.focus(); }
+    });
+    prg.querySelectorAll('[data-prg-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        prgStart = Date.now() - parseInt(b.getAttribute('data-prg-jump'), 10) * 1000;
+        if (prgTick) prgTick();
+      });
+    });
+  }
 
   var q = new URLSearchParams(location.search);
   apply(q.get('acct') || 'guest', q.get('view') || 'landing', false);
