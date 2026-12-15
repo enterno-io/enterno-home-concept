@@ -11,6 +11,7 @@ import re
 from html import escape as e
 
 import build
+import ssl_states
 
 LIFE = [(398, 'w398'), (200, 'w200'), (100, 'w100'), (47, 'w47')]
 
@@ -356,7 +357,7 @@ def main_html(lang):
         chans += f'<li class="ch">{m}<span>{e(n_ru if ru else n_en)}</span></li>'
 
     plans = H['plans']
-    pl_head = '<td></td>' + ''.join(f'<th scope="col"{" class=\"me\"" if k == 2 else ""}>{e(p[0])}' + (f'<span class="sr">, </span><span class="plan__badge">{e(t["pl_pop"])}</span>' if k == 2 else '') + '</th>' for k, p in enumerate(plans))
+    pl_head = '<td></td>' + ''.join(f'<th scope="col"{" class=\"me\"" if k == 2 else ""}>{e(p[0])}' + (f'<span class="sr">, </span><span class="plan__badge">{e(t["pl_pop"])}</span>' if k == 2 else '') + (f'<span class="sr">, </span><span class="plan__mine a-{"free" if k == 0 else "paid"}">{e(ssl_states.S[lang]["mine"])}</span>' if k in (0, 2) else '') + '</th>' for k, p in enumerate(plans))
     every = [5, 3, 1, 1]
     hist = [14, 60, 90, 730]
     rows = [[p[2] for p in plans], [str(p[1]) for p in plans], [t['pl_every'].format(m=m) for m in every],
@@ -397,7 +398,7 @@ def main_html(lang):
 
     return f'''<main id="main" class="hm sl" tabindex="-1">
   <div class="proto" role="note"><span class="proto__l">{e(t['proto'])}</span><span>{e(t['proto_r'])}</span></div>
-  <nav class="crumbs" aria-label="{e(t['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
+{ssl_states.switcher(lang)}  <nav class="crumbs" aria-label="{e(t['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
     <div class="hero__txt">
@@ -433,7 +434,7 @@ def main_html(lang):
       <a class="sx__more" href="#report">{e(t['sx_more'])}{ico('arrow-right', 'ico ico--sm')}</a>
     </div>
   </section>
-
+{ssl_states.error_block(lang, L)}{ssl_states.result_head(lang, L, t['score'].format(n=total))}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     <div class="rp">
@@ -457,7 +458,7 @@ def main_html(lang):
     </div>
     <div class="acts"><span>{e(t['acts_h'])}</span><ul>{acts}</ul></div>
   </section>
-
+{ssl_states.result_more(lang, L)}
   <section class="sec" id="browsers" aria-labelledby="bw-h">
     <div class="sec__head"><p class="tag tag--new">{e(t['bw_new'])}</p><h2 id="bw-h">{e(t['bw_h'])}</h2><p class="sec__p">{e(t['bw_p'])}</p></div>
     <div class="bw">
@@ -531,7 +532,7 @@ def main_html(lang):
 
 def page(lang):
     t = T[lang]
-    build.ICONS = list(dict.fromkeys(build.ICONS + ['lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
+    build.ICONS = list(dict.fromkeys(build.ICONS + ssl_states.ICONS + ['lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
                                                     'arrow-right', 'lightbulb', 'copy', 'braces', 'bell', 'octagon-x', 'calendar', 'mail-x', 'shield',
                                                     'route', 'refresh-cw', 'alert-circle', 'chevron-down', 'activity']
                                      + [it['i'] for g in build.TOOLS[lang]['groups'] for it in g['items'] if it['h'] in t['rel']]))
@@ -540,6 +541,9 @@ def page(lang):
     out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">')
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
+    assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
+    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>')
+    out = out.replace('<body ', '<body data-acct="guest" data-view="landing" ')
     out = out.replace('href="index.html" hreflang', 'href="ssl.html" hreflang').replace('href="en.html" hreflang', 'href="ssl-en.html" hreflang')
     assert 'ё' not in out and 'Ё' not in out
     assert lang != 'ru' or 'ChatGPT' not in out

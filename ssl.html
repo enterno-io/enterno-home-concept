@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="sslx.css">
 </head>
-<body data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
+<body data-acct="guest" data-view="landing" data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
     <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
   </symbol><symbol id="i-alert-circle" viewBox="0 0 24 24">
@@ -384,6 +384,13 @@
 <svg width="0" height="0" class="sprite-x" aria-hidden="true"><defs><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol></defs></svg>
 <main id="main" class="hm sl" tabindex="-1">
   <div class="proto" role="note"><span class="proto__l">Концепт страницы «Проверка SSL» enterno.io</span><span>Отчет, браузеры и уведомления — вымышленный пример для example.ru. Поля и баллы как в ответе /api/ssl.php, тарифы с enterno.io на 15.12.2026.</span></div>
+  <div class="stw" role="group" aria-labelledby="stw-h">
+    <p class="stw__h" id="stw-h">Показать страницу как</p>
+    <div class="stw__g" role="group" aria-label="Кто смотрит"><span class="stw__l" aria-hidden="true">Кто смотрит</span><button type="button" class="stw__b" data-acct="guest" aria-pressed="true">Гость</button><button type="button" class="stw__b" data-acct="free" aria-pressed="false">Вошел, «Разведчик»</button><button type="button" class="stw__b" data-acct="paid" aria-pressed="false">Вошел, «Штурман»</button></div>
+    <div class="stw__g" role="group" aria-label="Экран"><span class="stw__l" aria-hidden="true">Экран</span><button type="button" class="stw__b" data-view="landing" aria-pressed="true">До проверки</button><button type="button" class="stw__b" data-view="result" aria-pressed="false">После проверки</button><button type="button" class="stw__b" data-view="error" aria-pressed="false">Ошибка проверки</button></div>
+    <p class="stw__n">Переключатель есть только в концепте. У каждого состояния своя ссылка, например ?acct=paid&amp;view=result.</p>
+    <button type="button" data-st="plan" aria-pressed="false" hidden></button>
+  </div>
   <nav class="crumbs" aria-label="Навигационная цепочка"><ol><li><a href="https://enterno.io/">Главная</a></li><li><a href="https://enterno.io/tools">Инструменты</a></li><li aria-current="page">Проверка SSL</li></ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
@@ -420,6 +427,36 @@
       <a class="sx__more" href="#report">Весь отчет<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
     </div>
   </section>
+  <section class="sec v-err er-st" aria-labelledby="er-st-h">
+    <div class="frame er-st__card">
+      <div class="wt__top"><h2 id="er-st-h" class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-alert-triangle"></use></svg>Не удалось подключиться к example.ru:443</h2><span class="tag tag--prop">Предложение</span></div>
+      <p class="wt__p">Сервер не ответил за 10 секунд. Что проверить:</p>
+      <ul class="er-st__li"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>Домен указывает на ваш сервер <a href="https://enterno.io/dns?url=example.ru">Проверка DNS</a></span></li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>Порт 443 открыт снаружи <a href="https://enterno.io/port-scanner?url=example.ru">Сканер портов</a></span></li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>Сайт работает на другом порту? Укажите его через двоеточие: example.ru:8443</span></li></ul>
+      <a class="btn btn--primary" href="#check" data-recheck>Проверить еще раз</a>
+      <p class="ai__n">Сейчас продукт показывает системный текст вроде «Не удалось подключиться: Connection timed out (код 110)».</p>
+    </div>
+  </section>
+  <section class="sec v-res rh" aria-label="Результат проверки">
+    <div class="frame rh__card">
+      <div class="rh__top">
+        <p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">92 из 100</span></p>
+        <div>
+          <p class="rh__host"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"></use></svg>example.ru:443</p>
+          <p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>Сертификат действителен</p>
+          <p class="sx__by">Осталось 46 дней, до 30.01.2027. Проверено 15.12.2026 в 14:32 за 0,8 с</p>
+        </div>
+      </div>
+      <div class="rh__bar">
+        <p class="rh__share"><span>Отчет по ссылке, хранится 90 дней:</span> <b id="rh-link">https://enterno.io/result/7Kq2mX9pLr4T</b></p>
+        <ul class="rh__acts">
+          <li><button type="button" class="btn btn--ghost btn--sm" data-copy="rh-link" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать ссылку</span></button></li>
+          <li class="a-paid"><button type="button" class="btn btn--ghost btn--sm" data-demo-pdf="В концепте файл не скачивается"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-file-text"></use></svg><span>Скачать PDF-отчет</span></button><span class="tag tag--prop">Предложение</span></li>
+          <li class="a-nopaid"><a class="btn btn--ghost btn--sm" href="https://enterno.io/pricing"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"></use></svg><span>PDF-отчет на платных тарифах</span></a></li>
+          <li><a class="btn btn--ghost btn--sm" href="#check" data-again><svg class="ico ico--sm" aria-hidden="true"><use href="#i-refresh-cw"></use></svg><span>Проверить другой домен</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">Что покажет проверка</h2><p class="sec__p">Так выглядит отчет. Каждый балл объяснен, а у каждой проблемы есть готовая настройка.</p></div>
@@ -443,6 +480,62 @@
       </div>
     </div>
     <div class="acts"><span>С отчетом можно</span><ul><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-link-2"></use></svg>Отправить ссылкой</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-braces"></use></svg>Скачать JSON</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-shield-check"></use></svg>Поставить бейдж на сайт</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Следить за изменениями</li></ul></div>
+  </section>
+  <section class="sec v-res rm" aria-labelledby="ai-h">
+    <div class="rm__grid">
+      <div class="frame sai">
+        <div class="frame__bar"><h2 id="ai-h" class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-sparkles"></use></svg>AI ТЗ на исправление</h2><span class="tag a-paid">YandexGPT</span></div>
+        <div class="a-nopaid">
+          <p class="ai__p">ИИ-разбор результата с планом исправлений входит в платные тарифы.</p>
+          <ul class="ai__lock"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Срочность и дата, до которой продлить сертификат</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Команда продления для вашего сервера</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>ТЗ по пунктам: что сломано, как исправить, как проверить</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Кнопка «Скопировать», чтобы отдать задачу разработчику</li></ul>
+          <a class="btn btn--primary" href="https://enterno.io/pricing?feature=ai_summary">Тарифы</a>
+          <p class="ai__n">Разбор делает YandexGPT, данные остаются в России.</p>
+        </div>
+        <div class="a-paid">
+          <ol class="ai__sum"><li><b>Срочность: в норме.</b> Осталось 46 дней. Продлить до 31.12.2026, за 30 дней до конца срока.</li><li><b>Продление.</b> Let’s Encrypt продлевается сам, проверьте таймер: <code>systemctl list-timers | grep certbot</code>. Вручную: <code>certbot renew --dry-run</code>.</li><li><b>Шифр и протокол.</b> TLS 1.3 и AES-128-GCM надежны, менять не нужно.</li><li><b>Проверка.</b> <code>openssl s_client -connect example.ru:443 -servername example.ru &lt;/dev/null | openssl x509 -noout -dates</code></li><li><b>Неочевидное.</b> С 15.03.2026 сертификат живет не больше 200 дней, а Let’s Encrypt к 2028 году перейдет на 45. Ручное продление перестанет успевать.</li></ol>
+          <h3 class="ai__h">ТЗ на исправление</h3>
+          <ol class="ai__spec"><li><span class="sev sev--medium">Medium</span> HSTS с max-age 1 день почти не защищает от понижения до HTTP.<br><span class="ai__k">Исправить:</span> <code>add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;</code><br><span class="ai__k">Проверить:</span> <code>curl -sI https://example.ru | grep -i strict</code></li><li><span class="sev sev--low">Low</span> HSTS без preload: первый заход на сайт идет без защиты.<br><span class="ai__k">Исправить:</span> Через месяц стабильной работы добавить preload и подать домен на hstspreload.org.<br><span class="ai__k">Проверить:</span> hstspreload.org показывает статус домена.</li></ol>
+          <pre id="ai-spec-txt" hidden>1. [Medium] HSTS с max-age 1 день почти не защищает от понижения до HTTP.
+Исправить: add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
+Проверить: curl -sI https://example.ru | grep -i strict
+
+2. [Low] HSTS без preload: первый заход на сайт идет без защиты.
+Исправить: Через месяц стабильной работы добавить preload и подать домен на hstspreload.org.
+Проверить: hstspreload.org показывает статус домена.</pre>
+          <button type="button" class="btn btn--ghost btn--sm" data-copy="ai-spec-txt" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать ТЗ</span></button>
+          <p class="ai__n">Сгенерировано AI, возможны неточности. Проверяйте критичные находки.</p>
+        </div>
+      </div>
+      <div class="frame wt">
+        <div class="a-guest">
+          <h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Следить за example.ru и предупредить об изменениях</h2>
+          <p class="wt__p">Бесплатный мониторинг сертификата: предупредим заранее, до истечения срока, и сразу, если он сломается.</p>
+          <form class="wt__f" action="#" data-demo-watch novalidate>
+            <label class="wt__l" for="wt-mail">Почта</label>
+            <input class="wt__in" id="wt-mail" name="email" type="email" autocomplete="email" placeholder="you@company.ru" aria-describedby="wt-msg" required>
+            <label class="wt__ok"><input type="checkbox" name="consent" aria-describedby="wt-msg" required> <span>Согласен на обработку персональных данных</span></label>
+            <button class="btn btn--primary" type="submit">Следить</button>
+            <p class="wt__msg" id="wt-msg" role="status" data-ok="В концепте письмо не отправляется. В продукте придет ссылка для подтверждения." data-err="Укажите почту и согласие на обработку данных"></p>
+          </form>
+          <p class="wt__p">Без анкеты: укажите email, подтвердите одним кликом из письма, и мониторинг заработает. <a href="https://enterno.io/register?m=example.ru">Или зарегистрируйтесь</a></p>
+        </div>
+        <div class="a-free">
+          <h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Следить за example.ru и предупредить об изменениях</h2>
+          <p class="wt__p">Бесплатный мониторинг сертификата: предупредим заранее, до истечения срока, и сразу, если он сломается.</p>
+          <button type="button" class="btn btn--primary" data-demo-follow>Следить и предупредить об изменениях</button>
+          <p class="wt__p">Занято 3 из 10 мониторов на тарифе «Разведчик», проверка раз в 5 минут.</p>
+          <p class="wt__done" role="status" hidden><svg class="ico ico--sm" aria-hidden="true"><use href="#i-circle-check"></use></svg>Готово, следим и предупредим об изменениях. <a href="https://enterno.io/monitors">Открыть монитор</a></p>
+        </div>
+        <div class="a-paid">
+          <div class="wt__top"><h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-activity"></use></svg>example.ru уже под мониторингом</h2><span class="tag tag--prop">Предложение</span></div>
+          <dl class="fcts"><div><dt>Проверка</dt><dd>раз в 1 минуту из 12 точек</dd></div><div><dt>Последняя</dt><dd>минуту назад, все точки в порядке</dd></div><div><dt>Следующее уведомление</dt><dd>31.12.2026, за 30 дней до конца</dd></div><div><dt>Куда</dt><dd>Telegram и почта</dd></div></dl>
+          <h3 class="ai__h">История сертификатов example.ru</h3>
+          <ol class="tl"><li><span class="tl__d">01.11.2026</span><span>Сертификат продлен автоматически, промежуточный сменился с E8 на E7. Уведомление «Цепочка изменилась».</span></li><li><span class="tl__d">02.09.2026</span><span>Выпущен сертификат Let’s Encrypt (E8) на 90 дней.</span></li><li><span class="tl__d">14.08.2026</span><span>Монитор добавлен.</span></li></ol>
+          <a class="sx__more" href="https://enterno.io/monitors">Открыть монитор<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          <p class="ai__n">В продукте /ssl не знает, что домен уже под мониторингом, и снова предлагает «Следить».</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="browsers" aria-labelledby="bw-h">
@@ -484,7 +577,7 @@
 
   <section class="sec" id="plans" aria-labelledby="pl-h">
     <div class="sec__head"><h2 id="pl-h">Что дают тарифы для сертификатов</h2><p class="sec__p">Мониторинг SSL есть на любом тарифе. Платные добавляют частоту, точки проверки, историю и отчеты для клиентов.</p></div>
-    <div class="cmp plt"><table><caption class="sr">Что дают тарифы для сертификатов</caption><thead><tr><td></td><th scope="col">Разведчик</th><th scope="col">Пионер</th><th scope="col" class="me">Штурман<span class="sr">, </span><span class="plan__badge">Популярный</span></th><th scope="col">Капитан</th></tr></thead><tbody><tr><th scope="row">Цена в месяц</th><td data-l="Разведчик">0 ₽</td><td data-l="Пионер">490 ₽</td><td class="me" data-l="Штурман">1 490 ₽</td><td data-l="Капитан">3 990 ₽</td></tr><tr><th scope="row">Мониторов</th><td data-l="Разведчик">10</td><td data-l="Пионер">75</td><td class="me" data-l="Штурман">150</td><td data-l="Капитан">750</td></tr><tr><th scope="row">Частота проверки</th><td data-l="Разведчик">раз в 5 мин</td><td data-l="Пионер">раз в 3 мин</td><td class="me" data-l="Штурман">раз в 1 мин</td><td data-l="Капитан">раз в 1 мин</td></tr><tr><th scope="row">Точки проверки</th><td data-l="Разведчик">1</td><td data-l="Пионер">1</td><td class="me" data-l="Штурман">до 12</td><td data-l="Капитан">до 12</td></tr><tr><th scope="row">История</th><td data-l="Разведчик">14 дней</td><td data-l="Пионер">60 дней</td><td class="me" data-l="Штурман">90 дней</td><td data-l="Капитан">730 дней</td></tr><tr><th scope="row">Отчеты</th><td data-l="Разведчик">—</td><td data-l="Пионер">PDF-экспорт</td><td class="me" data-l="Штурман">AI-рекомендации</td><td data-l="Капитан">White-label</td></tr><tr><th scope="row">Команда</th><td data-l="Разведчик">—</td><td data-l="Пионер">Доступ и журнал</td><td class="me" data-l="Штурман">До 5 человек</td><td data-l="Капитан">До 30, с ролями</td></tr><tr class="plt__cta"><td></td><td data-l="Разведчик"><a class="btn btn--ghost" href="https://enterno.io/register">Начать бесплатно<span class="sr"> Разведчик</span></a></td><td data-l="Пионер"><a class="btn btn--ghost" href="https://enterno.io/pricing">Выбрать<span class="sr"> Пионер</span></a></td><td class="me" data-l="Штурман"><a class="btn btn--primary" href="https://enterno.io/register">Попробовать 14 дней<span class="sr"> Штурман</span></a></td><td data-l="Капитан"><a class="btn btn--ghost" href="https://enterno.io/pricing">Выбрать<span class="sr"> Капитан</span></a></td></tr></tbody></table></div>
+    <div class="cmp plt"><table><caption class="sr">Что дают тарифы для сертификатов</caption><thead><tr><td></td><th scope="col">Разведчик<span class="sr">, </span><span class="plan__mine a-free">Ваш тариф</span></th><th scope="col">Пионер</th><th scope="col" class="me">Штурман<span class="sr">, </span><span class="plan__badge">Популярный</span><span class="sr">, </span><span class="plan__mine a-paid">Ваш тариф</span></th><th scope="col">Капитан</th></tr></thead><tbody><tr><th scope="row">Цена в месяц</th><td data-l="Разведчик">0 ₽</td><td data-l="Пионер">490 ₽</td><td class="me" data-l="Штурман">1 490 ₽</td><td data-l="Капитан">3 990 ₽</td></tr><tr><th scope="row">Мониторов</th><td data-l="Разведчик">10</td><td data-l="Пионер">75</td><td class="me" data-l="Штурман">150</td><td data-l="Капитан">750</td></tr><tr><th scope="row">Частота проверки</th><td data-l="Разведчик">раз в 5 мин</td><td data-l="Пионер">раз в 3 мин</td><td class="me" data-l="Штурман">раз в 1 мин</td><td data-l="Капитан">раз в 1 мин</td></tr><tr><th scope="row">Точки проверки</th><td data-l="Разведчик">1</td><td data-l="Пионер">1</td><td class="me" data-l="Штурман">до 12</td><td data-l="Капитан">до 12</td></tr><tr><th scope="row">История</th><td data-l="Разведчик">14 дней</td><td data-l="Пионер">60 дней</td><td class="me" data-l="Штурман">90 дней</td><td data-l="Капитан">730 дней</td></tr><tr><th scope="row">Отчеты</th><td data-l="Разведчик">—</td><td data-l="Пионер">PDF-экспорт</td><td class="me" data-l="Штурман">AI-рекомендации</td><td data-l="Капитан">White-label</td></tr><tr><th scope="row">Команда</th><td data-l="Разведчик">—</td><td data-l="Пионер">Доступ и журнал</td><td class="me" data-l="Штурман">До 5 человек</td><td data-l="Капитан">До 30, с ролями</td></tr><tr class="plt__cta"><td></td><td data-l="Разведчик"><a class="btn btn--ghost" href="https://enterno.io/register">Начать бесплатно<span class="sr"> Разведчик</span></a></td><td data-l="Пионер"><a class="btn btn--ghost" href="https://enterno.io/pricing">Выбрать<span class="sr"> Пионер</span></a></td><td class="me" data-l="Штурман"><a class="btn btn--primary" href="https://enterno.io/register">Попробовать 14 дней<span class="sr"> Штурман</span></a></td><td data-l="Капитан"><a class="btn btn--ghost" href="https://enterno.io/pricing">Выбрать<span class="sr"> Капитан</span></a></td></tr></tbody></table></div>
     <p class="cmpl"><a href="https://enterno.io/pricing">Все тарифы и сравнение</a></p>
   </section>
 
@@ -532,5 +625,6 @@
 <script src="tools-data.js"></script>
 <script src="header.js"></script>
 <script src="home.js"></script>
+<script src="sslstate.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="sslx.css">
 </head>
-<body data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
+<body data-acct="guest" data-view="landing" data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
     <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
   </symbol><symbol id="i-alert-circle" viewBox="0 0 24 24">
@@ -384,6 +384,13 @@
 <svg width="0" height="0" class="sprite-x" aria-hidden="true"><defs><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol></defs></svg>
 <main id="main" class="hm sl" tabindex="-1">
   <div class="proto" role="note"><span class="proto__l">Concept of the enterno.io SSL checker page</span><span>The report, browsers and alerts are a made-up example for example.com. Fields and points match /api/ssl.php; plans as on enterno.io on 15.12.2026.</span></div>
+  <div class="stw" role="group" aria-labelledby="stw-h">
+    <p class="stw__h" id="stw-h">Show the page as</p>
+    <div class="stw__g" role="group" aria-label="Who is looking"><span class="stw__l" aria-hidden="true">Who is looking</span><button type="button" class="stw__b" data-acct="guest" aria-pressed="true">Guest</button><button type="button" class="stw__b" data-acct="free" aria-pressed="false">Signed in, Scout</button><button type="button" class="stw__b" data-acct="paid" aria-pressed="false">Signed in, Navigator</button></div>
+    <div class="stw__g" role="group" aria-label="Screen"><span class="stw__l" aria-hidden="true">Screen</span><button type="button" class="stw__b" data-view="landing" aria-pressed="true">Before the check</button><button type="button" class="stw__b" data-view="result" aria-pressed="false">After the check</button><button type="button" class="stw__b" data-view="error" aria-pressed="false">Check failed</button></div>
+    <p class="stw__n">The switcher exists only in the concept. Every state has its own link, for example ?acct=paid&amp;view=result.</p>
+    <button type="button" data-st="plan" aria-pressed="false" hidden></button>
+  </div>
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="https://enterno.io/en/">Home</a></li><li><a href="https://enterno.io/en/tools">Tools</a></li><li aria-current="page">SSL check</li></ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
@@ -420,6 +427,36 @@
       <a class="sx__more" href="#report">Full report<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
     </div>
   </section>
+  <section class="sec v-err er-st" aria-labelledby="er-st-h">
+    <div class="frame er-st__card">
+      <div class="wt__top"><h2 id="er-st-h" class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-alert-triangle"></use></svg>Could not connect to example.com:443</h2><span class="tag tag--prop">Proposal</span></div>
+      <p class="wt__p">The server did not answer within 10 seconds. What to check:</p>
+      <ul class="er-st__li"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>The domain points to your server <a href="https://enterno.io/en/dns?url=example.com">DNS lookup</a></span></li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>Port 443 is open to the internet <a href="https://enterno.io/en/port-scanner?url=example.com">Port scanner</a></span></li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg><span>Is the site on another port? Add it after a colon: example.com:8443</span></li></ul>
+      <a class="btn btn--primary" href="#check" data-recheck>Check again</a>
+      <p class="ai__n">Today the product shows the raw system text, like “Could not connect: Connection timed out (code 110)”.</p>
+    </div>
+  </section>
+  <section class="sec v-res rh" aria-label="Check result">
+    <div class="frame rh__card">
+      <div class="rh__top">
+        <p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">92 of 100</span></p>
+        <div>
+          <p class="rh__host"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"></use></svg>example.com:443</p>
+          <p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>Certificate is valid</p>
+          <p class="sx__by">46 days left, until 30 Jan 2027. Checked on 15 Dec 2026 at 14:32 in 0.8 s</p>
+        </div>
+      </div>
+      <div class="rh__bar">
+        <p class="rh__share"><span>Report link, kept for 90 days:</span> <b id="rh-link">https://enterno.io/result/7Kq2mX9pLr4T</b></p>
+        <ul class="rh__acts">
+          <li><button type="button" class="btn btn--ghost btn--sm" data-copy="rh-link" data-done="Copied" data-fail="Select it and press Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy link</span></button></li>
+          <li class="a-paid"><button type="button" class="btn btn--ghost btn--sm" data-demo-pdf="The concept does not download files"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-file-text"></use></svg><span>Download PDF report</span></button><span class="tag tag--prop">Proposal</span></li>
+          <li class="a-nopaid"><a class="btn btn--ghost btn--sm" href="https://enterno.io/en/pricing"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"></use></svg><span>PDF report on paid plans</span></a></li>
+          <li><a class="btn btn--ghost btn--sm" href="#check" data-again><svg class="ico ico--sm" aria-hidden="true"><use href="#i-refresh-cw"></use></svg><span>Check another domain</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">What the check shows</h2><p class="sec__p">This is the report. Every point is explained, and every problem comes with a ready fix.</p></div>
@@ -443,6 +480,62 @@
       </div>
     </div>
     <div class="acts"><span>With the report you can</span><ul><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-link-2"></use></svg>Share a link</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-braces"></use></svg>Download JSON</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-shield-check"></use></svg>Add a badge to your site</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Watch for changes</li></ul></div>
+  </section>
+  <section class="sec v-res rm" aria-labelledby="ai-h">
+    <div class="rm__grid">
+      <div class="frame sai">
+        <div class="frame__bar"><h2 id="ai-h" class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-sparkles"></use></svg>AI remediation spec</h2><span class="tag a-paid">OpenAI</span></div>
+        <div class="a-nopaid">
+          <p class="ai__p">AI review of this result with a fix plan is part of paid plans.</p>
+          <ul class="ai__lock"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>How urgent it is and the date to renew by</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>The renewal command for your server</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>A spec item by item: what is broken, how to fix it, how to verify</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>A Copy button to hand the task to a developer</li></ul>
+          <a class="btn btn--primary" href="https://enterno.io/en/pricing?feature=ai_summary">See plans</a>
+          <p class="ai__n">The review runs on OpenAI and asks for your consent first.</p>
+        </div>
+        <div class="a-paid">
+          <ol class="ai__sum"><li><b>Urgency: fine.</b> 46 days left. Renew by 31 Dec 2026, 30 days before expiry.</li><li><b>Renewal.</b> Let’s Encrypt renews on its own, check the timer: <code>systemctl list-timers | grep certbot</code>. By hand: <code>certbot renew --dry-run</code>.</li><li><b>Cipher and protocol.</b> TLS 1.3 with AES-128-GCM is solid, no change needed.</li><li><b>Verify.</b> <code>openssl s_client -connect example.com:443 -servername example.com &lt;/dev/null | openssl x509 -noout -dates</code></li><li><b>Easy to miss.</b> Since 15 Mar 2026 a certificate lives at most 200 days, and Let’s Encrypt moves to 45 days by 2028. Manual renewal will stop keeping up.</li></ol>
+          <h3 class="ai__h">Remediation spec</h3>
+          <ol class="ai__spec"><li><span class="sev sev--medium">Medium</span> HSTS with a 1-day max-age barely protects against downgrade to HTTP.<br><span class="ai__k">Fix:</span> <code>add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;</code><br><span class="ai__k">Verify:</span> <code>curl -sI https://example.com | grep -i strict</code></li><li><span class="sev sev--low">Low</span> HSTS without preload: the first visit is unprotected.<br><span class="ai__k">Fix:</span> After a month of stable work, add preload and submit the domain to hstspreload.org.<br><span class="ai__k">Verify:</span> hstspreload.org shows the domain status.</li></ol>
+          <pre id="ai-spec-txt" hidden>1. [Medium] HSTS with a 1-day max-age barely protects against downgrade to HTTP.
+Fix: add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;
+Verify: curl -sI https://example.com | grep -i strict
+
+2. [Low] HSTS without preload: the first visit is unprotected.
+Fix: After a month of stable work, add preload and submit the domain to hstspreload.org.
+Verify: hstspreload.org shows the domain status.</pre>
+          <button type="button" class="btn btn--ghost btn--sm" data-copy="ai-spec-txt" data-done="Copied" data-fail="Select it and press Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy spec</span></button>
+          <p class="ai__n">Generated by AI and may contain mistakes. Double-check critical findings.</p>
+        </div>
+      </div>
+      <div class="frame wt">
+        <div class="a-guest">
+          <h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Watch example.com and alert me on change</h2>
+          <p class="wt__p">Free certificate monitoring: we warn you before it expires and right away if it breaks.</p>
+          <form class="wt__f" action="#" data-demo-watch novalidate>
+            <label class="wt__l" for="wt-mail">Email</label>
+            <input class="wt__in" id="wt-mail" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="wt-msg" required>
+            <label class="wt__ok"><input type="checkbox" name="consent" aria-describedby="wt-msg" required> <span>I agree to the processing of my personal data</span></label>
+            <button class="btn btn--primary" type="submit">Watch this</button>
+            <p class="wt__msg" id="wt-msg" role="status" data-ok="The concept sends no email. The product sends a confirmation link." data-err="Enter your email and tick the consent box"></p>
+          </form>
+          <p class="wt__p">No forms: enter your email, confirm with one click from the message, and monitoring starts. <a href="https://enterno.io/en/register?m=example.com">Or sign up</a></p>
+        </div>
+        <div class="a-free">
+          <h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bell"></use></svg>Watch example.com and alert me on change</h2>
+          <p class="wt__p">Free certificate monitoring: we warn you before it expires and right away if it breaks.</p>
+          <button type="button" class="btn btn--primary" data-demo-follow>Watch this and alert me on change</button>
+          <p class="wt__p">3 of 10 monitors used on the Scout plan, checked every 5 minutes.</p>
+          <p class="wt__done" role="status" hidden><svg class="ico ico--sm" aria-hidden="true"><use href="#i-circle-check"></use></svg>Done, we are watching and will alert you on change. <a href="https://enterno.io/en/monitors">Open monitor</a></p>
+        </div>
+        <div class="a-paid">
+          <div class="wt__top"><h2 class="rp__h"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-activity"></use></svg>example.com is already monitored</h2><span class="tag tag--prop">Proposal</span></div>
+          <dl class="fcts"><div><dt>Checks</dt><dd>every minute from 12 locations</dd></div><div><dt>Last check</dt><dd>a minute ago, all locations fine</dd></div><div><dt>Next alert</dt><dd>31 Dec 2026, 30 days before expiry</dd></div><div><dt>Sent to</dt><dd>Telegram and email</dd></div></dl>
+          <h3 class="ai__h">Certificate history for example.com</h3>
+          <ol class="tl"><li><span class="tl__d">01 Nov 2026</span><span>Renewed automatically, the intermediate changed from E8 to E7. “Chain changed” alert sent.</span></li><li><span class="tl__d">02 Sep 2026</span><span>Let’s Encrypt certificate (E8) issued for 90 days.</span></li><li><span class="tl__d">14 Aug 2026</span><span>Monitor added.</span></li></ol>
+          <a class="sx__more" href="https://enterno.io/en/monitors">Open monitor<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          <p class="ai__n">In the product, /ssl does not know the domain is monitored and offers “Watch this” again.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="browsers" aria-labelledby="bw-h">
@@ -484,7 +577,7 @@
 
   <section class="sec" id="plans" aria-labelledby="pl-h">
     <div class="sec__head"><h2 id="pl-h">What plans add for certificates</h2><p class="sec__p">SSL monitoring is on every plan. Paid plans add frequency, check locations, history and client reports.</p></div>
-    <div class="cmp plt"><table><caption class="sr">What plans add for certificates</caption><thead><tr><td></td><th scope="col">Scout</th><th scope="col">Pioneer</th><th scope="col" class="me">Navigator<span class="sr">, </span><span class="plan__badge">Popular</span></th><th scope="col">Captain</th></tr></thead><tbody><tr><th scope="row">Price per month</th><td data-l="Scout">$0</td><td data-l="Pioneer">$9</td><td class="me" data-l="Navigator">$19</td><td data-l="Captain">$49</td></tr><tr><th scope="row">Monitors</th><td data-l="Scout">10</td><td data-l="Pioneer">75</td><td class="me" data-l="Navigator">150</td><td data-l="Captain">750</td></tr><tr><th scope="row">Check interval</th><td data-l="Scout">every 5 min</td><td data-l="Pioneer">every 3 min</td><td class="me" data-l="Navigator">every 1 min</td><td data-l="Captain">every 1 min</td></tr><tr><th scope="row">Check locations</th><td data-l="Scout">1</td><td data-l="Pioneer">1</td><td class="me" data-l="Navigator">up to 12</td><td data-l="Captain">up to 12</td></tr><tr><th scope="row">History</th><td data-l="Scout">14 days</td><td data-l="Pioneer">60 days</td><td class="me" data-l="Navigator">90 days</td><td data-l="Captain">730 days</td></tr><tr><th scope="row">Reports</th><td data-l="Scout">—</td><td data-l="Pioneer">PDF export</td><td class="me" data-l="Navigator">AI recommendations</td><td data-l="Captain">White-label</td></tr><tr><th scope="row">Team</th><td data-l="Scout">—</td><td data-l="Pioneer">Access and audit log</td><td class="me" data-l="Navigator">Up to 5 people</td><td data-l="Captain">Up to 30, with roles</td></tr><tr class="plt__cta"><td></td><td data-l="Scout"><a class="btn btn--ghost" href="https://enterno.io/en/register">Start free<span class="sr"> Scout</span></a></td><td data-l="Pioneer"><a class="btn btn--ghost" href="https://enterno.io/en/pricing">Choose<span class="sr"> Pioneer</span></a></td><td class="me" data-l="Navigator"><a class="btn btn--primary" href="https://enterno.io/en/register">Try 14 days free<span class="sr"> Navigator</span></a></td><td data-l="Captain"><a class="btn btn--ghost" href="https://enterno.io/en/pricing">Choose<span class="sr"> Captain</span></a></td></tr></tbody></table></div>
+    <div class="cmp plt"><table><caption class="sr">What plans add for certificates</caption><thead><tr><td></td><th scope="col">Scout<span class="sr">, </span><span class="plan__mine a-free">Your plan</span></th><th scope="col">Pioneer</th><th scope="col" class="me">Navigator<span class="sr">, </span><span class="plan__badge">Popular</span><span class="sr">, </span><span class="plan__mine a-paid">Your plan</span></th><th scope="col">Captain</th></tr></thead><tbody><tr><th scope="row">Price per month</th><td data-l="Scout">$0</td><td data-l="Pioneer">$9</td><td class="me" data-l="Navigator">$19</td><td data-l="Captain">$49</td></tr><tr><th scope="row">Monitors</th><td data-l="Scout">10</td><td data-l="Pioneer">75</td><td class="me" data-l="Navigator">150</td><td data-l="Captain">750</td></tr><tr><th scope="row">Check interval</th><td data-l="Scout">every 5 min</td><td data-l="Pioneer">every 3 min</td><td class="me" data-l="Navigator">every 1 min</td><td data-l="Captain">every 1 min</td></tr><tr><th scope="row">Check locations</th><td data-l="Scout">1</td><td data-l="Pioneer">1</td><td class="me" data-l="Navigator">up to 12</td><td data-l="Captain">up to 12</td></tr><tr><th scope="row">History</th><td data-l="Scout">14 days</td><td data-l="Pioneer">60 days</td><td class="me" data-l="Navigator">90 days</td><td data-l="Captain">730 days</td></tr><tr><th scope="row">Reports</th><td data-l="Scout">—</td><td data-l="Pioneer">PDF export</td><td class="me" data-l="Navigator">AI recommendations</td><td data-l="Captain">White-label</td></tr><tr><th scope="row">Team</th><td data-l="Scout">—</td><td data-l="Pioneer">Access and audit log</td><td class="me" data-l="Navigator">Up to 5 people</td><td data-l="Captain">Up to 30, with roles</td></tr><tr class="plt__cta"><td></td><td data-l="Scout"><a class="btn btn--ghost" href="https://enterno.io/en/register">Start free<span class="sr"> Scout</span></a></td><td data-l="Pioneer"><a class="btn btn--ghost" href="https://enterno.io/en/pricing">Choose<span class="sr"> Pioneer</span></a></td><td class="me" data-l="Navigator"><a class="btn btn--primary" href="https://enterno.io/en/register">Try 14 days free<span class="sr"> Navigator</span></a></td><td data-l="Captain"><a class="btn btn--ghost" href="https://enterno.io/en/pricing">Choose<span class="sr"> Captain</span></a></td></tr></tbody></table></div>
     <p class="cmpl"><a href="https://enterno.io/en/pricing">All plans and comparison</a></p>
   </section>
 
@@ -532,5 +625,6 @@
 <script src="tools-data.js"></script>
 <script src="header.js"></script>
 <script src="home.js"></script>
+<script src="sslstate.js"></script>
 </body>
 </html>
