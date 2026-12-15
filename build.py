@@ -735,7 +735,7 @@ def main_html(t):
       <div class="upd"><div class="mat__h"><h3>{e(t['upd_h'])}</h3><a href="{L('/changelog')}">{e(t['upd_all'])}{ico('arrow-right', 'ico ico--sm')}</a></div>
         <ul class="ups">{upd}</ul>
         <p class="upd__more"><a href="{L('/changelog.rss')}">{e(t['upd_rss'])}</a><a href="{e(idea)}">{ico('lightbulb', 'ico ico--sm')}{e(t['upd_idea'])}</a></p></div>
-      <a class="stc spot" href="{L('/status/enterno')}"><span class="stc__ok"><span class="dot dot--up" aria-hidden="true"></span>{e(t['stat_ok'])}</span><h3>{e(t['stat_h'])}</h3><p>{e(t['stat_p'])}</p><span class="pf__go">{e(t['stat_btn'])}{ico('arrow-right', 'ico ico--sm')}</span></a>
+      <a class="stc spot" href="{'status.html' if t['lang'] == 'ru' else L('/status/enterno')}"><span class="stc__ok"><span class="dot dot--up" aria-hidden="true"></span>{e(t['stat_ok'])}</span><h3>{e(t['stat_h'])}</h3><p>{e(t['stat_p'])}</p><span class="pf__go">{e(t['stat_btn'])}{ico('arrow-right', 'ico ico--sm')}</span></a>
     </div>
   </section>
 
