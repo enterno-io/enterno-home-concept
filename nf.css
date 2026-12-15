@@ -1,0 +1,46 @@
+/* Концепт 404: только то, чего нет в home.css */
+.nf{padding-bottom:96px}
+.nf__hero{padding-bottom:24px}
+.nf .nf__hero+.sec{padding-top:56px}
+.nf__q{max-width:560px}
+.nf__acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nf__acts .btn{border-color:var(--border-2)}
+
+.nf__res{display:flex;flex-direction:column;gap:20px;box-shadow:0 30px 70px -30px rgba(0,0,0,.7)}
+.nf__res .frame__bar{margin-bottom:0}
+.hm .nf__res-h{display:flex;align-items:center;gap:8px;font-size:.9375rem;font-weight:600;color:var(--text-2)}
+.nf__url{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.nf__url .url{overflow-wrap:anywhere;font-size:.9375rem}
+.nf__host{color:var(--muted)}
+.nf__demo[hidden]{display:none}
+.nf__st{display:flex;align-items:center;gap:20px;padding:20px;border:1px solid var(--danger-line);border-radius:14px;background:var(--danger-bg)}
+.nf__num{font:700 4.5rem/1 var(--mono);letter-spacing:-.04em;color:var(--danger)}
+.nf__txt{display:flex;flex-direction:column;gap:4px;color:var(--text-2);font-size:.9375rem}
+.nf__nf{font:600 1.125rem/1.2 var(--mono);color:var(--text)}
+.nf__dl{display:grid;gap:12px;margin:0}
+.nf__dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:baseline}
+.nf__dl dt{color:var(--muted);font-size:.8125rem}
+.nf__dl dd{display:flex;align-items:baseline;gap:10px;margin:0;color:var(--text);font-size:.9375rem;line-height:1.45}
+.nf__dl .dot{transform:translateY(-1px)}
+.hm .nf__more{display:inline-flex;align-items:center;gap:6px;min-height:44px;align-self:flex-start;color:var(--primary);font-size:.875rem;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.hm .nf__more:hover{color:var(--primary-hover)}
+
+.nf__caps .cap__p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nf__own{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:32px;border:1px solid var(--border-2);border-radius:18px;background:var(--card)}
+.nf__own-a{display:flex;flex-wrap:wrap;gap:12px;flex:none}
+.nf__own-a .btn--ghost{border-color:var(--border-2)}
+
+@media (max-width:960px){
+  .nf__own{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:600px){
+  .nf{padding-bottom:64px}
+  .nf .nf__hero+.sec{padding-top:32px}
+  .nf__num{font-size:3.25rem}
+  .nf__st{gap:16px;padding:16px}
+  .nf__dl div{grid-template-columns:1fr;gap:4px}
+  .nf__own{padding:24px 20px}
+  .nf__own-a,.nf__own-a .btn{width:100%}
+  .nf__q .chk__row{flex-direction:column}
+  .nf__q .btn{width:100%}
+}
