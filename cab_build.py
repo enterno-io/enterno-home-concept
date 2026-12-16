@@ -1116,7 +1116,7 @@ def p_performance():
 <div class="tb">{sel(["shop-romashka.ru", "romashka-blog.ru"], "Сайт")}<div class="seg" role="group" aria-label="Устройство"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div><span class="mut">Проверка каждые 6 часов из Москвы</span></div>
 <div class="grid g4">{kp("Оценка главной " + qi("Оценка", "Lighthouse от 0 до 100. 90 и выше — хорошо, 50–89 — нужно улучшать, ниже 50 — плохо."), '62 <span class="mut kpi__of">из 100</span>', '<span class="dn-t">−8 за неделю</span>', "wr-t")}
 {kp("LCP " + qi("LCP", "Время, за которое показывается самый крупный элемент страницы. Хорошо — до 2,5 с."), "3,1 с", "хорошо до 2,5 с", "wr-t")}{kp("INP " + qi("INP", "Задержка реакции на действие посетителя. Хорошо — до 200 мс."), "240 мс", "хорошо до 200 мс", "wr-t")}{kp("CLS " + qi("CLS", "Насколько сдвигается макет при загрузке. Хорошо — до 0,1."), "0,04", "хорошо до 0,1", "up-t")}</div>
-<div class="grid g-main sec">{tcard("Страницы", ["Страница", "Телефон", "Компьютер", "LCP", "За неделю"], rows, r=(1, 2, 3))}{card("Что ускорит главную", rec + '<p class="note">Из отчета Lighthouse 16.12, 12:00. ' + lnk_t("Полный отчет", "откроется полный отчет Lighthouse") + '</p>')}</div>'''
+<div class="grid g-main sec">{tcard("Страницы", ["Страница", "Телефон", "Компьютер", "LCP", "За неделю"], rows, r=(1, 2, 3))}{card("Что ускорит главную", rec + '<p class="note">Из отчета Lighthouse 16.12, 12:00. ' + lnk_t("Полный&nbsp;отчет", "откроется полный отчет Lighthouse") + '</p>')}</div>'''
 
 
 def p_rum():
