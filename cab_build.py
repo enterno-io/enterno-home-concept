@@ -565,7 +565,7 @@ def set_tabs():
 {setrow("Почта для входа", "anna@example.ru, смена — с подтверждением паролем", btn("Изменить", "btn--sec btn--sm", "", 'data-sheet="email"'))}
 {setrow("Двухфакторная защита", "приложение-аутентификатор, 8 резервных кодов", go("twofa", "Настроить", "btn btn--sec btn--sm"))}
 {setrow("Вход через Яндекс ID", "не привязан", btn("Привязать", "btn--sec btn--sm"))}</ul></div>
-<div class="card card--tbl"><div class="card__h"><h2>Активные сеансы</h2>{btn("Выйти везде, кроме этого", "btn--sec btn--sm", "", 'data-toast="Демо: остальные сеансы завершены"')}</div>
+<div class="card card--tbl"><div class="card__h"><h2>Активные сеансы</h2>{btn("Завершить остальные", "btn--sec btn--sm", "", 'data-toast="Демо: остальные сеансы завершены" data-tip="Выйти на всех устройствах, кроме этого"')}</div>
 {tbl(["Устройство", "Где", "Когда"], [("Chrome, Windows <span class=" + chr(34) + "pill pill--up" + chr(34) + ">Этот</span>", "Москва", "сейчас"), ("Safari, iPhone", "Москва", "вчера, 22:10"), ("Telegram-бот", "—", "16.12, 14:09")])}</div></div>'''
     lang = f'''<form class="card" data-demo-save><div class="grid g2 fgrid">
 <label class="fld"><span>Язык кабинета и писем</span>{sel(["Русский", "English"], "Язык")}</label>
@@ -1115,7 +1115,7 @@ def p_performance():
 <div class="tb">{sel(["shop-romashka.ru", "romashka-blog.ru"], "Сайт")}<div class="seg" role="group" aria-label="Устройство"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div><span class="mut">Проверка каждые 6 часов из Москвы</span></div>
 <div class="grid g4">{kp("Оценка главной " + qi("Оценка", "Lighthouse от 0 до 100. 90 и выше — хорошо, 50–89 — нужно улучшать, ниже 50 — плохо."), '62 <span class="mut kpi__of">из 100</span>', '<span class="dn-t">−8 за неделю</span>', "wr-t")}
 {kp("LCP " + qi("LCP", "Время, за которое показывается самый крупный элемент страницы. Хорошо — до 2,5 с."), "3,1 с", "хорошо до 2,5 с", "wr-t")}{kp("INP " + qi("INP", "Задержка реакции на действие посетителя. Хорошо — до 200 мс."), "240 мс", "хорошо до 200 мс", "wr-t")}{kp("CLS " + qi("CLS", "Насколько сдвигается макет при загрузке. Хорошо — до 0,1."), "0,04", "хорошо до 0,1", "up-t")}</div>
-<div class="grid g-main sec">{tcard("Страницы", ["Страница", "Телефон", "Компьютер", "LCP", "За неделю"], rows, r=(1, 2, 3))}{card("Что ускорит главную", rec + '<p class="note">Из отчета Lighthouse 16.12, 12:00. ' + lnk_t("Полный отчет", "откроется полный отчет Lighthouse") + '</p>')}</div>'''
+<div class="grid g-main sec">{tcard("Страницы", ["Страница", "Телефон", "Компьютер", "LCP", "За неделю"], rows, r=(1, 2, 3))}{card("Что ускорит главную", rec + '<p class="note">Из отчета Lighthouse 16.12, 12:00. ' + lnk_t("Полный отчет", "откроется полный отчет Lighthouse") + '</p>')}</div>'''
 
 
 def p_rum():
@@ -1551,7 +1551,7 @@ def v_status():
 <dl class="dl"><dt>Компоненты</dt><dd>Сайт, Корзина и оплата, Почта</dd><dt>Подписчики</dt><dd>214: почта 180, Telegram 34</dd><dt>Сейчас показано</dt><dd>«Корзина работает с перебоями»</dd><dt>Просмотров за 30 дней</dt><dd>3 120</dd></dl>
 <div class="card__f"><a class="btn btn--sec btn--sm" href="status-client.html">{ico("external-link", "ico ico--sm")}Открыть страницу</a>{btn("Сообщить о сбое", "btn--primary btn--sm", "megaphone", 'data-tab="tb-st-msg"')}</div></div>
 {card("Подписчики", '<p class="card__p">Клиенты подписываются на почту или Telegram и узнают о сбое и восстановлении сами.</p><ul class="lim"><li><span class="lim__r">Почта<b>180</b></span><span class="meter"><i style="width:84%"></i></span></li><li><span class="lim__r">Telegram<b>34</b></span><span class="meter"><i style="width:16%"></i></span></li></ul>', btn("CSV", "btn--sec btn--sm", "download", 'data-min="pro" data-why="Выгрузка подписчиков"'))}</div>'''
-    look = f'''<div class="grid g2"><form class="card" data-demo-save><div class="card__h"><h2>Страница</h2></div><div class="grid g2 fgrid">{fld("Заголовок", inp("Ромашка: статус сервисов"))}{fld("Адрес на enterno.io", inp("romashka", cls="mono"), "enterno.io/status/romashka")}
+    look = f'''<div class="grid g2"><form class="card" data-demo-save><div class="card__h"><h2>Страница</h2></div><div class="grid g2 fgrid"><label class="fld fld--wide"><span>Заголовок</span>{inp("Ромашка: статус сервисов")}</label><label class="fld fld--wide"><span>Адрес на enterno.io</span>{inp("romashka", cls="mono")}<small>enterno.io/status/romashka</small></label>
 {fld("Цвет акцента", inp("#2e7d32", cls="mono"))}{fld("Язык", sel(["Русский", "English"], "Язык страницы"))}</div>{fld("Описание", '<textarea class="inp" rows="2">Работа сайта, корзины и почты магазина Ромашка.</textarea>')}
 <div class="card__f"><button type="submit" class="btn btn--primary btn--sm">Сохранить</button></div></form>
 <div class="card"><div class="card__h"><h2>Брендинг и домен</h2></div><ul class="slist">

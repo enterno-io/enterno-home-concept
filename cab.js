@@ -350,11 +350,16 @@
     clearTimeout(tipT); if (!tipFor) return;
     tipEl.classList.remove('is-on'); tipFor.classList.remove('is-tip'); tipFor.removeAttribute('aria-describedby'); tipFor = null;
   }
+  function tipAuto(t) {
+    var b = t.closest && t.closest('button[aria-label]:not([data-tip]), a[aria-label]:not([data-tip])');
+    if (b && !b.textContent.trim() && !b.closest('.cmdk')) b.setAttribute('data-tip', b.getAttribute('aria-label'));
+  }
   document.addEventListener('mouseover', function (e) {
+    tipAuto(e.target);
     var el = e.target.closest('[data-tip]'); if (el === tipFor) return;
     tipHide(); if (el) tipT = setTimeout(function () { tipShow(el); }, 350);
   });
-  document.addEventListener('focusin', function (e) { var el = e.target.closest('[data-tip]'); tipHide(); if (el && el.matches(':focus-visible')) tipShow(el); });
+  document.addEventListener('focusin', function (e) { tipAuto(e.target); var el = e.target.closest('[data-tip]'); tipHide(); if (el && el.matches(':focus-visible')) tipShow(el); });
   document.addEventListener('focusout', tipHide);
   window.addEventListener('scroll', tipHide, true);
 
@@ -1191,6 +1196,11 @@
       td.textContent = rows.filter(function (r) { return (',' + r.getAttribute('data-tags') + ',').indexOf(',' + t + ',') >= 0; }).length;
     });
   }
+  function tagsetGroups() {
+    var ts = $('#sh-tagset select'), tf = $('[data-tag-filter]'); if (!ts || !tf) return;
+    ts.innerHTML = ''; $$('optgroup', tf).forEach(function (g) { ts.appendChild(g.cloneNode(true)); });
+  }
+  tagsetGroups();
   function tagSkipped(t, n) { if (n) toast('«' + t + '» — тег сайта ' + TSITE[t] + ': ' + n + ' ' + plural(n, ['монитору', 'мониторам', 'мониторам']) + ' других сайтов не поставлен'); }
   /* теги: новый тег попадает в фильтр и в «Назначить тег», назначение меняет ярлыки у мониторов */
   function tagAfter(id, o) {
@@ -1200,7 +1210,7 @@
       var tf = $('[data-tag-filter]'), lab = o.site ? 'Сайт ' + o.site : 'Общие, для всех сайтов', g = $$('optgroup', tf).filter(function (x) { return x.label === lab; })[0];
       if (!g) { g = document.createElement('optgroup'); g.label = lab; tf.appendChild(g); }
       var op = document.createElement('option'); op.textContent = t; g.appendChild(op);
-      var ts = $('#sh-tagset select'); if (ts) { var o2 = document.createElement('option'); o2.textContent = t; ts.appendChild(o2); }
+      tagsetGroups();
       TAGC[t] = TR.tagc(o.color); if (o.site) TSITE[t] = o.site;
       (o.mons || []).forEach(function (m) {
         var r = $$('.view[data-v="monitors"] .mr[data-mon]').filter(function (x) { return x.getAttribute('data-mon') === m; })[0];
