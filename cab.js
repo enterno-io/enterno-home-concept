@@ -50,11 +50,13 @@
     if (v !== 'prod' && !own(C.views, v)) v = 'overview';
     body.setAttribute('data-view', v);
     view = v; prod = v === 'prod' ? p : '';
-    $$('.view').forEach(function (s) { s.hidden = s.getAttribute('data-v') !== v; });
+    var pv = v === 'prod' && $('.view[data-v="prod"][data-p="' + p + '"]') ? p : ''; /* у продукта свой экран или общий первый вход */
+    $$('.view').forEach(function (s) { s.hidden = s.getAttribute('data-v') !== v || (v === 'prod' && (s.getAttribute('data-p') || '') !== pv); });
     if (v === 'prod') {
+      $$('[data-prod-i]').forEach(function (d) { d.hidden = d.getAttribute('data-prod-i') !== p; });
       var P = C.products[p];
       $('[data-prod-t]').textContent = P.t; $('[data-prod-d]').textContent = P.d;
-      $('[data-prod-w]').textContent = P.w; $('[data-prod-a]').href = P.u;
+      $('[data-prod-a]').href = P.u;
     }
     $$('.side a[data-go], .tabbar a[data-go]').forEach(function (a) {
       var on = a.getAttribute('data-go') === v && (v !== 'prod' || a.getAttribute('data-p') === p);
@@ -215,7 +217,7 @@
     { s: '.cmdk-t', h: 'Поиск и команды', p: 'Ctrl+K находит монитор, раздел или действие: поставить на паузу, пригласить коллегу, отправить тестовое уведомление.' },
     { s: '.side .nv', alt: '.tabbar', h: 'Разделы по задачам', p: 'Наблюдение, активы, данные и подключения. Платные разделы видны с замком: по клику — что дает тариф.' },
     { s: '[data-pop="pop-nt"]', h: 'Уведомления', p: 'Здесь события кабинета. Куда присылать тревоги — почта, Telegram, MAX — настраивается в разделе «Уведомления».' },
-    { s: '[data-pop="pop-help"]', h: 'Справка всегда рядом', p: 'Тур, горячие клавиши и поддержка. Значок «?» у терминов объясняет их по наведению или касанию.' }
+    { s: '[data-pop="pop-help"]', alt: '.me', h: 'Справка всегда рядом', p: 'Тур, справочный центр и поддержка: на компьютере под знаком «?», на телефоне в меню профиля. Значок «?» у терминов объясняет их по наведению или касанию.' }
   ];
   var tour = $('[data-tour]'), tHole = $('[data-tour-hole]'), tBk = $('[data-tour-bk]'), tI = 0, tourFrom = null;
   function vis(sel) { var el = sel && $(sel); if (!el) return null; var r = el.getBoundingClientRect(); return r.width && r.height && r.right > 0 && r.left < innerWidth && getComputedStyle(el).visibility !== 'hidden' ? el : null; }
@@ -264,7 +266,7 @@
   /* ── команды ── */
   var CMDS = [];
   function buildCmds() {
-    Object.keys(C.views).forEach(function (v) { if (v !== 'monitor' && v !== 'incidents') CMDS.push({ g: 'Разделы', t: C.views[v], ic: 'chevron-right', run: function () { showView(v, '', true, true); } }); });
+    Object.keys(C.views).forEach(function (v) { if (['monitor', 'incidents', 'invite', 'cancel'].indexOf(v) < 0) CMDS.push({ g: 'Разделы', t: C.views[v], ic: 'chevron-right', run: function () { showView(v, '', true, true); } }); });
     Object.keys(C.products).forEach(function (p) { CMDS.push({ g: 'Разделы', t: C.products[p].t, ic: 'chevron-right', run: function () { showView('prod', p, true, true); } }); });
     C.mons.forEach(function (m) {
       CMDS.push({ g: 'Мониторы', t: m[0], s: m[1], ic: 'monitor-check', run: function () { showView('monitor', '', true, true); } });
@@ -327,7 +329,7 @@
     if ((b = t.closest('[data-menu]'))) { if (menuBtn === b) menuClose(false); else menuOpen(b); return; }
     if ((b = t.closest('[data-confirm]'))) {
       cfFrom = b.getAttribute('data-confirm');
-      $('[data-cf-n]').textContent = cfFrom === 'bulk' ? 'выбранные мониторы (' + $('[data-bulk-n]').textContent + ')' : (menuBtn ? 'монитор ' + menuBtn.getAttribute('data-menu') : 'монитор');
+      $('[data-cf-n]').textContent = cfFrom === 'bulk' ? 'выбранные мониторы (' + $('[data-bulk-n]').textContent + ')' : cfFrom === 'acct' ? 'аккаунт и все данные' : cfFrom === 'member' ? 'участника из команды' : (menuBtn ? 'монитор ' + menuBtn.getAttribute('data-menu') : 'монитор api.shop-romashka.ru');
       dlgOpen($('#confirm'), menuBtn || b); return;
     }
     if (t.closest('[data-cf-ok]')) { dlgClose(); toast('Демо: удалено. В продукте здесь будет удаление без отмены'); return; }
@@ -344,6 +346,7 @@
       e.preventDefault(); closePop(false); closeSide(); dlgClose();
       showView(b.getAttribute('data-go'), b.getAttribute('data-p') || '', true, true); return;
     }
+    if ((b = t.closest('[data-tab]'))) { e.preventDefault(); var tb = document.getElementById(b.getAttribute('data-tab')); if (tb) tabSel(tb, true); return; }
     if ((b = t.closest('[data-pop]'))) { togglePop(b); return; }
     if (openPop && !t.closest('.pop')) closePop(false);
     if ((b = t.closest('[data-cmdk]'))) { cmdOpen(); return; }
@@ -361,13 +364,33 @@
       var x = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!x)); document.getElementById(b.getAttribute('aria-controls')).hidden = x; return;
     }
+    if ((b = t.closest('[data-st-filter] button, [data-mview] button'))) {
+      $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      if (b.hasAttribute('data-m')) $('.view[data-v="monitors"] .mrs').classList.toggle('is-flat', b.getAttribute('data-m') === 'list'); else monFilter();
+      return;
+    }
     if ((b = t.closest('.seg button'))) { $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); return; }
-    if ((b = t.closest('.tabs button'))) { $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); return; }
+    if ((b = t.closest('.tabs [role="tab"]'))) { tabSel(b, false); return; }
     if ((b = t.closest('.sw'))) { b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); return; }
     if (t.closest('[data-read]')) {
       $$('#pop-nt li.un').forEach(function (li) { li.classList.remove('un'); });
       $('[data-nt-n]').hidden = true; $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, новых нет'); return;
     }
+  });
+  /* вкладки с панелями: клик и стрелки, панель показывается по aria-controls */
+  function tabSel(b, focus) {
+    $$('[role="tab"]', b.parentNode).forEach(function (o) {
+      var on = o === b; o.setAttribute('aria-selected', String(on)); o.tabIndex = on ? 0 : -1;
+      var pnl = document.getElementById(o.getAttribute('aria-controls')); if (pnl) pnl.hidden = !on;
+    });
+    if (focus) b.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    var b = e.target.closest && e.target.closest('.tabs [role="tab"]'); if (!b) return;
+    var all = $$('[role="tab"]', b.parentNode), i = all.indexOf(b), j = -1;
+    if (e.key === 'ArrowRight') j = (i + 1) % all.length; else if (e.key === 'ArrowLeft') j = (i - 1 + all.length) % all.length;
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = all.length - 1;
+    if (j >= 0) { e.preventDefault(); tabSel(all[j], true); }
   });
   function selCount() { var n = $$('.view[data-v="monitors"] [data-sel]:checked').length; $('[data-bulk]').hidden = !n; $('[data-bulk-n]').textContent = n; }
   var lastSel = null;
@@ -389,16 +412,22 @@
   document.addEventListener('input', function (e) { if (!e.target.matches('[data-url]')) return; e.target.setAttribute('data-dirty', ''); if (e.target.getAttribute('aria-invalid')) urlCheck(e.target); });
   function tourAuto() { var seen; try { seen = localStorage.getItem('cab-tour'); } catch (x) { seen = '1'; /* localStorage недоступен: тур сам не запускается, он есть в «Справке» */ } if (!seen && view === 'overview') setTimeout(tourStart, 300); }
   var flt = $('[data-filter]');
-  if (flt) flt.addEventListener('input', function () {
-    var q = flt.value.trim().toLowerCase();
-    $$('.view[data-v="monitors"] .mr').forEach(function (r) { r.hidden = q && r.textContent.toLowerCase().indexOf(q) < 0; var c = r.querySelector('[data-sel]'); if (r.hidden && c) c.checked = false; });
+  function monFilter() {
+    var q = flt.value.trim().toLowerCase(), fb = $('[data-st-filter] [aria-pressed="true"]'), f = fb ? fb.getAttribute('data-f') : '';
+    $$('.view[data-v="monitors"] .mr[data-st]').forEach(function (r) {
+      r.hidden = !!(q && r.textContent.toLowerCase().indexOf(q) < 0) || !!(f && r.getAttribute('data-st') !== f);
+      var c = r.querySelector('[data-sel]'); if (r.hidden && c) c.checked = false;
+    });
+    $$('.view[data-v="monitors"] .mg').forEach(function (g) { g.hidden = !$$('.mr[data-st]', g).some(function (r) { return !r.hidden; }); });
     selCount(); /* скрытые фильтром строки не остаются выбранными: массовое действие — только над видимыми */
-  });
+  }
+  if (flt) flt.addEventListener('input', monFilter);
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
     if (f.matches('[data-demo-add]')) { showView('add', '', true, true); return; }
     if (f.matches('[data-demo-ask]')) { toast('Демо: ответ AI показан ниже как пример'); return; }
-    if (f.matches('[data-demo-comment]')) { toast('Демо: комментарий добавлен в хронологию'); }
+    if (f.matches('[data-demo-comment]')) { toast('Демо: комментарий добавлен в хронологию'); return; }
+    if (f.matches('[data-demo-save]')) { var sb = f.querySelector('[type="submit"]'); if (sb) loadBtn(sb, f.getAttribute('data-demo-save') || 'Сохранено'); }
   });
   document.addEventListener('keydown', function (e) {
     if (!tour.hidden) return; /* во время тура работают только его клавиши */
