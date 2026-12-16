@@ -43,7 +43,7 @@
     $$('[data-plan-col]').forEach(function (td) { td.classList.toggle('cur', td.getAttribute('data-plan-col') === pk); });
     $('[data-demo-acct]').value = acct;
     wgVoid();
-    ntCount(); pushRender(); evAgg();
+    ntCount(); ibxFilter(); pushRender(); evAgg();
   }
 
   /* ── экраны ── */
@@ -136,7 +136,9 @@
     openDlg.hidden = true; $('[data-scrim]').hidden = true; openDlg = null;
     if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
     else { var fb = $('.wgs.is-edit') && $('.wgbar [data-wg-gal]'); (fb || $('.view:not([hidden]) h1') || document.body).focus(); } /* кнопка, открывшая окно, пересоздана (ячейка «Добавить сюда») */
+    if (tmPend) { var pr = tmPend; tmPend = null; setTimeout(function () { if (document.contains(pr)) tmLeave(pr); }, 0); } /* окно открыли из строки команды */
   }
+  var tmPend = null;
   function paywall(el) {
     var m = el.getAttribute('data-min') || el.closest('[data-min]').getAttribute('data-min');
     $$('[data-pw-plan]').forEach(function (s) { s.textContent = C.plans[m]; });
@@ -717,7 +719,7 @@
     }
     if ((b = t.closest('[data-wg-reset]'))) {
       var before = wgState(), fromNone = !!b.closest('[data-wg-none]');
-      wgApply(wgDefaults()); try { localStorage.removeItem('cab-wg'); } catch (x) { /* нечего удалять */ } wgPresetMark();
+      wgApply(wgDefaults()); try { localStorage.removeItem('cab-wg'); } catch (x) { /* нечего удалять */ }
       if (fromNone) { var w1 = $$('.wg', wgBox).filter(wgVis)[0], g1 = w1 && w1.querySelector('a, button:not([data-wg-grip]):not([data-wg-mv]):not([data-wg-sz]):not([data-wg-hide]):not([data-wg-cfg])'); (g1 || $('.ph [data-wg-edit]')).focus(); } /* кнопка спряталась вместе с пустым блоком */
       toast('Обзор вернулся к базовому виду', function () { wgApply(before); wgSave(); var nr = $('[data-wg-none]'); if (nr && !nr.hidden) nr.querySelector('[data-wg-reset]').focus(); toast('Ваша раскладка восстановлена'); }); return true;
     }
@@ -761,9 +763,9 @@
   function ntCount() {
     var un = $$('#pop-nt li.un').filter(function (li) { return !li.hidden; }).length, nb = $('[data-nt-n]');
     nb.textContent = un; nb.hidden = !un;
-    $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, ' + (un ? un + ' новых' : 'новых нет'));
+    $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, ' + (un ? un + (un % 10 === 1 && un % 100 !== 11 ? ' новое' : ' новых') : 'новых нет'));
     var ib = $('.side a[data-nk="inbox"] .nv__ev'); /* «Все события» в меню: столько же, сколько новых в колокольчике */
-    if (ib) { ib.setAttribute('data-ev-n', un); ib.classList.toggle('is-off', !un); ib.firstChild.textContent = un; ib.lastChild.textContent = ', новое: ' + un + ' непрочитанных'; }
+    if (ib) { ib.setAttribute('data-ev-n', un); ib.classList.toggle('is-off', !un); ib.firstChild.textContent = un; ib.lastChild.textContent = ', непрочитанных: ' + un; }
     titleSet();
   }
   var title0 = document.title;
@@ -774,9 +776,16 @@
     if (id) $$('#pop-nt li[data-nid]').forEach(function (n) { if (n.getAttribute('data-nid') === id) n.classList.remove('un'); });
     ntCount();
   }
+  /* открыли уведомление из колокольчика — оно прочитано и здесь, и в ленте, как в почте и GitHub */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('#pop-nt li a'); if (!a) return;
+    var li = a.closest('li'), id = li.getAttribute('data-nid'); li.classList.remove('un');
+    if (id) $$('.ibx__i[data-nid="' + id + '"]').forEach(ibxRead);
+    ntCount(); ibxFilter();
+  }, true);
   function ibxFilter() {
     var fb = $('[data-ibx-f] [aria-pressed="true"]'), f = fb ? fb.getAttribute('data-f') : '', n = 0, un = 0;
-    $$('[data-ibx]').forEach(function (li) { var ok = !f || li.getAttribute('data-ibx').split(' ').indexOf(f) >= 0; li.hidden = !ok; if (ok) { n++; if (li.classList.contains('un')) un++; } });
+    $$('[data-ibx]').forEach(function (li) { var sh = li.getAttribute('data-show'), ok = (!f || li.getAttribute('data-ibx').split(' ').indexOf(f) >= 0) && (!sh || sh.split(' ').indexOf(acct) >= 0); li.hidden = !ok; if (ok) { n++; if (li.classList.contains('un')) un++; } });
     $$('[data-ibx-d]').forEach(function (d) { d.hidden = !$$('[data-ibx]', d).some(function (li) { return !li.hidden; }); });
     var e = $('[data-ibx-e]'); if (e) e.hidden = n > 0;
     var c = $('[data-ibx-n]'); if (c) c.textContent = n ? 'Событий: ' + n + (un ? ', непрочитанных: ' + un : '') : '';
@@ -1360,17 +1369,18 @@
   document.addEventListener('focusout', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-tm]'); if (!r || r.hidden || (e.relatedTarget && r.contains(e.relatedTarget))) return;
     /* фокус ушел в окно, открытое из этой строки (удалить, доступ): строка остается, фокус вернется в нее; пересчет — когда уйдут из строки после окна */
-    if (openDlg || (e.relatedTarget && e.relatedTarget.closest('[role=dialog],[role=alertdialog],dialog'))) return;
+    if (openDlg || (e.relatedTarget && e.relatedTarget.closest('[role=dialog],[role=alertdialog],dialog'))) { tmPend = r; return; }
     /* мышь нажата: пересчет после клика, иначе страница укоротится под курсором и клик уйдет мимо */
     if (tmPtr) { tmLater = function () { tmLeave(r); }; return; }
     tmLeave(r);
   });
-  var tmPtr = false, tmLater = null;
+  var tmPtr = false, tmLater = null; /* tmPend — строка, из которой открыли окно: после закрытия пересчитать, если фокус в нее не вернулся */
   document.addEventListener('pointerdown', function () { tmPtr = true; }, true);
   ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { tmPtr = false; if (tmLater) { var fn = tmLater; tmLater = null; setTimeout(fn, 0); } }, true); });
   function tmLeave(r) {
     var card = r.closest('.card'), v = tmActive(card);
     if (r.hidden || r.contains(document.activeElement)) return;
+    if (r.closest('.view[hidden]')) { tmApply(card, v, false); return; } /* ушли на другой экран (Ctrl+K, переход из окна): фильтр молча, без тоста о чужом экране */
     if ((v === 'edit' || v === 'view') && r.getAttribute('data-tm').split(' ').indexOf(v) < 0) {
       var n = tmApply(card, v, false), who = $('.who b', r).firstChild.textContent, role = $('select', r).value, f = $('[data-tm-f] [aria-pressed="true"]', card).textContent;
       $('[data-tm-live]', card).textContent = who + ': роль «' + role + '», строка скрыта фильтром «' + f + '». Показано участников: ' + n;

@@ -289,7 +289,7 @@ MON = [  # группа, имя, тип, статус(up/dn/wr/pz), строка
     ('Магазин', 'shop-romashka.ru', 'HTTP', 'up', 'Работает 41 день', '99,98%', '412 мс', 'o' * 17 + 'w' + 'o' * 12, [420, 410, 430, 405, 415, 398, 412, 440, 412]),
     ('Магазин', 'api.shop-romashka.ru', 'API', 'dn', 'Не отвечает 12 мин: 502 Bad Gateway', '99,71%', '—', 'o' * 22 + 'w' + 'o' * 6 + 'd', [180, 175, 190, 185, 210, 240, 380, 900, 1200]),
     ('Магазин', 'shop-romashka.ru', 'SSL', 'wr', 'Сертификат истекает через 23 дня', '100%', '—', U1, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
-    ('Магазин', 'shop-romashka.ru', 'Домен', 'up', 'Оплачен до 28.02.2027', '100%', '—', U1, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
+    ('Магазин', 'shop-romashka.ru', 'Домен', 'up', 'Оплачен до 01.03.2027', '100%', '—', U1, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
     ('Магазин', 'shop-romashka.ru', 'DNS-изменения', 'up', 'Записи без изменений 9 дней', '100%', '—', U1, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
     ('Блог', 'romashka-blog.ru', 'HTTP', 'wr', 'Медленно: 2,1 с из Москвы', '99,93%', '2,1 с', 'o' * 25 + 'wwoww', [800, 820, 900, 1100, 1500, 1900, 2050, 2100, 2100]),
     ('Инфраструктура', 'cdn.shop-romashka.ru', 'Ping', 'up', 'Работает 63 дня', '100%', '18 мс', U1, [18, 19, 18, 17, 18, 20, 18, 18, 18]),
@@ -395,7 +395,7 @@ def v_overview():
       <li><span class="ob__c"></span><span class="ob__t">Включить проверку ключевой страницы /checkout: магазин может отвечать 200, а оплата не работать</span></li></ul>
     <p class="note">AI только читает данные. Изменения в мониторах предлагает черновиком, применяете вы.</p></div>'''
     sig_d = [("14:05", "dn", "Синтетика «Оформление заказа» упала", "шаг 4 из 6"), ("11:40", "wr", "Пропал заголовок HSTS", "shop-romashka.ru"), ("09:12", "", "Новый сертификат *.romashka.ru", "журнал CT")]
-    sig_w = [("15.12", "wr", "Изменилась MX-запись", "romashka-blog.ru"), ("13.12", "ok", "Сертификат blog продлен", "до 31.01.2027")]
+    sig_w = [("15.12", "wr", "Изменилась MX-запись", "romashka-blog.ru"), ("13.12", "ok", "Сертификат blog продлен", "до 19.02.2027")]
     sig = (f'<div class="card"><div class="card__h"><h2>Лента сигналов <span data-sig-per>за сутки</span></h2><a class="lnk" href="?view=prod&amp;p=signals" data-go="prod" data-p="signals">Вся лента</a></div>'
            f'<div data-sig="0">{tlx(sig_d)}</div><div data-sig="1" hidden>{tlx([("16.12 " + t, c, h, s_) for t, c, h, s_ in sig_d] + sig_w)}</div></div>')
     ips = f'''<div class="card"><div class="card__h"><h2>Белый список для файрвола</h2>{go("ips", "Все адреса")}</div><p class="card__p">Если защита от ботов режет проверки, добавьте наши адреса в исключения.</p><div class="copyrow"><input class="inp mono grow" readonly value="192.0.2.11, 192.0.2.12, 198.51.100.34" aria-label="IP-адреса проверок">{btn("Скопировать", "btn--sec btn--sm", "copy", 'data-toast="Адреса скопированы"')}</div></div>'''
@@ -406,7 +406,7 @@ def v_overview():
     news = f'''<div class="card"><div class="card__h"><h2>Что нового</h2>{new()}</div><ul class="att">
       <li><span class="att__t"><b>Главная из виджетов</b><span>Нажмите «Настроить обзор»: включайте, переставляйте и меняйте ширину карточек</span></span></li>
       <li><span class="att__t"><b>Поиск и команды по Ctrl+K</b><span>Перейти к монитору, поставить на паузу, пригласить коллегу</span></span></li></ul></div>'''
-    dl = card("Ближайшие сроки", '<ul class="lim lim--rows">' + ''.join(f'<li><span class="lim__r">{n}<b class="{c}">{v}</b></span></li>' for n, v, c in [("SSL shop-romashka.ru", "через 23 дня", "wr-t"), ("SSL romashka-blog.ru", "через 47 дней", ""), ("Домен romashka-blog.ru", "через 61 день", ""), ("Домен shop-romashka.ru", "28.02.2027", "")]) + '</ul>', go("watch", "Все сроки"))
+    dl = card("Ближайшие сроки", '<ul class="lim lim--rows">' + ''.join(f'<li><span class="lim__r">{n}<b class="{c}">{v}</b></span></li>' for n, v, c in [("SSL shop-romashka.ru", "через 23 дня", "wr-t"), ("SSL romashka-blog.ru", "через 65 дней", ""), ("Домен romashka-blog.ru", "через 61 день", ""), ("Домен shop-romashka.ru", "01.03.2027", "")]) + '</ul>', go("watch", "Все сроки"))
     resp = card("Время ответа за сутки", '<ul class="lim">' + ''.join(f'<li><span class="lim__r">{n}<b>{v}</b></span>{spark(sp)}</li>' for n, v, sp in [("shop-romashka.ru", "412 мс", MON[0][8]), ("api.shop-romashka.ru", "не отвечает", MON[1][8]), ("romashka-blog.ru", "2,1 с", MON[5][8])]) + '</ul>', go("monitor", "Подробно"))
     onc = card("Кто дежурит", '<ul class="att"><li><span class="av">А</span><span class="att__t"><b>Анна</b><span>до 20:00, Telegram и звонок</span></span></li><li><span class="av av--b">Б</span><span class="att__t"><b>Борис</b><span>ночью, с 20:00 до 08:00</span></span></li></ul>', go("team", "Расписание"))
     stp = card("Статус-страница", '<dl class="dl"><dt>Сейчас</dt><dd>' + pl("Частичный сбой", "wr") + '</dd><dt>Подписчики</dt><dd>214</dd><dt>Просмотров сегодня</dt><dd>380</dd></dl>', go("status", "Открыть"))
@@ -567,7 +567,7 @@ def set_tabs():
 {setrow("Двухфакторная защита", "приложение-аутентификатор, 8 резервных кодов", go("twofa", "Настроить", "btn btn--sec btn--sm"))}
 {setrow("Вход через Яндекс ID", "не привязан", btn("Привязать", "btn--sec btn--sm"))}</ul></div>
 <div class="card card--tbl"><div class="card__h"><h2>Активные сеансы</h2>{btn("Завершить остальные", "btn--sec btn--sm", "", 'data-toast="Демо: остальные сеансы завершены" data-tip="Выйти на всех устройствах, кроме этого"')}</div>
-{tbl(["Устройство", "Где", "Когда"], [("Chrome, Windows <span class=" + chr(34) + "pill pill--up" + chr(34) + ">Этот</span>", "Москва", "сейчас"), ("Safari, iPhone", "Москва", "вчера, 22:10"), ("Telegram-бот", "—", "16.12, 14:09")])}</div></div>'''
+{tbl(["Устройство", "Где", "Когда", ""], [("Chrome, Windows <span class=" + chr(34) + "pill pill--up" + chr(34) + ">Этот</span>", "Москва", "сейчас", ""), ("Chrome, macOS " + pl("Новое устройство", "wr"), "Казань", "вчера, 22:41", btn("Это не я", "btn--danger btn--sm", "", 'data-toast="Демо: сеанс Chrome, Казань завершен. Смените пароль, если он мог утечь"')), ("Safari, iPhone", "Москва", "вчера, 22:10", btn("Завершить", "btn--ghost btn--sm", "", 'data-toast="Демо: сеанс Safari, iPhone завершен"')), ("Telegram-бот", "—", "16.12, 14:09", "")])}</div></div>'''
     lang = f'''<form class="card" data-demo-save><div class="grid g2 fgrid">
 <label class="fld"><span>Язык кабинета и писем</span>{sel(["Русский", "English"], "Язык")}</label>
 <label class="fld"><span>Часовой пояс</span>{sel(["Москва, UTC+3", "Екатеринбург, UTC+5", "Новосибирск, UTC+7", "Владивосток, UTC+10"], "Часовой пояс")}<small>В нем приходят уведомления и строятся отчеты</small></label>
@@ -582,7 +582,7 @@ def set_tabs():
 {setrow("Советы по настройке", "первые две недели после регистрации", sw("Советы по настройке"))}</ul></div>'''
     dele = f'''<div class="grid g2"><div class="card"><div class="card__h"><h2>Выгрузить данные</h2></div><p class="card__p">Мониторы, история проверок, инциденты и отчеты одним архивом JSON и CSV. Ссылка придет на почту.</p><div class="card__f">{btn("Запросить архив", "btn--sec btn--sm", "download", 'data-load="Архив готовится, ссылка придет на anna@example.ru"')}</div></div>
 <div class="card card--bad"><div class="card__h"><h2>Удалить аккаунт</h2></div><p class="card__p">Проверки остановятся сразу, данные удалятся через 30 дней. Оплаченный период не возвращается, остаток можно перенести на коллегу через поддержку.</p><div class="card__f">{btn("Удалить аккаунт", "btn--danger btn--sm", "trash-2", 'data-confirm="acct"')}</div></div></div>'''
-    sec += f'''<div class="sec">{tcard("Журнал входов", ["Когда", "Устройство", "IP", "Итог"], [("16.12, 09:02", "Chrome, Windows", '<span class="mono">94.25.••.18</span>', pl("Вход", "up")), ("15.12, 22:10", "Safari, iPhone", '<span class="mono">94.25.••.18</span>', pl("Вход", "up")), ("15.12, 03:41", "Firefox, Linux", '<span class="mono">45.140.••.7</span>', pl("Неверный пароль", "dn"))], note="Входы за 30 дней. О входе с нового устройства пишем на почту.")}</div>'''
+    sec += f'''<div class="sec">{tcard("Журнал входов", ["Когда", "Устройство", "IP", "Итог"], [("16.12, 09:02", "Chrome, Windows", '<span class="mono">94.25.••.18</span>', pl("Вход", "up")), ("15.12, 22:41", "Chrome, macOS", '<span class="mono">176.59.••.40</span>', pl("Новое устройство", "wr")), ("15.12, 22:10", "Safari, iPhone", '<span class="mono">94.25.••.18</span>', pl("Вход", "up")), ("15.12, 03:41", "Firefox, Linux", '<span class="mono">45.140.••.7</span>', pl("Неверный пароль", "dn"))], note="Входы за 30 дней. О входе с нового устройства пишем на почту.")}</div>'''
     nt = f'''<form class="card" data-demo-save><div class="grid g2 fgrid">{fld("Минимальная важность " + qi("Важность", "Ниже этого уровня уведомления не приходят, но видны в ленте сигналов."), sel(["Информация", "Предупреждение", "Критично"], "Минимальная важность", 1))}{fld("Часовой пояс уведомлений", sel(["Москва, UTC+3", "Екатеринбург, UTC+5"], "Часовой пояс уведомлений"))}</div>
 <ul class="slist">{setrow("Тихие часы", "23:00–08:00, критичные приходят всегда", go("alerts", "Настроить", "btn btn--sec btn--sm"))}{setrow("Недельный отчет", "по понедельникам, с тарифа «Штурман»", sw("Недельный отчет", True))}{setrow("Месячный отчет", "1-го числа, с тарифа «Капитан»", sw("Месячный отчет"))}</ul>
 <div class="card__f"><button type="submit" class="btn btn--primary btn--sm">Сохранить</button></div></form>'''
@@ -648,7 +648,7 @@ def v_monitor():
     <dl class="dl"><dt>DNS</dt><dd>40 мс</dd><dt>Соединение</dt><dd>60 мс</dd><dt>TLS</dt><dd>110 мс</dd><dt>Ответ сервера</dt><dd class="wr-t">1 090 мс</dd></dl>
     <p class="note">Медленный ответ сервера, а не сеть: растет время работы приложения.</p></div>
   <div class="card"><div class="card__h"><h2>Связанные проверки</h2></div>
-    <dl class="dl"><dt>SSL</dt><dd class="wr-t">23 дня</dd><dt>Домен</dt><dd>до 28.02.2027</dd><dt>DNS</dt><dd>без изменений</dd><dt>Уведомления</dt><dd>Telegram, почта</dd><dt>Статус-страница</dt><dd>компонент «API»</dd></dl></div>
+    <dl class="dl"><dt>SSL</dt><dd class="wr-t">23 дня</dd><dt>Домен</dt><dd>до 01.03.2027</dd><dt>DNS</dt><dd>без изменений</dd><dt>Уведомления</dt><dd>Telegram, почта</dd><dt>Статус-страница</dt><dd>компонент «API»</dd></dl></div>
   <div class="card"><div class="card__h"><h2>Бейдж для сайта</h2></div><p class="card__p">Покажите доступность на сайте или в README.</p>
     <div class="badge-r"><span class="pill pill--up"><span class="dot dot--up"></span>uptime 99,71%</span>{btn("Скопировать код", "btn--sec btn--sm", "copy", 'data-toast="Код бейджа скопирован"')}</div></div>
 </div></div>{tabs_close("mon", mon_tabs())}'''
@@ -670,7 +670,7 @@ def v_add():
     <div class="inp-w"><input class="inp" id="add-url" value="shop-romashka.ru" inputmode="url" autocomplete="url" aria-describedby="add-url-h add-url-e" data-url></div>
     <small id="add-url-h">Можно без https://. Для страницы укажите путь: shop-romashka.ru/checkout</small>
     <p class="fld__err" id="add-url-e" hidden>{ico("alert-triangle", "ico ico--sm")}<span></span></p></div>
-    <div class="bn bn--ai" style="margin:16px 0 0">{ico("sparkles")}<div class="bn__t"><b>Нашли на shop-romashka.ru {new()}</b>Сайт, SSL до 07.01.2027, домен до 28.02.2027, почта на mail.shop-romashka.ru, страницы /cart и /checkout.</div></div>
+    <div class="bn bn--ai" style="margin:16px 0 0">{ico("sparkles")}<div class="bn__t"><b>Нашли на shop-romashka.ru {new()}</b>Сайт, SSL до 08.01.2027, домен до 01.03.2027, почта на mail.shop-romashka.ru, страницы /cart и /checkout.</div></div>
     <fieldset class="pick"><legend>Что проверять</legend>{''.join(f'<label class="pick__i"><input type="checkbox" checked data-pick> {t}</label>' for t in checks)}</fieldset>
   </div>
   <div class="card"><h2 style="font-size:1rem;margin-bottom:12px">Или выберите тип вручную</h2><div class="grid g2" role="radiogroup" aria-label="Тип монитора">{tiles}</div></div>
@@ -744,9 +744,9 @@ CHANNELS = [('mail', 'Почта', 'anna@example.ru, ops@example.ru', 'on', '', 
 
 
 def v_watch():
-    rows = [('shop-romashka.ru', 'SSL, Let’s Encrypt', '07.01.2027', 23, 'wr'), ('romashka-blog.ru', 'SSL, Let’s Encrypt', '18.02.2027', 65, 'up'),
-            ('shop-romashka.ru', 'Домен, RU-CENTER', '28.02.2027', 75, 'up'), ('romashka.ru', 'Домен, REG.RU', '12.01.2027', 28, 'wr'),
-            ('api.shop-romashka.ru', 'SSL, GlobalSign', '30.09.2027', 289, 'up')]
+    rows = [('shop-romashka.ru', 'SSL, Let’s Encrypt', '08.01.2027', 23, 'wr'), ('romashka-blog.ru', 'SSL, Let’s Encrypt', '19.02.2027', 65, 'up'),
+            ('shop-romashka.ru', 'Домен, RU-CENTER', '01.03.2027', 75, 'up'), ('romashka.ru', 'Домен, REG.RU', '13.01.2027', 28, 'wr'),
+            ('api.shop-romashka.ru', 'SSL, GlobalSign', '01.10.2027', 289, 'up')]
     t = ''.join(f'<tr><td><b>{a}</b></td><td>{b}</td><td class="num">{c}</td><td class="r num"><span class="st {ST[s][1]}"><span class="dot {ST[s][0]}"></span>{d} дн.</span></td></tr>' for a, b, c, d, s in rows)
     w = [('shop-romashka.ru', 'Заголовки безопасности', 'Изменились 2 дня назад: пропал HSTS', 'wr'), ('shop-romashka.ru', 'SSL-конфигурация', 'Без изменений', 'up'),
          ('romashka-blog.ru', 'Cookie', 'Без изменений', 'up')]
@@ -1018,7 +1018,7 @@ def p_synthetics():
     steps = [('ok', 'Открыть shop-romashka.ru', '0,9 с'), ('ok', 'Найти «ромашка 50 мл» и открыть товар', '1,4 с'), ('ok', 'Нажать «В корзину»', '0,6 с'),
              ('dn', 'Перейти в корзину: ждали кнопку «Оформить заказ», ее нет 10 с', 'таймаут'), ('pz', 'Заполнить контакты', 'не выполнялся'), ('pz', 'Дойти до оплаты', 'не выполнялся')]
     st = ''.join(f'<li class="is-{c}"><span class="steps__n" aria-hidden="true"></span><span><b>{t}</b><span>{d}</span></span></li>' for c, t, d in steps)
-    run = f'''<div class="card card--bad"><div class="card__h"><h2>Прогон в 14:05: «Оформление заказа» упала</h2><div class="card__a">{btn("Повторить сейчас", "btn--sec btn--sm", "refresh-cw", 'data-load="Повторный прогон: снова шаг 4, кнопки нет"')}{btn("Принять", "btn--sec btn--sm", "check", demo_t("сбой принят, тревога не повторится до следующего прогона"))}</div></div>
+    run = f'''<div class="card card--bad"><div class="card__h"><h2>Прогон в 14:05: сценарий «Оформление заказа» упал</h2><div class="card__a">{btn("Повторить сейчас", "btn--sec btn--sm", "refresh-cw", 'data-load="Повторный прогон: снова шаг 4, кнопки нет"')}{btn("Принять", "btn--sec btn--sm", "check", demo_t("сбой принят, тревога не повторится до следующего прогона"))}</div></div>
 <ol class="steps steps--run">{st}</ol><p class="note">На шаге 4 сохранены снимок экрана, HTML страницы и журнал консоли: «POST /v2/cart 502». Тот же сбой видит монитор API корзины.</p></div>'''
     env = tbl(["Окружение", "Переменные", "Секреты", "Где используется"], [('<b>Боевое</b>', 'BASE_URL, TEST_SKU', 'TEST_LOGIN, TEST_PASSWORD ••••', '3 проверки'), ('<b>Тестовый стенд</b>', 'BASE_URL', 'TEST_PASSWORD ••••', '1 проверка')])
     form = f'''<form class="card" data-demo-save="Демо: проверка создана, первый прогон через минуту"><div class="card__h"><h2>Новая проверка</h2></div>
@@ -1059,7 +1059,7 @@ def p_registry():
             ('romashka.ru', 'Домен', pl('Средняя', 'wr'), '<span class="wr-t">домен 28 дн.</span>', '2', '1', 'MX сменился, вчера'),
             ('cdn.shop-romashka.ru', 'Сервис', pl('Низкая'), '—', '1', '0', '—'),
             ('mail.shop-romashka.ru', 'Сервис', pl('Средняя', 'wr'), '—', '1', '0', '—')]
-    know = '<dl class="dl"><dt>IP</dt><dd class="mono">185.12.••.40, Москва</dd><dt>Сервер</dt><dd>nginx/1.26</dd><dt>SSL</dt><dd class="wr-t">Let’s Encrypt, до 07.01.2027</dd><dt>Домен</dt><dd>RU-CENTER, до 28.02.2027</dd><dt>DNS</dt><dd>NS Яндекса, MX Яндекса</dd><dt>Владелец</dt><dd>Борис, ответственный за сайт</dd></dl>'
+    know = '<dl class="dl"><dt>IP</dt><dd class="mono">185.12.••.40, Москва</dd><dt>Сервер</dt><dd>nginx/1.26</dd><dt>SSL</dt><dd class="wr-t">Let’s Encrypt, до 08.01.2027</dd><dt>Домен</dt><dd>RU-CENTER, до 01.03.2027</dd><dt>DNS</dt><dd>NS Яндекса, MX Яндекса</dd><dt>Владелец</dt><dd>Борис, ответственный за сайт</dd></dl>'
     chron = tlx([('16.12', 'wr', 'Пропал заголовок HSTS', 'после выкладки в 11:32'), ('14.12', '', 'Обновлен сертификат промежуточного центра', 'цепочка в порядке'),
                  ('02.12', 'ok', 'Добавлен монитор /checkout', 'Анна'), ('21.11', 'dn', 'Сбой TLS 3 минуты', 'промежуточный сертификат не отдавался')])
     rel = '<ul class="att">' + ''.join(f'<li><span class="att__ic">{ico(i)}</span><span class="att__t"><b>{a}</b><span>{b}</span></span></li>' for i, a, b in [
@@ -1073,8 +1073,8 @@ def p_registry():
 
 
 def p_domains():
-    rows = [('<b>romashka.ru</b>', 'REG.RU', '12.01.2027', stx('wr', '28 дн.'), 'NS Яндекса', '3'),
-            ('<b>shop-romashka.ru</b>', 'RU-CENTER', '28.02.2027', stx('up', '75 дн.'), 'NS Яндекса', '6'),
+    rows = [('<b>romashka.ru</b>', 'REG.RU', '13.01.2027', stx('wr', '28 дн.'), 'NS Яндекса', '3'),
+            ('<b>shop-romashka.ru</b>', 'RU-CENTER', '01.03.2027', stx('up', '75 дн.'), 'NS Яндекса', '6'),
             ('<b>romashka-blog.ru</b>', 'REG.RU', '04.06.2027', stx('up', '171 дн.'), 'Cloudflare', '3')]
     seen = '<ul class="att">' + ''.join(f'<li><span class="att__t"><b>{d}</b><span>{w}</span></span>{btn("В мои домены", "btn--sec btn--sm", "plus", demo_t(d + " добавлен, проверки срока и DNS включены"))}</li>' for d, w in [
         ('romashka-shop.ru', 'проверяли 12.12 в инструменте WHOIS'), ('romashka.store', 'проверяли 02.12 в проверке SSL')]) + '</ul>'
@@ -1832,18 +1832,19 @@ def t_life():
 
 
 INBOX = [  # день, категория, класс иконки, иконка, заголовок, подпись, время, непрочитано, нужно действие, (вид, кнопка)
-    ('Сегодня', 'fail', 'dn-t', 'alert-triangle', 'api.shop-romashka.ru не отвечает', 'Инцидент открыт · Анна подтвердила', '14:04', True, True, ('incidents', 'Открыть инцидент')),
-    ('Сегодня', 'fail', '', 'sparkles', 'AI-разбор готов', 'Вероятная причина: не отвечает приложение за nginx', '14:06', True, False, ('incidents', 'Прочитать')),
-    ('Сегодня', 'term', 'wr-t', 'lock', 'SSL shop-romashka.ru: осталось 23 дня', 'Автопродление не сработало 2 раза', '09:00', True, True, ('watch', 'Посмотреть')),
-    ('Сегодня', 'team', '', 'user-plus', 'Борис принял приглашение', 'Роль «Инженер», дежурит по вторникам', '11:20', False, False, ('team', 'Команда')),
-    ('Вчера', 'sec', 'wr-t', 'shield', 'Вход с нового устройства', 'Chrome, Казань, 22:41', '22:41', True, True, ('settings#sec', 'Это не я')),
-    ('Вчера', 'pay', '', 'credit-card', 'Чек на 1 490 ₽', 'Оплата тарифа «Штурман» за декабрь', '10:02', False, False, ('billing', 'Счета')),
-    ('Вчера', 'lim', 'wr-t', 'gauge', 'Запросы API: 82% суточного лимита', 'Ключ «CI деплой», лимит обнулится в 00:00', '18:30', False, False, ('api', 'Ключи')),
-    ('Ранее', 'fail', 'up-t', 'circle-check', 'blog.shop-romashka.ru снова работает', '3 декабря, простой 4 минуты', '03.12', False, False, ('incidents', 'Разбор')),
-    ('Ранее', 'term', 'up-t', 'globe', 'Домен romashka-shop.ru продлен', 'Новый срок по WHOIS: 12.11.2027', '28.11', False, False, ('p:domains', 'Домены')),
-    ('Ранее', 'new', '', 'gift', 'Новое: поиск и команды по Ctrl+K', 'Мониторы, действия и разделы с клавиатуры', '25.11', False, False, ('', '')),
+    ('Сегодня', 'fail', 'dn-t', 'alert-triangle', 'api.shop-romashka.ru не отвечает', 'Инцидент открыт · Анна подтвердила и разбирается', '14:04', True, True, ('incidents', 'Открыть инцидент')),
+    ('Сегодня', 'fail', '', 'sparkles', 'AI-разбор сбоя готов', 'api.shop-romashka.ru: скорее всего, не отвечает приложение за nginx', '14:06', True, False, ('incidents', 'Прочитать разбор')),
+    ('Сегодня', 'term', 'wr-t', 'lock', 'Сертификат shop-romashka.ru истекает через 23 дня', 'Автопродление не сработало дважды · следующее напоминание за 14 дней', '09:00', True, True, ('watch', 'Открыть сроки')),
+    ('Сегодня', 'team', '', 'user-plus', 'Борис принял приглашение', 'Роль «Инженер» · дежурит по вторникам', '11:20', False, False, ('team', 'Открыть команду')),
+    ('Вчера', 'sec', 'wr-t', 'shield', 'Вход с нового устройства', 'Chrome, Казань. Если это были не вы, завершите сеанс', '22:41', True, True, ('settings#sec', 'Это не я')),
+    ('Вчера', 'pay', '', 'credit-card', 'Оплата 1 490 ₽ прошла', '«Штурман» продлен до 15 января · чек в почте и в «Счетах»', '10:02', False, False, ('billing', 'Открыть счета')),
+    ('Вчера', 'lim', 'wr-t', 'gauge', 'Ключ API «CI, создание мониторов»: 82% суточного лимита', 'Счетчик обнулится в 00:00 МСК. На 100% запросы получат код 429', '18:30', False, False, ('api', 'Открыть ключи')),
+    ('Ранее', 'fail', 'up-t', 'circle-check', 'blog.shop-romashka.ru снова работает', 'Простой 4 минуты · инцидент закрыт, разбор готов', '03.12', False, False, ('incidents', 'Открыть разбор')),
+    ('Ранее', 'term', 'up-t', 'globe', 'Домен romashka-shop.ru продлен', 'Новый срок по WHOIS: 12.11.2027 · напоминания по старому сроку отключены', '28.11', False, False, ('p:domains', 'Открыть домены')),
+    ('Ранее', 'new', '', 'gift', 'Новое: поиск и команды по Ctrl+K', 'Мониторы, разделы и действия — с клавиатуры, без мыши', '25.11', False, False, ('', '')),
 ]
-INBOX_NID = {'api.shop-romashka.ru не отвечает': 'down', 'AI-разбор готов': 'ai', 'SSL shop-romashka.ru: осталось 23 дня': 'ssl', 'Вход с нового устройства': 'login', 'Чек на 1 490 ₽': 'pay', 'Новое: поиск и команды по Ctrl+K': 'cmdk'}  # то же событие в колокольчике: прочитано в одном месте — гаснет и в другом
+INBOX_NID = {'api.shop-romashka.ru не отвечает': 'down', 'AI-разбор сбоя готов': 'ai', 'Сертификат shop-romashka.ru истекает через 23 дня': 'ssl', 'Вход с нового устройства': 'login', 'Оплата 1 490 ₽ прошла': 'pay', 'Новое: поиск и команды по Ctrl+K': 'cmdk'}  # то же событие в колокольчике: прочитано в одном месте — гаснет и в другом
+INBOX_SHOW = {'Оплата 1 490 ₽ прошла': 'pro'}  # событие верно не для всех тарифов: только «Штурман» платит 1 490 ₽ и оплатил вовремя
 INBOX_F = [('', 'Все'), ('act', 'Нужно действие'), ('fail', 'Сбои'), ('term', 'Сроки'), ('pay', 'Оплата и лимиты'), ('team', 'Команда'), ('sec', 'Безопасность'), ('new', 'Новое')]
 
 
@@ -1860,14 +1861,14 @@ def v_inbox():
         if tgt:
             href, data = sec_target(tgt)
             a = f'<a class="btn btn--sec btn--sm" href="{href}" {data}>{lab}</a>'
-        rows += (f'<li class="ibx__i{" un" if un else ""}" data-ibx="{cats}"{f' data-nid="{INBOX_NID[t]}"' if t in INBOX_NID else ''}><span class="ibx__ic {c}">{ico(ic)}</span>'
+        rows += (f'<li class="ibx__i{" un" if un else ""}" data-ibx="{cats}"{f' data-nid="{INBOX_NID[t]}"' if t in INBOX_NID else ''}{f' data-show="{INBOX_SHOW[t]}"' if t in INBOX_SHOW else ''}><span class="ibx__ic {c}">{ico(ic)}</span>'
                  f'<span class="ibx__t"><b>{t}</b><small>{s}</small></span><time class="ibx__tm mut">{tm}</time>{a}'
                  f'<button type="button" class="btn btn--ghost btn--sm btn--icon" data-ibx-read aria-label="Отметить прочитанным: {t}"{"" if un else " hidden"}>{ico("check", "ico ico--sm")}</button></li>')
     rows += '</ul></div>'
     flt = ''.join(f'<button type="button" aria-pressed="{"true" if not i else "false"}" data-f="{f}">{n}</button>' for i, (f, n) in enumerate(INBOX_F))
     over = (f'<div class="bn bn--bad" data-show="overdue">{ico("credit-card")}<div class="bn__t"><b>Оплата не прошла</b>Попробуем снова 17 декабря. Мониторы работают.</div>'
             f'{go("billing", "Обновить карту", "btn btn--primary btn--sm")}</div>')
-    return f'''{ph('Все события кабинета', 'Сбои, сроки, оплата, команда и безопасность в одной ленте. Здесь то же, что приходит в почту и мессенджеры.', btn("Отметить все прочитанными", "btn--sec", "check-check", "data-ibx-all") + go("alerts", "Настроить уведомления", "btn btn--sec"))}
+    return f'''{ph('Все события кабинета', 'Сбои, сроки, оплата, команда и безопасность в одной ленте. Здесь то же, что приходит в почту и мессенджеры.', btn("Прочитать все", "btn--sec", "check-check", "data-ibx-all") + go("alerts", "Настроить уведомления", "btn btn--sec"))}
 <!--/ph-->{over}<div class="ibx-bar"><div class="seg seg--wrap" role="group" aria-label="Показать события" data-ibx-f>{flt}</div><span class="mut" data-ibx-n aria-live="polite"></span></div>
 {rows}<div class="empty" data-ibx-e hidden><h2>{ico("inbox")} Здесь пусто</h2><p>В этой категории событий нет. Выберите «Все».</p></div>
 <p class="note">События хранятся 90 дней. Что из этого приходит в почту и мессенджеры, настраивается в {go("alerts", "уведомлениях")}.</p>'''
@@ -2131,11 +2132,11 @@ def with_empty(key, html):
 
 # демо-события: ключ, важность, иконка, заголовок, текст, куда ведет, пункт меню, вторая кнопка (подпись, что произойдет)
 EVENTS = [('down', 'bad', 'alert-triangle', 'romashka-blog.ru не отвечает', '3 проверки подряд: таймаут из Москвы и Франкфурта', 'incidents', 'incidents', ('Подтвердить', 'Инцидент подтвержден: вы дежурный, повторных тревог не будет')),
-          ('up', 'ok', 'circle-check', 'api.shop-romashka.ru снова работает', 'Простой 14 минут. AI-разбор готов', 'incidents', '', ('Разбор', 'Демо: откроется AI-разбор инцидента')),
-          ('ssl', 'warn', 'lock', 'SSL romashka-blog.ru: осталось 14 дней', 'Автопродление ни разу не срабатывало', 'watch', 'watch', ('Напомнить завтра', 'Напомним завтра в 10:00')),
+          ('up', 'ok', 'circle-check', 'api.shop-romashka.ru снова работает', 'Простой 14 минут · AI-разбор готов', 'incidents', '', ('Разбор', 'Демо: откроется AI-разбор инцидента')),
+          ('ssl', 'warn', 'lock', 'Сертификат romashka-blog.ru истекает через 14 дней', 'Автопродление ни разу не срабатывало', 'watch', 'watch', ('Напомнить завтра', 'Напомним завтра в 10:00')),
           ('synt', 'bad', 'route', 'Сценарий «Вход в кабинет» упал', 'Шаг 2 из 5: кнопка «Войти» не нажимается', 'prod:synthetics', 'p:synthetics', ('Скриншот', 'Демо: откроется скриншот шага 2')),
-          ('ct', 'new', 'shield-check', 'Новый сертификат для pay.romashka.ru', 'Выпущен Let’s Encrypt 5 минут назад. Если не вы — проверьте', 'prod:ct-watch', 'p:ct-watch', ('Это мы', 'Отмечено как ожидаемое')),
-          ('pay', 'warn', 'credit-card', 'Мониторы заняты на 90%', '675 из 750: новые мониторы скоро не добавить', 'billing', 'billing', ('Тарифы', 'Демо: откроется сравнение тарифов'))]
+          ('ct', 'new', 'shield-check', 'Новый сертификат для pay.romashka.ru', 'Выпустил Let’s Encrypt. Не ваш выпуск? Проверьте DNS и доступы', 'prod:ct-watch', 'p:ct-watch', ('Это мы', 'Отмечено как ожидаемое')),
+          ('pay', 'warn', 'credit-card', 'Мониторы почти закончились', 'Занято 90% лимита тарифа: скоро новые не добавить', 'billing', 'billing', ('Тарифы', 'Демо: откроется сравнение тарифов'))]
 EV_LABEL = {'down': 'Сбой сайта', 'up': 'Сайт восстановлен', 'ssl': 'Подходит срок SSL', 'synt': 'Упал сценарий', 'ct': 'Новый сертификат', 'pay': 'Лимит почти исчерпан'}
 
 
@@ -2150,17 +2151,22 @@ def page():
                            mons=[[m[1], f'{m[2]} · {m[4].split(":")[0].lower()} · {m[0]}'] for m in MON],
                            events={k_: dict(sev=sv, ic=ic, t=t, d=d, go=g, nk=nk, a2=a2) for k_, sv, ic, t, d, g, nk, a2 in EVENTS},
                            presets={k_: dict(t=t, w=[list(x) for x in w]) for k_, (t, _, w) in WG_PRESETS.items()}), ensure_ascii=False).replace('</', '<\\/')
-    notes = [('down', 'alert-triangle', 'dn-t', 'api.shop-romashka.ru не отвечает', '12 минут назад · Анна подтвердила', 'incidents', True),
-             ('ai', 'sparkles', '', 'AI-разбор готов', 'Вероятная причина: не отвечает приложение за nginx', 'incidents', True),
-             ('ssl', 'lock', 'wr-t', 'SSL shop-romashka.ru: 23 дня', 'Автопродление не срабатывало 2 раза', 'watch', True),
-             ('login', 'shield', 'wr-t', 'Вход с нового устройства', 'Вчера, Chrome, Казань', 'settings', True),
-             ('pay', 'credit-card', '', 'Чек на 1 490 ₽', '15 декабря, «Штурман»', 'billing', False),
-             ('cmdk', 'gift', '', 'Новое: поиск и команды по Ctrl+K', 'Мониторы, действия и разделы с клавиатуры', 'overview', False)]
+    # тексты колокольчика: в заголовке объект и что случилось, в подписи когда, кто и что дальше; заголовки совпадают с лентой
+    notes = [('down', 'alert-triangle', 'dn-t', 'api.shop-romashka.ru не отвечает', '12 мин назад · Анна подтвердила и разбирается', 'incidents', True),
+             ('ai', 'sparkles', '', 'AI-разбор сбоя готов', '10 мин назад · скорее всего, не отвечает приложение за nginx', 'incidents', True),
+             ('ssl', 'lock', 'wr-t', 'Сертификат shop-romashka.ru истекает через 23 дня', 'Сегодня, 09:00 · автопродление не сработало дважды', 'watch', True),
+             ('login', 'shield', 'wr-t', 'Вход с нового устройства', 'Вчера, 22:41 · Chrome, Казань. Не вы? Завершите сеанс', 'settings#sec', True),
+             ('pay', 'credit-card', '', 'Оплата 1 490 ₽ прошла', 'Вчера · «Штурман» продлен до 15 января', 'billing', False),
+             ('cmdk', 'gift', '', 'Новое: поиск и команды по Ctrl+K', '25 ноября · мониторы, разделы и действия с клавиатуры', 'overview', False)]
     # непрочитанные здесь и в ленте «Все события» совпадают (INBOX_NID): счетчик колокольчика равен числу новых в ленте
     assert set(INBOX_NID) <= {r[4] for r in INBOX} and {n for n, *_ in notes} == set(INBOX_NID.values())
     assert {n for n, *_, un in notes if un} == {INBOX_NID[r[4]] for r in INBOX if r[7] and r[4] in INBOX_NID}
-    nt = ''.join(f'<li class="{"un" if un else ""}" data-nid="{n}" data-show="{USED}"><a href="?view={v}" data-go="{v}"><span class="{c}">{ico(i)}</span><span class="nt__t"><b>{t}</b><small>{s}</small></span></a></li>' for n, i, c, t, s, v, un in notes)
-    nt = ('<li class="un" data-show="new"><a href="?view=add" data-go="add"><span>' + ico('compass') + '</span><span class="nt__t"><b>Добро пожаловать в кабинет</b><small>Начните с адреса сайта: проверки включатся за минуту</small></span></a></li>') + nt
+    nt = ''
+    for n, i, c, t, s, v, un in notes:
+        n_href, n_data = sec_target(v)  # не data: так названы данные кабинета для window.CAB
+        show = next((INBOX_SHOW[k_] for k_, nid in INBOX_NID.items() if nid == n and k_ in INBOX_SHOW), USED)
+        nt += f'<li class="{"un" if un else ""}" data-nid="{n}" data-show="{show}"><a href="{n_href}" {n_data}><span class="{c}">{ico(i)}</span><span class="nt__t"><b>{t}</b><small>{s}</small></span></a></li>'
+    nt = ('<li class="un" data-show="new"><a href="?view=add" data-go="add"><span>' + ico('compass') + '</span><span class="nt__t"><b>Добавьте первый сайт</b><small>Нужен только адрес: проверки включатся за минуту</small></span></a></li>') + nt
     return f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -2228,7 +2234,7 @@ def page():
 </div>
 
 <div class="pop" id="pop-nt" role="dialog" aria-label="Уведомления" hidden><div class="pop__h"><h2>Уведомления</h2><button type="button" class="lnk" data-read>Прочитать все</button></div>
-<div class="pop__push" data-push-ask data-show="{USED}" hidden>{ico("bell-ring")}<p><b>Узнавайте о сбое, даже когда кабинет закрыт</b>Push в браузере — второй канал к Telegram и почте</p><div class="pop__pa"><button type="button" class="btn btn--primary btn--sm" data-push-open>Включить</button><button type="button" class="btn btn--ghost btn--sm" data-push-later>Позже</button></div></div><ul class="pop__b nt">{nt}</ul><div class="pop__f">{go("inbox", "Все события")}{go("alerts", "Настроить")}</div></div>
+<div class="pop__push" data-push-ask data-show="{USED}" hidden>{ico("bell-ring")}<p><b>Узнавайте о сбое, даже когда кабинет закрыт</b>Push в браузере — второй канал к Telegram и почте</p><div class="pop__pa"><button type="button" class="btn btn--primary btn--sm" data-push-open>Включить</button><button type="button" class="btn btn--ghost btn--sm" data-push-later>Позже</button></div></div><ul class="pop__b nt">{nt}</ul><div class="pop__f pop__f--a">{go("inbox", "Все события")}{go("alerts", "Настроить уведомления")}</div></div>
 <div class="pop pop--ws" id="pop-ws" role="dialog" aria-label="Рабочие пространства" hidden><div class="pop__h"><h2>Рабочее пространство</h2></div><ul class="pop__b wsl">
   <li><button type="button" aria-current="true"><span class="ws__av">Р</span><span>Ромашка, интернет-магазин<small>5 участников · 42 монитора</small></span></button></li>
   <li><button type="button"><span class="ws__av" style="background:var(--warn)">Л</span><span>Личное<small>Только вы · 3 монитора</small></span></button></li>

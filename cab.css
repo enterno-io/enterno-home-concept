@@ -549,7 +549,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .steps>li>span,.steps>li>span>span{color:var(--muted)}.steps b{color:var(--text)}
 .steps--run>li{display:flex;gap:12px;padding-left:0}.steps--run>li::before{position:static;flex:none}
 .steps--run>li>span{display:grid;gap:4px}.steps--run .is-dn::before{background:var(--danger);color:var(--on-primary)}.steps--run .is-ok::before{background:color-mix(in srgb,var(--success) 25%,transparent)}
-.steps--run .is-pz{opacity:.6}.steps__n{display:none}
+.steps--run .is-pz{color:var(--muted)}.steps--run .is-pz b{font-weight:500;color:var(--text-2)}.steps__n{display:none}
 .steps-h{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;font-size:.8125rem}.steps-h span{padding:8px 12px;border:1px solid var(--border-2);border-radius:var(--r-pill);color:var(--muted)}.steps-h .is-on{border-color:var(--primary);color:var(--text);font-weight:600}
 .day{font-size:.9375rem;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.chip{height:32px;padding:0 12px;border:1px solid var(--border-2);border-radius:var(--r-pill);color:var(--text-2);font-size:.8125rem}.chip:hover{border-color:var(--border-3);color:var(--text)}
@@ -579,7 +579,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .nv__q .inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
 .nv__q .inp>.ico{width:16px;height:16px;color:var(--muted);flex:none}
 .nv__e{padding:8px 10px;color:var(--muted);font-size:.8125rem}
-.nv__n{margin-left:4px;font-weight:500;color:var(--muted);opacity:.75;font-variant-numeric:tabular-nums}
+.nv__n{margin-left:4px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .nv__m{padding:1px 6px;border:1px solid var(--border-2);border-radius:var(--r-pill);font-size:.6875rem;font-weight:600;color:var(--muted);white-space:nowrap}
 .nv__ft{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .nv__lg{display:flex;align-items:center;gap:6px;padding:8px 10px 0;color:var(--muted);font-size:.75rem;line-height:1.4}
@@ -998,6 +998,12 @@ textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
 
 /* подпись к имени в строке имени: в header.css .who b — блок, поэтому подпись внутри b */
 .who__s{font-weight:400;color:var(--text-2)}
+
+.pop__f--a{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pop__f--a a{padding-block:6px}
+
+.card__a{display:flex;flex-wrap:wrap;gap:8px}
+td>.btn+.btn{margin-inline-start:8px}
 
 /* служебные классы: собраны из разметки cab_build.py */
 .cab .u1{position:absolute}
