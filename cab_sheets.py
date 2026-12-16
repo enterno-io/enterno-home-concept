@@ -14,9 +14,9 @@ when='поле=значение' — поле видно только при э�
 from html import escape as e
 
 
-def F(kind, name, label, req=False, ph='', hint='', opts=(), on=(), cur=0, rule='', when='', need='', mono=False, rows=4, pre='', auto=''):
+def F(kind, name, label, req=False, ph='', hint='', opts=(), on=(), cur=0, rule='', when='', need='', mono=False, rows=4, pre='', auto='', msg=''):
     return dict(kind=kind, name=name, label=label, req=req, ph=ph, hint=hint, opts=opts, on=on, cur=cur, rule=rule,
-                when=when, need=need, mono=mono, rows=rows, pre=pre, auto=auto)
+                when=when, need=need, mono=mono, rows=rows, pre=pre, auto=auto, msg=msg)
 
 
 def G(title, *fields):
@@ -191,7 +191,7 @@ SHEETS = [
     ('swap', 'Поменяться сменой', 'Заменяющий получит уведомление и должен принять смену. Пока не принял, дежурит прежний.', [
         G('Смена',
           F('select', 'shift', 'Какую смену', opts=('Ср 16.12, ночь — Борис', 'Чт 17.12, день — Вера', 'Чт 17.12, ночь — Глеб', 'Пт 18.12, день — Анна')),
-          F('select', 'to', 'Кто заменит', opts=('Анна', 'Борис', 'Вера', 'Глеб'), cur=2)),
+          F('select', 'to', 'Кто заменит', opts=('Анна', 'Борис', 'Вера', 'Глеб'), cur=2, rule='other:shift', msg='{v} и так дежурит в эту смену: выберите другого')),
         G('Комментарий', F('textarea', 'why', 'Для заменяющего', ph='Например: утром врач, вернусь к 12:00', rows=2))],
      'Предложить замену', 'Замену предложили: {to} получит уведомление', 'Замены и отпуска',
      '<tr><td>{shift}</td><td>{to}</td><td><span class="pill pill--wr">Ждет ответа</span></td></tr>'),
@@ -199,9 +199,9 @@ SHEETS = [
         G('Кто и когда',
           F('select', 'who', 'Участник', opts=('Анна (вы)', 'Борис', 'Вера', 'Глеб')),
           F('text', 'from', 'С', True, 'дд.мм', rule='ddmm', need='Укажите дату начала'),
-          F('text', 'till', 'По', True, 'дд.мм', rule='ddmm', need='Укажите дату окончания')),
+          F('text', 'till', 'По', True, 'дд.мм', rule='ddmm-after:from', need='Укажите дату окончания')),
         G('На время отпуска',
-          F('select', 'sub', 'Смены передать', opts=('Борис', 'Вера', 'Глеб', 'Решить позже')),
+          F('select', 'sub', 'Смены передать', opts=('Борис', 'Вера', 'Глеб', 'Решить позже'), rule='other:who', msg='{v} сам уходит в отпуск: передайте смены другому'),
           F('checks', 'mute', 'Тревоги', opts=('Присылать только критичные',), on=(0,)))],
      'Запланировать', 'Отпуск запланирован, смены у: {sub}', 'Замены и отпуска',
      '<tr><td>Отпуск {from}–{till}</td><td>{who}, смены у: {sub}</td><td><span class="pill pill--up">Запланирован</span></td></tr>'),
@@ -270,6 +270,8 @@ def _attrs(f):
         a += f' data-rule="{f["rule"]}"'
     if f['need']:
         a += f' data-need="{e(f["need"])}"'
+    if f['msg']:
+        a += f' data-msg="{e(f["msg"])}"'
     return a
 
 

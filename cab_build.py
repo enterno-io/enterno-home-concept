@@ -1615,7 +1615,7 @@ def v_team():
     roles = ['Администратор', 'Участник', 'Наблюдатель', 'Аудитор', 'Бухгалтерия']
     mrows = ''
     for a, c, n, em, sub, r, acc, tfa, seen, flt, pre, shw in M:
-        who = f'<span class="who"><span class="av {c}">{a}</span><span><b>{n}</b>{", " + sub if sub else ""}<br><span class="mut">{em}</span></span></span>'
+        who = f'<span class="who"><span class="av {c}">{a}</span><span><b>{n}{'<span class="who__s">, ' + sub + '</span>' if sub else ""}</b><span class="mut">{em}</span></span></span>'
         role = r if r == 'Владелец' else sel(roles, f"Роль: {n}", roles.index(r))
         tf = shield_on if tfa else f'<span class="pill pill--wr">{ico("shield-x", "ico ico--sm")}Нет</span> <button type="button" class="lnk" data-toast="{n} получит письмо: как включить 2FA за 2 минуты">Напомнить</button>'
         acts = ''

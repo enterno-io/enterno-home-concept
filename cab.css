@@ -991,6 +991,14 @@ textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
 .rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0;padding:0;list-style:none;font-size:.875rem}.rl li{display:grid;gap:2px}.rl span{color:var(--muted);font-size:.8125rem}
 @media (max-width:600px){.card__h .seg--wrap{margin-left:0;width:100%}.tm-lf .fld{flex:1 1 100%}}
 
+/* аудит impeccable 16.12: плейсхолдер у поля внутри .inp (поиск разделов), длина строки заметок под таблицами, висячее слово */
+.inp input::placeholder,.inp textarea::placeholder{color:var(--muted)}
+.note.pad{padding-right:max(20px,calc(100% - 20px - 65ch))}
+.card__p,.note{text-wrap:pretty}
+
+/* подпись к имени в строке имени: в header.css .who b — блок, поэтому подпись внутри b */
+.who__s{font-weight:400;color:var(--text-2)}
+
 /* служебные классы: собраны из разметки cab_build.py */
 .cab .u1{position:absolute}
 .cab .u2{font-size:.8125rem}

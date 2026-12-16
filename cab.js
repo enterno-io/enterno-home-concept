@@ -183,6 +183,7 @@
     $('span', b).textContent = 'Исправьте ' + n + ' ' + plural(n, ['поле', 'поля', 'полей']) + ', ' + (n === 1 ? 'оно отмечено' : 'они отмечены') + ' красным.'; b.hidden = false;
   }
   function plural(n, a) { var m = n % 10, h = n % 100; return a[m === 1 && h !== 11 ? 0 : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? 1 : 2)]; }
+  function ddmm(v) { var d = /^(\d{1,2})\.(\d{1,2})$/.exec(v), ml = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], k = 0; if (!d || +d[2] < 1 || +d[2] > 12 || +d[1] < 1 || +d[1] > ml[d[2] - 1]) return -1; for (var i = 0; i < d[2] - 1; i++) k += ml[i]; return k + +d[1] - 1; }
   function lines(v) { return v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
   /* текст ошибки для поля или '': проверка формата (без контрольной суммы ИНН); сообщение говорит, как исправить */
   function fldMsg(w) {
@@ -215,7 +216,17 @@
     if (rule === 'kpp' && !/^\d{9}$/.test(v)) return 'КПП — 9 цифр';
     if ((m = /^digits:(\d+)(?:-(\d+))?$/.exec(rule))) { var re = new RegExp('^\\d{' + m[1] + (m[2] ? ',' + m[2] : '') + '}$'); if (!re.test(v)) return m[2] ? 'Только цифры, без пробелов' : 'Код — ' + m[1] + ' цифр из сообщения бота'; }
     if ((m = /^len:(\d+)$/.exec(rule)) && v.length !== +m[1]) return 'Ключ — ровно ' + m[1] + ' символа, сейчас ' + v.length;
-    if (rule === 'ddmm') { var dm = /^(\d{1,2})\.(\d{1,2})$/.exec(v); if (!dm || +dm[2] < 1 || +dm[2] > 12 || +dm[1] < 1 || +dm[1] > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][dm[2] - 1]) return 'Дата в виде дд.мм, например 28.12'; }
+    if (rule.indexOf('ddmm') === 0 && ddmm(v) < 0) return 'Дата в виде дд.мм, например 28.12';
+    /* «по» не раньше «с» — тот же год; раньше — переход через Новый год, если такой отпуск не длиннее 90 дней, иначе это ошибка в датах. Сравниваем только с верной датой «с» */
+    if ((m = /^ddmm-after:(\w+)$/.exec(rule))) {
+      var fw = w.closest('form') && w.closest('form').querySelector('[data-f="' + m[1] + '"]'), da = fw && !fldMsg(fw) ? ddmm($('input', fw).value.trim()) : -1, db = ddmm(v);
+      if (da >= 0 && db >= 0 && db < da && db + 366 - da > 90) return 'Дата окончания раньше начала: проверьте «С» и «По»';
+    }
+    /* значение не совпадает с человеком из другого поля: в смене «… — Имя», у отпускника «Имя (вы)» */
+    if ((m = /^other:(\w+)$/.exec(rule))) {
+      var sf = w.closest('form') && w.closest('form').querySelector('[data-f="' + m[1] + '"] select');
+      if (sf && sf.value.split('— ').pop().replace(/ \(вы\)$/, '') === v) return (src.getAttribute('data-msg') || '{v} уже выбран: выберите другого').replace('{v}', v);
+    }
     if (rule === 'tel' && !/^\d{10,11}$/.test(v.replace(/\D/g, ''))) return 'Нужно 10–11 цифр, например +7 900 000-00-00';
     if (rule === 'slug' && !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(v)) return 'Только строчные латинские буквы, цифры и дефис, например romashka-api';
     return '';
@@ -316,8 +327,15 @@
     return false;
   }
   function sheetRecheck(f) { var b = $('[data-sheet-sum]', f); if (b && !b.hidden) sheetSum(f, $$('.fld.is-err', f).length); }
-  document.addEventListener('change', function (e) { var f = e.target.closest('[data-sheet-form]'); if (!f) return; if (e.target.type === 'radio') sheetWhen(f); var w = e.target.closest('[data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); sheetRecheck(f); });
-  document.addEventListener('input', function (e) { var w = e.target.closest('[data-sheet-form] [data-f]'); if (w && w.classList.contains('is-err')) { sheetErr(w, fldMsg(w)); sheetRecheck(w.closest('form')); } });
+  /* поле изменилось: перепроверить его (если было с ошибкой) и поля, чье правило ссылается на него (ошибка «по раньше с» снимается правкой «с») */
+  function sheetLive(w) {
+    var f = w.closest('form'), k = w.getAttribute('data-f');
+    if (w.classList.contains('is-err')) sheetErr(w, fldMsg(w));
+    $$('[data-rule$=":' + k + '"]', f).forEach(function (c) { var d = c.closest('[data-f]'); if (d && d.classList.contains('is-err')) sheetErr(d, fldMsg(d)); });
+    sheetRecheck(f);
+  }
+  document.addEventListener('change', function (e) { var f = e.target.closest('[data-sheet-form]'); if (!f) return; if (e.target.type === 'radio') sheetWhen(f); var w = e.target.closest('[data-f]'); if (w) sheetLive(w); else sheetRecheck(f); });
+  document.addEventListener('input', function (e) { var w = e.target.closest('[data-sheet-form] [data-f]'); if (w) sheetLive(w); });
 
   var side = $('#side'), sideOpener = null;
   function closeSide() {
@@ -1322,11 +1340,43 @@
   /* команда: фильтр участников (свой обработчик, общий .seg только переключает кнопки) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tm-f] button'); if (!b) return;
-    var v = b.getAttribute('data-v'), card = b.closest('.card'), n = 0;
+    tmApply(b.closest('.card'), b.getAttribute('data-v'), true);
+  });
+  function tmApply(card, v, say) {
+    var n = 0;
     $$('tr[data-tm]', card).forEach(function (r) { var sh = r.getAttribute('data-show'), on = (!sh || sh.split(' ').indexOf(acct) >= 0) && (!v || r.getAttribute('data-tm').split(' ').indexOf(v) >= 0); r.hidden = !on; if (on) n++; });
     $('[data-tm-none]', card).hidden = n > 0;
-    $('[data-tm-live]', card).textContent = n ? 'Показано участников: ' + n : 'Никого по этому фильтру';
+    if (say) $('[data-tm-live]', card).textContent = n ? 'Показано участников: ' + n : 'Никого по этому фильтру';
+    return n;
+  }
+  /* смена роли в строке: меняется «правит / только смотрит». Пока фокус в строке, она остается на месте (стрелки на списке перебирают роли);
+     фильтр пересчитывается, когда фокус ушел из строки */
+  function tmActive(card) { var p = $('[data-tm-f] [aria-pressed="true"]', card); return p ? p.getAttribute('data-v') : ''; }
+  document.addEventListener('change', function (e) {
+    var r = e.target.closest && e.target.closest('tr[data-tm]'); if (!r || e.target.tagName !== 'SELECT') return;
+    var ed = ['Администратор', 'Участник'].indexOf(e.target.value) >= 0, t = r.getAttribute('data-tm').split(' ').filter(function (x) { return x !== 'edit' && x !== 'view'; });
+    r.setAttribute('data-tm', [ed ? 'edit' : 'view'].concat(t).join(' '));
   });
+  document.addEventListener('focusout', function (e) {
+    var r = e.target.closest && e.target.closest('tr[data-tm]'); if (!r || r.hidden || (e.relatedTarget && r.contains(e.relatedTarget))) return;
+    /* фокус ушел в окно, открытое из этой строки (удалить, доступ): строка остается, фокус вернется в нее; пересчет — когда уйдут из строки после окна */
+    if (openDlg || (e.relatedTarget && e.relatedTarget.closest('[role=dialog],[role=alertdialog],dialog'))) return;
+    /* мышь нажата: пересчет после клика, иначе страница укоротится под курсором и клик уйдет мимо */
+    if (tmPtr) { tmLater = function () { tmLeave(r); }; return; }
+    tmLeave(r);
+  });
+  var tmPtr = false, tmLater = null;
+  document.addEventListener('pointerdown', function () { tmPtr = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { tmPtr = false; if (tmLater) { var fn = tmLater; tmLater = null; setTimeout(fn, 0); } }, true); });
+  function tmLeave(r) {
+    var card = r.closest('.card'), v = tmActive(card);
+    if (r.hidden || r.contains(document.activeElement)) return;
+    if ((v === 'edit' || v === 'view') && r.getAttribute('data-tm').split(' ').indexOf(v) < 0) {
+      var n = tmApply(card, v, false), who = $('.who b', r).firstChild.textContent, role = $('select', r).value, f = $('[data-tm-f] [aria-pressed="true"]', card).textContent;
+      $('[data-tm-live]', card).textContent = who + ': роль «' + role + '», строка скрыта фильтром «' + f + '». Показано участников: ' + n;
+      toast(who + ': роль «' + role + '», строка скрыта фильтром «' + f + '»');
+    }
+  }
   /* сверка ролей: какие колонки показать и только строки, где роли расходятся */
   function rbacSync(box) {
     var card = box.closest('.card'), tb = $('[data-rbac]', card), on = $$('.rbx__r input', box).filter(function (x) { return x.checked; }).map(function (x) { return x.value; }),
