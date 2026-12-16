@@ -71,10 +71,10 @@ SPRITE.update(X)
 STATES = {
     'new':      dict(l='Новый аккаунт', plan='Разведчик', rank=0, mon=0, monL=10, intv='5 минут', hist=14, ai=0, aiL=25, w=0, wL=3, dns=0, team=0, teamL=0, api=200, wh=1, inc=0, asQ=3, bpQ=10, a11yQ=3, acQ=2),
     'free':     dict(l='Разведчик', plan='Разведчик', rank=0, mon=8, monL=10, intv='5 минут', hist=14, ai=4, aiL=25, w=2, wL=3, dns=0, team=0, teamL=0, api=200, wh=1, inc=1, asQ=3, bpQ=10, a11yQ=3, acQ=2),
-    'trial':    dict(l='Пробный Штурман', plan='Штурман, пробный период', rank=3, mon=12, monL=150, intv='1 минута', hist=90, ai=31, aiL=500, w=6, wL=100, dns=25, team=2, teamL=5, api=10000, wh=20, inc=1, asQ=100, bpQ=150, a11yQ=100, acQ=60),
+    'trial':    dict(l='Пробный Штурман', plan='Штурман, пробный период', rank=3, mon=12, monL=150, intv='1 минута', hist=90, ai=31, aiL=500, w=6, wL=100, dns=25, team=3, teamL=5, api=10000, wh=20, inc=1, asQ=100, bpQ=150, a11yQ=100, acQ=60),
     'starter':  dict(l='Пионер', plan='Пионер', rank=2, mon=23, monL=75, intv='3 минуты', hist=60, ai=12, aiL=150, w=9, wL=25, dns=5, team=1, teamL=1, api=1500, wh=5, inc=1, asQ=25, bpQ=50, a11yQ=25, acQ=20),
     'pro':      dict(l='Штурман', plan='Штурман', rank=3, mon=42, monL=150, intv='1 минута', hist=90, ai=87, aiL=500, w=31, wL=100, dns=25, team=3, teamL=5, api=10000, wh=20, inc=1, asQ=100, bpQ=150, a11yQ=100, acQ=60),
-    'business': dict(l='Капитан', plan='Капитан', rank=4, mon=318, monL=750, intv='1 минута', hist=730, ai=412, aiL=2000, w=140, wL=500, dns=100, team=12, teamL=30, api=100000, wh=50, inc=1, asQ=300, bpQ=400, a11yQ=300, acQ=200),
+    'business': dict(l='Капитан', plan='Капитан', rank=4, mon=318, monL=750, intv='1 минута', hist=730, ai=412, aiL=2000, w=140, wL=500, dns=100, team=5, teamL=30, api=100000, wh=50, inc=1, asQ=300, bpQ=400, a11yQ=300, acQ=200),
     'overdue':  dict(l='Оплата не прошла', plan='Разведчик (Штурман не продлен)', rank=0, mon=10, monL=10, intv='5 минут', hist=14, ai=3, aiL=25, w=3, wL=3, dns=0, team=0, teamL=0, api=200, wh=1, inc=1, asQ=3, bpQ=10, a11yQ=3, acQ=2),
 }
 RANK = {'starter': 2, 'pro': 3, 'business': 4}
@@ -433,7 +433,7 @@ def v_overview():
           ('grp', 'Доступность по группам', 'Состояние', 'bar-chart-2', 'Магазин, блог, инфраструктура: доля успешных проверок', 1, grp, '', ''),
           ('synt', 'Сценарии', 'Продукты', 'route', 'Синтетические проверки: оформление заказа, вход, поиск', 1, synt, '', ''),
           ('cron', 'Cron-задачи', 'Продукты', 'clock', 'Пришел ли сигнал от фоновых задач вовремя', 1, cron, '', ''),
-          ('onc', 'Кто дежурит', 'Команда и уведомления', 'users', 'Дежурный сейчас и ночью, по расписанию команды', 1, onc, 'starter', ''),
+          ('onc', 'Кто дежурит', 'Команда и уведомления', 'users', 'Дежурный сейчас и ночью, по расписанию команды', 1, onc, 'pro', ''),
           ('dlv', 'Доставка уведомлений', 'Команда и уведомления', 'send', 'Куда ушли последние тревоги и дошли ли они', 1, dlv, '', ''),
           ('stp', 'Статус-страница', 'Команда и уведомления', 'monitor', 'Что видят клиенты, подписчики и просмотры', 1, stp, '', ''),
           ('aiv', 'AI-видимость бренда', 'Продукты', 'sparkles', 'Как часто нейросети упоминают вашу компанию', 1, aiv, '', ''),
@@ -1601,27 +1601,153 @@ def v_api():
 
 
 def v_team():
-    m = [('А', '', 'Анна', 'anna@example.ru', 'Владелец', 'сейчас'), ('Б', 'av--b', 'Борис', 'boris@example.ru', 'Администратор', '2 часа назад'),
-         ('В', 'av--c', 'Вера', 'vera@example.ru', 'Наблюдатель', 'вчера')]
-    roles = ['Владелец', 'Администратор', 'Участник', 'Наблюдатель', 'Аудитор']
-    rows = [(f'<span class="who"><span class="av {c}">{a}</span><span><b>{n}</b><br><span class="mut">{em}</span></span></span>', (r if r == 'Владелец' else sel(roles[1:], f"Роль: {n}", roles.index(r) - 1)), f'<span class="mut">{s}</span>',
-             ('' if r == 'Владелец' else f'<button type="button" class="ibtn" aria-label="Убрать {n} из команды" data-tip="Убрать из команды" data-confirm="member">{ico("x")}</button>')) for a, c, n, em, r, s in m]
-    inv = [('dmitry@example.ru', 'Участник', '14.12', '7 дней', btn("Отправить снова", "btn--sec btn--sm", "", demo_t("приглашение отправлено снова")) + btn("Отозвать", "btn--ghost btn--sm", "", 'data-undo="Приглашение отозвано"'))]
-    iform = f'''<form class="card" data-demo-save="Демо: приглашение отправлено"><div class="card__h"><h2>Пригласить</h2></div><div class="first__f">{fld("Почта", inp("", "colleague@company.ru", "email"))}{fld("Роль", sel(roles[1:], "Роль приглашенного", 1))}<button type="submit" class="btn btn--primary">{ico("user-plus", "ico ico--sm")}Пригласить</button></div>
-<p class="note">Ссылка в письме действует 7 дней. {go("invite", "Как выглядит приглашение")}</p></form>'''
-    perms = [('Смотреть мониторы, инциденты, отчеты', 'ooooo'), ('Подтверждать и комментировать инциденты', 'ooo--'), ('Создавать и менять мониторы', 'ooo--'),
-             ('Настраивать уведомления и статус-страницы', 'oo---'), ('Приглашать и менять роли', 'oo---'), ('Ключи API и вебхуки', 'oo---'),
-             ('Журнал действий и выгрузки', 'oo--o'), ('Тариф и оплата', 'o----'), ('Удалить пространство', 'o----')]
-    yes, no = f'<span class="up-t">{ico("check", "ico ico--sm")}<span class="sr-only">можно</span></span>', '<span class="mut" aria-label="нельзя">—</span>'
-    rbac = tbl(['Действие'] + roles, [(p,) + tuple(yes if c == 'o' else no for c in s) for p, s in perms], right=(1, 2, 3, 4, 5))
-    log = tbl(["Когда", "Кто", "Что"], [('16.12, 14:09', 'Анна', 'подтвердила инцидент «API корзины не отвечает»'), ('16.12, 11:20', 'Борис', 'поставил old.romashka.ru на паузу'),
-                                       ('15.12, 18:02', 'Борис', 'изменил правило «Магазин: все сбои»: добавил почту ops@'), ('14.12, 10:00', 'Анна', 'пригласила dmitry@example.ru с ролью «Участник»')])
-    t_log = f'<div data-min="business" data-why="Журнал действий"><div class="bn bn--info">{ico("lock")}<div class="bn__t"><b>Журнал действий — на тарифе «Капитан»</b>Кто, что и когда менял в мониторах, уведомлениях и тарифе.</div><div class="bn__a">{lock("business")}</div></div><div class="card card--tbl"><div class="card__h"><h2>Журнал действий</h2>{btn("CSV", "btn--sec btn--sm", "download", demo_t("журнал скачан"))}</div>{log}</div></div>'
-    t_m = tcard("Участники", ["Участник", "Роль", "Был в кабинете", ""], rows)
-    t = [('m', 'Участники <span class="cnt">3</span>', t_m), ('inv', 'Приглашения <span class="cnt">1</span>', tcard("Ожидают ответа", ["Почта", "Роль", "Отправлено", "Истекает через", ""], inv) + f'<div class="sec">{iform}</div>'),
-         ('roles', 'Роли и права', f'<div class="card card--tbl"><div class="card__h"><h2>Что может каждая роль</h2></div>{rbac}<p class="note pad">Аудитор — для проверяющих и клиентов агентства: только смотрит и выгружает, ничего не меняет.</p></div>'), ('log', 'Журнал', t_log)]
-    return f'''{ph('Команда', f'Участников: <span data-k="team">3</span> из <span data-k="teamL">5</span>. Пригласите тех, кто чинит сайт и кому нужен отчет.', btn("Пригласить", "btn--primary", "user-plus", 'data-min="starter" data-why="Команда и роли" data-tab="tb-team-inv"'))}
-<div class="empty" data-show="new free overdue"><h2>{ico("users")} Работайте над сайтами вместе</h2><p>Коллеги видят мониторы и инциденты, подтверждают сбои и получают уведомления. На «Пионере» — 1 коллега, на «Штурмане» — до 5, на «Капитане» — до 30 с ролями и журналом действий.</p>{go("billing", "Сравнить тарифы", "btn btn--primary btn--sm")}</div>
+    # ── участники (данные вымышленные) ──
+    shield_on = f'<span class="pill pill--up">{ico("shield-check", "ico ico--sm")}Включена</span>'
+    ALL, PRO, BIZ = 'trial starter pro business', 'trial pro business', 'business'
+    M = [  # буква, класс, имя, почта, подпись, роль, доступ, 2FA, был, фильтр, набор для формы доступа, на каких аккаунтах
+        ('А', '', 'Анна', 'anna@example.ru', 'вы', 'Владелец', 'Все мониторы', True, 'сейчас', 'edit', '', ALL),
+        ('Б', 'av--b', 'Борис', 'boris@example.ru', 'дежурит ночью', 'Администратор', 'Все мониторы', True, '2 часа назад', 'edit', 'who=Борис;scope=Все мониторы', ALL),
+        ('В', 'av--c', 'Вера', 'vera@example.ru', '', 'Участник', 'Группы «Магазин», «Блог»', False, 'вчера', 'edit no2fa', 'who=Вера;scope=Выбранные группы;grp=Магазин|Блог', PRO),
+        ('Г', 'av--b', 'Глеб', 'gleb@studio-les.example', 'подрядчик, студия «Лес»', 'Участник', 'Тег «оплата»', True, '3 дня назад', 'edit', 'who=Глеб;scope=Выбранные теги;tags=оплата', BIZ),
+        ('Д', 'av--c', 'Дарья', 'buh@example.ru', '', 'Бухгалтерия', 'Только оплата', False, '12 дней назад', 'view no2fa', '', PRO),
+        ('И', '', 'Илья', 'ilya@sever-audit.example', 'внешний аудит', 'Аудитор', 'Только выгрузки отчетов', True, 'выгрузка 12.12', 'view', '', BIZ),
+    ]
+    roles = ['Администратор', 'Участник', 'Наблюдатель', 'Аудитор', 'Бухгалтерия']
+    mrows = ''
+    for a, c, n, em, sub, r, acc, tfa, seen, flt, pre, shw in M:
+        who = f'<span class="who"><span class="av {c}">{a}</span><span><b>{n}</b>{", " + sub if sub else ""}<br><span class="mut">{em}</span></span></span>'
+        role = r if r == 'Владелец' else sel(roles, f"Роль: {n}", roles.index(r))
+        tf = shield_on if tfa else f'<span class="pill pill--wr">{ico("shield-x", "ico ico--sm")}Нет</span> <button type="button" class="lnk" data-toast="{n} получит письмо: как включить 2FA за 2 минуты">Напомнить</button>'
+        acts = ''
+        if pre:
+            acts += f'<button type="button" class="ibtn" aria-label="Изменить доступ: {n}" data-tip="Изменить доступ" data-sheet="access" data-sheet-set="{pre}" data-min="pro" data-why="Доступ по группам и тегам">{ico("key-round")}</button>'
+        if r != 'Владелец':
+            acts += f'<button type="button" class="ibtn" aria-label="Убрать {n} из команды" data-tip="Убрать из команды" data-confirm="member">{ico("x")}</button>'
+        mrows += f'<tr data-tm="{flt}" data-show="{shw}"><td>{who}</td><td>{role}</td><td class="tm-acc">{acc}</td><td>{tf}</td><td><span class="mut">{seen}</span></td><td class="r"><span class="tm-a">{acts}</span></td></tr>'
+    mf = (f'<div class="seg seg--wrap" role="group" aria-label="Показать участников" data-tm-f>'
+          f'<button type="button" aria-pressed="true" data-v="">Все</button>'
+          f'<button type="button" aria-pressed="false" data-v="edit">Правят</button>'
+          f'<button type="button" aria-pressed="false" data-v="view">Только смотрят</button>'
+          f'<button type="button" aria-pressed="false" data-v="no2fa">Без 2FA</button></div>')
+    t_m = (f'<div class="grid g4 tm-k">{kp("Участники", "<span data-k=" + chr(34) + "team" + chr(34) + ">3</span> из <span data-k=" + chr(34) + "teamL" + chr(34) + ">5</span>", "коллег, владелец не в счет")}'
+           f'<div data-show="trial pro business">{kp("Без 2FA", "2", "Вера и Дарья", "dn-t")}</div><div data-show="starter">{kp("Без 2FA", "0", "у всех включена")}</div>{kp("Оповещения без входа", "4", "места не занимают")}{kp("Ждут ответа", "1", "приглашение, еще одно истекло")}</div>'
+           f'<div class="card card--tbl"><div class="card__h"><h2>Участники</h2>{mf}</div>'
+           f'<div class="tbl-w"><table class="tbl tbl--tm"><thead><tr><th>Участник</th><th>Роль</th><th>Доступ</th><th>2FA</th><th>Был в кабинете</th><th><span class="sr-only">Действия</span></th></tr></thead><tbody>{mrows}</tbody></table></div>'
+           f'<p class="note pad" data-tm-none hidden>Никого по этому фильтру.</p><p class="sr-only" aria-live="polite" data-tm-live></p>'
+           f'<p class="note pad">Доступ «Группы» и «Тег» — участник видит и правит только эти мониторы, их инциденты и отчеты (с тарифа «Штурман», новое). Аудитор в кабинет не входит, только выгружает отчеты, но место занимает. Данные вымышленные.</p></div>')
+
+    # ── оповещения без входа ──
+    rc = [('Олег, директор', 'Почта', 'oleg@example.ru', 'Только критичные сбои, утренняя сводка', 'Все мониторы', True),
+          ('Чат «Ромашка: разработка»', 'Telegram', '@romashka_dev', 'Сбои и восстановления', 'Группа «Магазин»', True),
+          ('Охрана офиса', 'Звонок и SMS', '+7 ••• •••-••-12', 'Только критичные сбои', 'Тег «ночь»', True),
+          ('Поддержка хостинга', 'Почта', 'support@hoster.example', 'Сбои и восстановления', 'Тег «сервер»', False)]
+    rrows = [(f'<b>{n}</b>', f'{ch}<br><span class="mut">{ad}</span>', f'{w}<br><span class="mut">{sc}</span>',
+              (f'<span class="pill pill--up">Подтвержден</span>' if ok else f'<span class="pill pill--wr">Ждет подтверждения</span> <button type="button" class="lnk" data-toast="Ссылку для подтверждения отправили снова">Отправить снова</button>'),
+              f'<button type="button" class="ibtn" aria-label="Удалить получателя: {n}" data-tip="Удалить получателя" data-undo="Получатель «{n}» удален">{ico("x")}</button>') for n, ch, ad, w, sc, ok in rc]
+    t_r = (f'<div class="bn bn--info">{ico("bell-ring")}<div class="bn__t"><b>Тревоги без кабинета {new()}</b>Директору, охране или подрядчику не нужен вход: они получают только выбранные тревоги по почте, в Telegram или звонком и места в команде не занимают. Почту и телефон подтверждаем, в каждом сообщении есть ссылка «Отписаться».</div></div>'
+           + tcard("Оповещения без входа", ["Получатель", "Канал", "Что получает", "Статус", ""], rrows,
+                   btn("Добавить получателя", "btn--sec btn--sm", "plus", 'data-sheet="recip"'), r=(4,)))
+
+    # ── приглашения ──
+    inv = [('dmitry@example.ru', 'Участник<br><span class="mut">группа «Магазин»</span>', '14.12', '<span class="mut">через 5 дней</span>',
+            btn("Отправить снова", "btn--sec btn--sm", "", demo_t("приглашение отправлено снова, срок — 7 дней")) + btn("Отозвать", "btn--ghost btn--sm", "", 'data-undo="Приглашение отозвано"')),
+           ('ivan@studio-les.example', 'Наблюдатель<br><span class="mut">тег «оплата»</span>', '05.12', '<span class="pill pill--dn">Истекло</span>',
+            btn("Отправить снова", "btn--sec btn--sm", "", demo_t("новое приглашение отправлено, срок — 7 дней")) + btn("Удалить", "btn--ghost btn--sm", "", 'data-undo="Приглашение удалено"'))]
+    accs = ['Все мониторы', 'Группа «Магазин»', 'Группа «Блог»', 'Тег «оплата»', 'Тег «ночь»']
+    iform = f'''<form class="card" data-demo-save="Демо: приглашения отправлены"><div class="card__h"><h2>Пригласить</h2></div><div class="tm-if">{fld("Почта", '<textarea class="inp inp--ta" rows="2" placeholder="colleague@company.ru, second@company.ru" aria-describedby="tm-if-h"></textarea>', '<span id="tm-if-h">Можно несколько адресов через запятую</span>')}{fld("Роль", sel(roles, "Роль приглашенного", 1))}<div data-show="trial pro business">{fld("Доступ", sel(accs, "Доступ приглашенного"))}</div><div data-show="starter">{fld("Доступ", sel(accs[:1], "Доступ приглашенного"), "Группы и теги — с тарифа «Штурман»")}</div></div>
+<div class="card__f"><button type="submit" class="btn btn--primary">{ico("user-plus", "ico ico--sm")}Пригласить</button><span class="note">Ссылка в письме одноразовая и действует 7 дней. {go("invite", "Как выглядит приглашение")}</span></div></form>'''
+    ilink = card("Ссылка-приглашение " + new(), f'<p class="card__p">Для чата команды: по ссылке регистрируются с ролью «Наблюдатель», каждый один раз. Ссылка живет 24 часа, ее можно отозвать.</p><div class="copyrow">{fld("Ссылка", chr(60) + "input class=" + chr(34) + "inp mono" + chr(34) + " readonly value=" + chr(34) + "https://enterno.io/join/7Kq2-mW9x" + chr(34) + ">")}</div>'
+                 f'<div class="card__f">{btn("Скопировать", "btn--sec btn--sm", "copy", 'data-toast="Ссылка скопирована"')}{btn("Отозвать ссылку", "btn--ghost btn--sm", "link-2-off", 'data-undo="Ссылка отозвана, по ней больше не войти"')}</div>')
+    idom = card("Вход по домену почты " + new(), f'<ul class="slist">{setrow("Пускать коллег с почтой @romashka.ru", "Сначала подтвердите домен записью в DNS. Дальше зарегистрировавшийся с рабочей почтой попадает в команду наблюдателем, каждого нового подтверждает администратор.", sw("Пускать коллег с почтой @romashka.ru"))}</ul>')
+    t_inv = (tcard("Ожидают ответа", ["Почта", "Роль и доступ", "Отправлено", "Истекает", ""], inv)
+             + f'<div class="grid g-main sec"><div class="stack">{iform}</div><div class="stack">{ilink}{idom}</div></div>')
+
+    # ── дежурства ──
+    days = [('Пн', '14.12', 'Анна', 'Борис'), ('Вт', '15.12', 'Вера', 'Борис'), ('Ср', '16.12', 'Анна', 'Борис'), ('Чт', '17.12', 'Вера', 'Глеб'),
+            ('Пт', '18.12', 'Анна', 'Глеб'), ('Сб', '19.12', 'Вера, вместо Глеба', 'Борис'), ('Вс', '20.12', 'Анна', 'Борис')]
+    drows = ''.join(f'<tr{" class=" + chr(34) + "is-today" + chr(34) if dd == "16.12" else ""}><th scope="row">{dw}, {dd}{" " + pl("сегодня") if dd == "16.12" else ""}</th><td>{a}</td><td>{b}</td></tr>' for dw, dd, a, b in days)
+    week = (f'<div class="card card--tbl"><div class="card__h"><h2>Неделя 14–20 декабря</h2>{btn("Поменяться сменой", "btn--sec btn--sm", "arrow-left-right", 'data-sheet="swap"')}</div>'
+            f'<div class="tbl-w"><table class="tbl tbl--oc"><thead><tr><th>День</th><th>{ico("clock", "ico ico--sm")} 08:00–20:00</th><th>{ico("moon", "ico ico--sm")} 20:00–08:00</th></tr></thead><tbody>{drows}</tbody></table></div>'
+            f'<p class="note pad">Дежурный получает тревоги первым, звонок — только ему. Смены по московскому времени.</p></div>')
+    now = card("Сейчас дежурит", '<ul class="att"><li><span class="av">А</span><span class="att__t"><b>Анна</b><span>до 20:00, Telegram и звонок</span></span></li><li><span class="av av--b">Б</span><span class="att__t"><b>Борис</b><span>следующий, с 20:00 до 08:00</span></span></li></ul>',
+               btn("Отпуск", "btn--ghost btn--sm", "calendar", 'data-sheet="away"'))
+    esc_ = ('<ol class="steps"><li><b>Сразу</b><span>дежурному: Telegram и push</span></li><li><b>Через 10 минут без подтверждения</b><span>второму дежурному: Telegram и звонок</span></li>'
+            '<li><b>Через 20 минут</b><span>владельцу: звонок</span></li></ol>')
+    swaps = tcard("Замены и отпуска", ["Что", "Кто", "Статус"], [('Сб 19.12, день', 'Глеб → Вера', '<span class="pill pill--up">Принята</span>'),
+                                                                ('Отпуск 28.12–08.01', 'Борис, смены у Глеба', '<span class="pill pill--up">Запланирован</span>')])
+    t_oc = (f'<div data-min="pro" data-why="Дежурства и эскалация"><div class="bn bn--info">{ico("lock")}<div class="bn__t"><b>Дежурства и эскалация — с тарифа «Штурман»</b>Кто получает тревогу первым, кто подхватывает, если первый не ответил за 10 минут. Расписание и эскалация — новое, в продукте пока нет.</div><div class="bn__a">{lock("pro")}</div></div>'
+            f'<div class="grid g-main"><div class="stack">{week}{swaps}</div><div class="stack">{now}{card("Если никто не ответил " + new(), esc_, go("alerts#ru", "Правила оповещений"))}</div></div></div>')
+
+    # ── роли и права: сверка ──
+    R = ['Владелец', 'Администратор', 'Участник', 'Наблюдатель', 'Аудитор', 'Бухгалтерия']
+    P = [('Мониторы', [('Смотреть мониторы', 'ffffnn'), ('Создавать, менять, удалять', 'fffnnn'), ('Ставить на паузу', 'fffnnn')]),
+         ('Инциденты', [('Смотреть инциденты', 'ffffnn'), ('Подтверждать и закрывать', 'fffnnn'), ('Писать разбор сбоя', 'ffvvnn')]),
+         ('Отчеты', [('Смотреть отчеты', 'ffffnn'), ('Выгружать отчеты', 'fffvfn'), ('Настраивать рассылку', 'ffnnnn')]),
+         ('Команда', [('Видеть участников', 'ffffnn'), ('Приглашать и убирать', 'ffnnnn'), ('Менять роли', 'fnnnnn')]),
+         ('Оплата', [('Счета и акты', 'fvnnnf'), ('Карта для оплаты', 'fvnnnf'), ('Сменить тариф', 'fvnnnn')]),
+         ('Настройки', [('Уведомления и статус-страницы', 'ffnnnn'), ('Ключи API и вебхуки', 'ffnnnn')]),
+         ('Безопасность', [('Журнал действий', 'ffnnnn'), ('SSO и обязательная 2FA', 'fnnnnn'), ('Передать владение ★, удалить пространство', 'fnnnnn')])]
+    G_ = {'f': f'<span class="up-t">{ico("check", "ico ico--sm")}<span class="sr-only">можно</span></span>',
+          'v': f'<span class="mut" title="только смотреть">{ico("eye", "ico ico--sm")}<span class="sr-only">только смотреть</span></span>',
+          'n': '<span class="mut"><span aria-hidden="true">—</span><span class="sr-only">нельзя</span></span>'}
+    th = ''.join(f'<th class="r" scope="col" data-c="{i}">{r}{" " + new() if r == "Бухгалтерия" else ""}</th>' for i, r in enumerate(R))
+    body = ''
+    for g, items in P:
+        body += f'<tr class="tbl__g" data-rg><th colspan="7" scope="rowgroup">{g}</th></tr>'
+        for p, s in items:
+            body += f'<tr data-rr><th scope="row">{p.replace(" ★", " " + new())}</th>' + ''.join(f'<td class="r" data-c="{i}" data-v="{v}">{G_[v]}</td>' for i, v in enumerate(s)) + '</tr>'
+    pick = ''.join(f'<label><input type="checkbox" value="{i}" checked><span>{r}</span></label>' for i, r in enumerate(R))
+    cmp_ = (f'<div class="rbx" data-rbac-ctl><fieldset class="rbx__r"><legend>Сравнить роли</legend><div class="chks">{pick}</div></fieldset>'
+            f'<label class="rbx__d"><input type="checkbox" data-rbac-diff><span>Только различия</span></label><p class="note" data-rbac-n aria-live="polite">Показаны все 20 действий</p></div>')
+    rbac = (f'<div class="card card--tbl"><div class="card__h"><h2>Что может каждая роль</h2></div>{cmp_}'
+            f'<div class="tbl-w"><table class="tbl tbl--mx tbl--rb" data-rbac><thead><tr><th><span class="sr-only">Действие</span></th>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+            f'<p class="note pad">{G_["f"]} можно · {G_["v"]} только смотреть · — нельзя. Роли и права — как в продукте (src/team-rbac.php, аудитор — src/team-access.php); «Новое» — предложение.</p></div>')
+    who_ = ('<ul class="rl"><li><b>Администратор</b><span>тимлид: все, кроме ролей, оплаты, SSO и 2FA команды</span></li><li><b>Участник</b><span>разработчик: мониторы и инциденты</span></li>'
+            '<li><b>Наблюдатель</b><span>менеджер: смотрит, ничего не меняет</span></li><li><b>Аудитор</b><span>проверяющий, клиент агентства: в кабинет не входит, только выгружает отчеты</span></li>'
+            '<li><b>Бухгалтерия ' + new() + '</b><span>счета, акты и карта, без мониторов</span></li></ul>')
+    pc = [('Участники со входом', ['—', '1', '5', '30', 'по договору']), ('Роли и права', 'nffff'), ('Журнал действий', 'nffff'),
+          ('Дежурства и эскалация ★', 'nnfff'), ('Оповещения без входа ★', 'nffff'),
+          ('Доступ по группам и тегам ★', 'nnfff'), ('Обязательная 2FA для команды ★', 'nnfff'), ('Вход через SAML SSO', 'nnnnf')]
+    pnames = ['Разведчик', 'Пионер', 'Штурман', 'Капитан', 'Командующий']
+    prow = ''
+    for lab, vals in pc:
+        cells = ''.join(f'<td class="r">{(G_[v] if v in "fn" else "") if isinstance(vals, str) else ("<span class=" + chr(34) + "mut" + chr(34) + ">—</span>" if v == "—" else "<span class=" + chr(34) + "num" + chr(34) + ">" + v + "</span>")}</td>' for v in vals)
+        prow += f'<tr><th scope="row">{lab.replace(" ★", " " + new()) if "★" in lab else lab}</th>{cells}</tr>'
+    plans = (f'<div class="card card--tbl"><div class="card__h"><h2>Команда на тарифах</h2>{go("billing", "Сменить тариф")}</div>'
+             f'<div class="tbl-w"><table class="tbl tbl--mx"><thead><tr><th><span class="sr-only">Возможность</span></th>{"".join(chr(60) + "th class=" + chr(34) + "r" + chr(34) + ">" + n + "</th>" for n in pnames)}</tr></thead><tbody>{prow}</tbody></table></div>'
+             f'<p class="note pad">Места, журнал и SAML — из тарифов продукта (src/billing.php, src/pricing-features.php). Строки «Новое» — предложение, тарифы для них не утверждены.</p></div>')
+    t_roles = f'{card("Кому какую роль", who_)}<div class="sec">{rbac}</div><div class="sec">{plans}</div>'
+
+    # ── журнал ──
+    L = [('16.12, 14:09', 'Анна', 'inc', 'подтвердила инцидент «API корзины не отвечает»', 'Москва, Chrome'),
+         ('16.12, 11:20', 'Борис', 'mon', 'поставил old.romashka.ru на паузу', 'Telegram-бот'),
+         ('16.12, 09:41', 'Вера', 'sec', 'вошла с нового устройства', 'Казань, Safari'),
+         ('15.12, 18:02', 'Борис', 'mon', 'изменил правило «Магазин: все сбои»: добавил почту ops@', 'Москва, Firefox'),
+         ('15.12, 12:30', 'Глеб', 'mon', 'создал монитор api.shop-romashka.ru/pay', 'ключ API «CI студии»'),
+         ('14.12, 10:00', 'Анна', 'team', 'пригласила dmitry@example.ru с ролью «Участник»', 'Москва, Chrome'),
+         ('13.12, 16:15', 'Дарья', 'pay', 'скачала акт за ноябрь (роль «Бухгалтерия»)', 'Москва, Edge'),
+         ('12.12, 08:05', 'Анна', 'team', 'сменила роль Дарьи: «Наблюдатель» → «Бухгалтерия»', 'Москва, Chrome')]
+    lrows = ''.join(f'<tr data-lw="{w}" data-lk="{k_}"><td class="mut">{t_}</td><td>{w}</td><td>{x}</td><td class="mut">{fr}</td></tr>' for t_, w, k_, x, fr in L)
+    lf = (f'<div class="tm-lf">{fld("Кто", "<select class=" + chr(34) + "sel" + chr(34) + " data-log-f=" + chr(34) + "w" + chr(34) + "><option value=" + chr(34) + chr(34) + ">Все</option>" + "".join("<option>" + n + "</option>" for n in ["Анна", "Борис", "Вера", "Глеб", "Дарья"]) + "</select>")}'
+          f'{fld("Раздел", "<select class=" + chr(34) + "sel" + chr(34) + " data-log-f=" + chr(34) + "k" + chr(34) + ">" + "".join("<option value=" + chr(34) + v + chr(34) + ">" + n + "</option>" for v, n in [("", "Все"), ("mon", "Мониторы"), ("inc", "Инциденты"), ("team", "Команда"), ("pay", "Оплата"), ("sec", "Безопасность")]) + "</select>")}</div>')
+    t_log = (f'<div class="card card--tbl"><div class="card__h"><h2>Журнал действий</h2>{btn("CSV", "btn--sec btn--sm", "download", demo_t("журнал скачан"))}</div>{lf}'
+             f'<div class="tbl-w"><table class="tbl"><thead><tr><th>Когда</th><th>Кто</th><th>Что</th><th>Откуда</th></tr></thead><tbody>{lrows}</tbody></table></div>'
+             f'<p class="note pad" data-log-none hidden>Нет действий по этому фильтру.</p><p class="sr-only" aria-live="polite" data-log-live></p><p class="note pad">Журнал есть на всех тарифах с командой.</p></div>')
+
+    # ── безопасность и владение ──
+    s2 = card("Двухфакторный вход " + new(), '<ul class="slist">' + setrow("Требовать 2FA у всех участников", "Сейчас без 2FA двое: Вера и Дарья. После включения у них будет 7 дней, потом вход только с кодом или ключом доступа.", sw("Требовать 2FA у всех участников")) + '</ul>'
+              + f'<div class="card__f">{btn("Напомнить Вере и Дарье", "btn--sec btn--sm", "mail", demo_t("письма с инструкцией отправлены"))}</div>')
+    sso = card("Вход через SAML SSO", f'<p class="card__p">Сотрудники входят через корпоративный каталог, а уволенный теряет доступ вместе с рабочей учетной записью. Домены почты закрепляются за командой.</p><p class="note">{ico("lock", "ico ico--sm")} На тарифе «Командующий»</p>', go("billing", "Узнать условия"))
+    own = card("Владелец пространства " + new(), '<div class="who"><span class="av">А</span><span><b>Анна</b> · вы<br><span class="mut">платит за тариф, меняет роли, может удалить пространство</span></span></div>'
+               + '<p class="card__p">Если владелец уходит из компании или проекта, передайте владение заранее — администратору с включенной 2FA. Вы останетесь в команде администратором.</p>'
+               + f'<div class="card__f">{btn("Передать владение", "btn--sec btn--sm", "arrow-left-right", 'data-sheet="owner"')}</div>')
+    s2 = f'<div data-min="pro" data-why="Обязательная 2FA для команды"><div class="bn bn--info">{ico("lock")}<div class="bn__t"><b>Обязательная 2FA — с тарифа «Штурман»</b>Включите, чтобы никто в команде не входил по одному паролю.</div><div class="bn__a">{lock("pro")}</div></div>{s2}</div>'
+    t_sec = f'<div class="grid g-main"><div class="stack">{s2}{sso}</div><div class="stack">{own}</div></div>'
+
+    t = [('m', 'Участники', t_m), ('rc', 'Оповещения без входа <span class="cnt">4</span>', t_r), ('inv', 'Приглашения <span class="cnt">1</span>', t_inv),
+         ('oc', 'Дежурства', t_oc), ('roles', 'Роли и права', t_roles), ('log', 'Журнал', t_log), ('sec', 'Безопасность', t_sec)]
+    return f'''{ph('Команда', 'Участников: <span data-k="team">3</span> из <span data-k="teamL">5</span>. Пригласите тех, кто чинит сайт; кому нужны только тревоги — добавьте получателем без входа.', btn("Пригласить", "btn--primary", "user-plus", 'data-min="starter" data-why="Команда и роли" data-tab="tb-team-inv"'))}
+<div class="empty" data-show="new free overdue"><h2>{ico("users")} Работайте над сайтами вместе</h2><p>Коллеги видят мониторы и инциденты, подтверждают сбои и получают уведомления. На «Пионере» — 1 коллега, на «Штурмане» — до 5, на «Капитане» — до 30. Роли и журнал действий — на всех платных тарифах.</p>{go("billing", "Сравнить тарифы", "btn btn--primary btn--sm")}</div>
 <div data-show="trial starter pro business">{tabs_open("team", "Разделы команды", t)}{t_m}{tabs_close("team", t)}</div>'''
 
 

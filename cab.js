@@ -35,6 +35,8 @@
       m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Занято ' + Math.round(r * 100) + '%');
     });
     $$('[data-show]').forEach(function (el) { el.hidden = el.getAttribute('data-show').split(' ').indexOf(acct) < 0; });
+    /* смена аккаунта показывает строки команды заново: фильтр участников — снова «Все» */
+    $$('[data-tm-f] button').forEach(function (b) { b.setAttribute('aria-pressed', String(!b.getAttribute('data-v'))); }); $$('[data-tm-none]').forEach(function (x) { x.hidden = true; });
     $$('[data-min]').forEach(function (el) { el.classList.toggle('is-locked', locked(el)); });
     $$('[data-min-svg]').forEach(function (g) { g.style.display = rank() < C.rank[g.getAttribute('data-min-svg')] ? 'none' : ''; });
     var pk = PLANKEY[acct];
@@ -155,10 +157,18 @@
   }
   function sheetOpen(id, from) {
     var d = document.getElementById('sh-' + id); if (!d) return;
-    var f = $('form', d); f.reset(); $$('textarea', f).forEach(function (t) { t.style.height = ''; }); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
+    var f = $('form', d); f.reset(); sheetPreset(f, from); $$('textarea', f).forEach(function (t) { t.style.height = ''; }); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
     leaveHide($('[data-sheet-leave]', d)); sheetSum(f); pickInit(f); $$('fieldset', f).forEach(pickSync); $('.sheet__b', d).scrollTop = 0;
     sheetFrom = from; sheetSnap = sheetVals(f);
     dlgOpen(d, from);
+  }
+  function sheetPreset(f, from) {
+    var p = from && from.getAttribute && from.getAttribute('data-sheet-set'); if (!p) return;
+    p.split(';').forEach(function (kv) {
+      var i = kv.indexOf('='); if (i < 1) return;
+      var n = kv.slice(0, i), v = kv.slice(i + 1), vs = v.split('|');
+      $$('[name="' + n + '"]', f).forEach(function (x) { if (x.type === 'radio') x.checked = x.value === v; else if (x.type === 'checkbox') x.checked = vs.indexOf(x.value) >= 0; else x.value = v; });
+    });
   }
   /* окно вопроса: форма под ним приглушена и выключена (inert), фокус на «Остаться» */
   function leaveShow(lv) {
@@ -205,6 +215,8 @@
     if (rule === 'kpp' && !/^\d{9}$/.test(v)) return 'КПП — 9 цифр';
     if ((m = /^digits:(\d+)(?:-(\d+))?$/.exec(rule))) { var re = new RegExp('^\\d{' + m[1] + (m[2] ? ',' + m[2] : '') + '}$'); if (!re.test(v)) return m[2] ? 'Только цифры, без пробелов' : 'Код — ' + m[1] + ' цифр из сообщения бота'; }
     if ((m = /^len:(\d+)$/.exec(rule)) && v.length !== +m[1]) return 'Ключ — ровно ' + m[1] + ' символа, сейчас ' + v.length;
+    if (rule === 'ddmm') { var dm = /^(\d{1,2})\.(\d{1,2})$/.exec(v); if (!dm || +dm[2] < 1 || +dm[2] > 12 || +dm[1] < 1 || +dm[1] > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][dm[2] - 1]) return 'Дата в виде дд.мм, например 28.12'; }
+    if (rule === 'tel' && !/^\d{10,11}$/.test(v.replace(/\D/g, ''))) return 'Нужно 10–11 цифр, например +7 900 000-00-00';
     if (rule === 'slug' && !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(v)) return 'Только строчные латинские буквы, цифры и дефис, например romashka-api';
     return '';
   }
@@ -1307,6 +1319,37 @@
   window.addEventListener('popstate', readUrl);
 
   pushInit(); evInit(); nvInit(); wgInit(); ibxFilter();
+  /* команда: фильтр участников (свой обработчик, общий .seg только переключает кнопки) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tm-f] button'); if (!b) return;
+    var v = b.getAttribute('data-v'), card = b.closest('.card'), n = 0;
+    $$('tr[data-tm]', card).forEach(function (r) { var sh = r.getAttribute('data-show'), on = (!sh || sh.split(' ').indexOf(acct) >= 0) && (!v || r.getAttribute('data-tm').split(' ').indexOf(v) >= 0); r.hidden = !on; if (on) n++; });
+    $('[data-tm-none]', card).hidden = n > 0;
+    $('[data-tm-live]', card).textContent = n ? 'Показано участников: ' + n : 'Никого по этому фильтру';
+  });
+  /* сверка ролей: какие колонки показать и только строки, где роли расходятся */
+  function rbacSync(box) {
+    var card = box.closest('.card'), tb = $('[data-rbac]', card), on = $$('.rbx__r input', box).filter(function (x) { return x.checked; }).map(function (x) { return x.value; }),
+      diff = $('[data-rbac-diff]', box).checked, shown = 0, total = 0;
+    $$('[data-c]', tb).forEach(function (c) { c.hidden = on.indexOf(c.getAttribute('data-c')) < 0; });
+    $$('tr[data-rr]', tb).forEach(function (r) {
+      total++;
+      var vals = $$('td[data-c]', r).filter(function (c) { return !c.hidden; }).map(function (c) { return c.getAttribute('data-v'); });
+      var same = vals.every(function (x) { return x === vals[0]; });
+      r.hidden = diff && same; if (!r.hidden) shown++;
+    });
+    $$('tr[data-rg]', tb).forEach(function (g) { var x = g.nextElementSibling, any = false; while (x && x.hasAttribute('data-rr')) { if (!x.hidden) any = true; x = x.nextElementSibling; } g.hidden = !any; $('th', g).colSpan = on.length + 1; });
+    var msg = !on.length ? 'Выберите хотя бы одну роль' : diff ? (on.length < 2 ? 'Для различий выберите две роли или больше' : 'Различий: ' + shown + ' из ' + total) : 'Показаны все ' + total + ' ' + plural(total, ['действие', 'действия', 'действий']);
+    $('[data-rbac-n]', box).textContent = msg;
+  }
+  document.addEventListener('change', function (e) {
+    var box = e.target.closest('[data-rbac-ctl]'); if (box) { rbacSync(box); return; }
+    var lf = e.target.closest('[data-log-f]'); if (!lf) return;
+    var card = lf.closest('.card'), w = $('[data-log-f="w"]', card).value, k = $('[data-log-f="k"]', card).value, n = 0;
+    $$('tr[data-lw]', card).forEach(function (r) { var on = (!w || r.getAttribute('data-lw') === w) && (!k || r.getAttribute('data-lk') === k); r.hidden = !on; if (on) n++; });
+    $('[data-log-none]', card).hidden = n > 0;
+    $('[data-log-live]', card).textContent = n ? 'Показано действий: ' + n : 'Нет действий по этому фильтру';
+  });
   buildCmds();
   readUrl();
   hintsInit(); pickCount();

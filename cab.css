@@ -974,6 +974,23 @@ textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
 @media (max-width:900px){.cw__b{grid-template-columns:minmax(0,1fr);min-height:0}.cw__list{border-right:0;border-bottom:1px solid var(--border);overflow-x:auto}.cw__list ul{grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr)}.sapp__g{grid-template-columns:minmax(0,1fr)}.cw__m{max-width:90%}.sapp__t{margin-left:0;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){.sapp__g,.cw__m.is-new{animation:none}}
 
+/* экран «Команда»: участники, сверка ролей, дежурства, журнал */
+.tm-k{margin-bottom:16px}
+.tbl--tm .who{min-width:220px}.tbl--tm .tm-acc{min-width:150px;color:var(--text-2)}.tm-a{display:inline-flex;gap:4px}
+.tbl--tm td .pill{white-space:nowrap}
+.card__h .seg--wrap{margin-left:auto}
+.tm-if{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.card__p+.copyrow{margin-top:12px}
+@media (min-width:700px){.tm-if{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.tm-lf{display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 12px}.tm-lf .fld{min-width:180px}
+.rbx{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;padding:0 20px 16px}
+.rbx__r{border:0;margin:0;padding:0;min-width:0}.rbx .chks{display:flex;flex-wrap:wrap;gap:4px 20px}.rbx__r legend{padding:0;margin-bottom:8px;font-size:.8125rem;color:var(--muted)}
+.rbx__d{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;cursor:pointer}.rbx__d input{width:18px;height:18px;accent-color:var(--primary)}
+.rbx .note{margin:0 0 12px;flex-basis:100%}
+.tbl--rb th[scope="row"]{font-weight:400}
+.tbl--oc tr.is-today>*{background:color-mix(in srgb,var(--primary) 8%,transparent)}.tbl--oc th[scope="row"]{font-weight:500;white-space:nowrap}
+.rl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0;padding:0;list-style:none;font-size:.875rem}.rl li{display:grid;gap:2px}.rl span{color:var(--muted);font-size:.8125rem}
+@media (max-width:600px){.card__h .seg--wrap{margin-left:0;width:100%}.tm-lf .fld{flex:1 1 100%}}
+
 /* служебные классы: собраны из разметки cab_build.py */
 .cab .u1{position:absolute}
 .cab .u2{font-size:.8125rem}
