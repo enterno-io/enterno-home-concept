@@ -41,7 +41,7 @@
     $$('[data-plan-col]').forEach(function (td) { td.classList.toggle('cur', td.getAttribute('data-plan-col') === pk); });
     $('[data-demo-acct]').value = acct;
     wgVoid();
-    ntCount();
+    ntCount(); pushRender(); evAgg();
   }
 
   /* ── экраны ── */
@@ -71,9 +71,9 @@
       $('[data-prod-a]').href = P.u;
     }
     if (v === 'cancel') cxGo('1', false);
-    navCur();
-    $('[data-demo-view]').value = v === 'prod' ? 'products' : v;
-    document.title = (v === 'prod' ? C.products[p].t : (C.views[v] || 'Кабинет')) + ' · Кабинет enterno.io — концепт';
+    navCur(); if (v === 'overview') wgPack();
+    var dv = $('[data-demo-view]'); if (v === 'prod') { dv.querySelector('option[value="prod"]').textContent = 'Продукт: ' + C.products[p].t; dv.value = 'prod'; } else dv.value = v;
+    title0 = (v === 'prod' ? C.products[p].t : (C.views[v] || 'Кабинет')) + ' · Кабинет enterno.io — концепт'; titleSet();
     var q = '?acct=' + acct + '&view=' + v + (prod ? '&p=' + prod : '') + (tabQ ? '&tab=' + tabQ : '');
     if (push !== false) history[push === 'replace' ? 'replaceState' : 'pushState'](null, '', q);
     else if (/[?&]view=/.test(location.search) && location.search !== q) history.replaceState(null, '', q); /* битые view, p или tab из адреса не остаются в строке браузера */
@@ -124,7 +124,8 @@
   function dlgClose() {
     if (!openDlg) return;
     openDlg.hidden = true; $('[data-scrim]').hidden = true; openDlg = null;
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+    else { var fb = $('.wgs.is-edit') && $('.wgbar [data-wg-gal]'); (fb || $('.view:not([hidden]) h1') || document.body).focus(); } /* кнопка, открывшая окно, пересоздана (ячейка «Добавить сюда») */
   }
   function paywall(el) {
     var m = el.getAttribute('data-min') || el.closest('[data-min]').getAttribute('data-min');
@@ -332,6 +333,7 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       if (on) { var ul = a.closest('.nv__g ul'); if (ul && ul.hidden && !nvQ()) { ul.hidden = false; var h = ul.parentNode.querySelector('.nv__h'); if (h) h.setAttribute('aria-expanded', 'true'); } }
     });
+    evSeenCur();
   }
   var nvIn = $('[data-nav-q]');
   function nvQ() { return nvIn ? nvIn.value.trim().toLowerCase().replace(/ё/g, 'е') : ''; }
@@ -362,46 +364,117 @@
     });
   }
 
-  /* ── обзор из виджетов: порядок, ширина, скрытие, перетаскивание; хранится в localStorage ── */
+  /* ── обзор из виджетов: порядок, ширина, шаблоны, галерея, настройки; хранится в localStorage ── */
   var wgBox = $('[data-wgs]'), wgOrder0 = wgBox ? $$('.wg', wgBox).map(function (w) { return w.getAttribute('data-wg'); }) : [];
-  var SZ = ['', 'Узкий', 'Средний', 'Широкий'], wgLive = null, dragW = null;
+  var wgalQ0 = '', SZ = ['', 'треть строки', 'две трети', 'вся строка'], wgLive = null, dragW = null, galAfter = null, wgCfg = {};
   function wgT(w) { return w.getAttribute('aria-label'); }
-  function wgSay(msg) { if (wgLive) { wgLive.textContent = ''; setTimeout(function () { wgLive.textContent = msg; }, 30); } }
-  function wgSave() { try { localStorage.setItem('cab-wg', JSON.stringify($$('.wg', wgBox).map(function (w) { return [w.getAttribute('data-wg'), w.hidden ? 0 : 1, +w.getAttribute('data-size')]; }))); } catch (x) { /* localStorage недоступен: раскладка живет до перезагрузки */ } }
-  function wgSize(w, n) { w.setAttribute('data-size', n); var b = w.querySelector('[data-wg-size]'); b.textContent = SZ[n]; }
+  function wgSay(msg) { var gl = wgal && !wgal.hidden && $('[data-wgal-live]'); if (gl) { gl.textContent = ''; setTimeout(function () { gl.textContent = msg; }, 30); return; } if (wgLive) { wgLive.textContent = ''; setTimeout(function () { wgLive.textContent = msg; }, 30); } }
+  function wgState() { return $$('.wg', wgBox).map(function (w) { return [w.getAttribute('data-wg'), w.hidden ? 0 : 1, +w.getAttribute('data-size')]; }); }
+  function wgSave() { try { localStorage.setItem('cab-wg', JSON.stringify(wgState())); } catch (x) { /* localStorage недоступен: раскладка живет до перезагрузки */ } wgPresetMark(); }
+  function wgSize(w, n) { w.setAttribute('data-size', n); $$('[data-wg-sz]', w).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-wg-sz') === n)); }); }
+  function wgVis(w) { return !w.hidden && !w.classList.contains('is-void'); }
+  /* раскладка без дыр: если следующий виджет не влезает в строку, предыдущий дотягивается до ее конца;
+     в режиме настройки на месте дыры — ячейка «Добавить виджет» */
+  function wgPack() {
+    if (!wgBox || !wgBox.offsetParent) return; /* обзор скрыт: колонки не посчитать, пересчитаем при возврате */
+    $$('.wg-slot', wgBox).forEach(function (s) { s.parentNode.removeChild(s); });
+    var cols = getComputedStyle(wgBox).gridTemplateColumns.split(' ').filter(Boolean).length || 1, edit = wgBox.classList.contains('is-edit');
+    var cur = 0, prev = null;
+    function fill(gap) {
+      if (!prev || gap <= 0) return;
+      if (edit) {
+        var s = document.createElement('button'); s.type = 'button'; s.className = 'wg-slot'; s.setAttribute('data-wg-gal', ''); s.setAttribute('data-after', prev.getAttribute('data-wg'));
+        s.setAttribute('data-span', gap); s.innerHTML = svg('plus') + '<span>Добавить виджет сюда</span>'; prev.parentNode.insertBefore(s, prev.nextSibling);
+      } else prev.setAttribute('data-span', +prev.getAttribute('data-span') + gap);
+    }
+    $$('.wg', wgBox).filter(wgVis).forEach(function (w) {
+      var s = Math.min(+w.getAttribute('data-size') || 1, cols);
+      if (cur + s > cols) { fill(cols - cur); cur = 0; }
+      w.setAttribute('data-span', s); cur += s; prev = w; if (cur === cols) cur = 0;
+    });
+    if (cur) fill(cols - cur);
+    if (edit && !prev) { /* все убрано: в режиме настройки сетка не пустая, сразу видно, куда добавить */
+      var e0 = document.createElement('button'); e0.type = 'button'; e0.className = 'wg-slot wg-slot--all'; e0.setAttribute('data-wg-gal', ''); e0.setAttribute('data-span', cols);
+      e0.innerHTML = svg('plus') + '<span>Обзор пуст. Добавить виджет</span>'; wgBox.insertBefore(e0, wgBox.firstChild);
+    }
+  }
   function wgVoid() {
     if (!wgBox) return;
-    $$('.wg', wgBox).forEach(function (w) { var kids = Array.prototype.filter.call(w.children, function (c) { return !c.classList.contains('wg__ed'); }); w.classList.toggle('is-void', !kids.some(function (c) { return !c.hidden; })); });
-    var none = $('[data-wg-none]'); /* все виджеты скрыты: обзор не остается пустым, есть путь назад */
+    $$('.wg', wgBox).forEach(function (w) { var kids = Array.prototype.filter.call(w.children, function (c) { return !c.classList.contains('wg__ed') && !c.classList.contains('wg__cfg'); }); w.classList.toggle('is-void', !kids.some(function (c) { return !c.hidden; })); });
+    var none = $('[data-wg-none]'); /* все виджеты убраны: обзор не остается пустым, есть путь назад */
     if (none) none.hidden = $$('.wg', wgBox).some(wgVis) || wgBox.classList.contains('is-edit');
-  }
-  function wgCat() {
-    var ul = $('[data-wg-cat]'); if (!ul) return;
-    var off = $$('.wg', wgBox).filter(function (w) { return w.hidden && !w.classList.contains('is-void'); }); /* пустой на этом тарифе виджет вернуть нечем */
-    ul.innerHTML = off.map(function (w) { return '<li><button type="button" data-wg-add="' + w.getAttribute('data-wg') + '">' + svg('plus') + esc(wgT(w)) + '</button></li>'; }).join('');
-    $('[data-wg-cat-e]').hidden = off.length > 0;
+    wgPack(); if (!wgal.hidden) wgalRender();
   }
   function wgApply(list) {
     var by = {}; $$('.wg', wgBox).forEach(function (w) { by[w.getAttribute('data-wg')] = w; });
     list.forEach(function (it) { var w = by[it[0]]; if (!w) return; wgBox.appendChild(w); w.hidden = !it[1]; wgSize(w, it[2] || 1); delete by[it[0]]; });
-    Object.keys(by).forEach(function (k) { wgBox.appendChild(by[k]); }); /* новые виджеты, которых не было в сохраненной раскладке */
-    wgVoid(); wgCat();
+    Object.keys(by).forEach(function (k) { wgBox.appendChild(by[k]); by[k].hidden = true; }); /* новые виджеты, которых не было в сохраненной раскладке, ждут в галерее */
+    wgVoid(); wgPresetMark();
   }
   function wgOk(a) { return Array.isArray(a) && a.every(function (it) { return Array.isArray(it) && typeof it[0] === 'string' && (it[1] === 0 || it[1] === 1) && [1, 2, 3].indexOf(it[2]) >= 0; }); }
-  function wgVis(w) { return !w.hidden && !w.classList.contains('is-void'); }
   function wgDefaults() { return wgOrder0.map(function (id) { var d = $('.wg[data-wg="' + id + '"]', wgBox).getAttribute('data-def'); return [id, +d[0], +d[1]]; }); }
+  function wgPreset(k) { var P = C.presets[k], on = {}; P.w.forEach(function (x) { on[x[0]] = 1; }); return P.w.map(function (x) { return [x[0], 1, x[1]]; }).concat(wgOrder0.filter(function (id) { return !on[id]; }).map(function (id) { return [id, 0, +$('.wg[data-wg="' + id + '"]', wgBox).getAttribute('data-def')[1]]; })); }
+  function wgPresetMark() { /* шаблон отмечен, пока раскладка с ним совпадает: видно, что вы уже поменяли */
+    var cur = JSON.stringify(wgState().filter(function (x) { return x[1]; }));
+    $$('[data-wg-preset]').forEach(function (b) { b.setAttribute('aria-pressed', String(JSON.stringify(wgPreset(b.getAttribute('data-wg-preset')).filter(function (x) { return x[1]; })) === cur)); });
+  }
   function wgEdit(on) {
     var eb = $('[data-wg-edit]');
     wgBox.classList.toggle('is-edit', on); $('[data-wg-bar]').hidden = !on;
     if (eb) { eb.setAttribute('aria-pressed', String(on)); }
     $$('[data-wg-grip]', wgBox).forEach(function (g) { g.draggable = on; }); /* тащим только за ручку: текст карточек остается выделяемым */
-    wgCat(); wgVoid();
+    if (!on) $$('[data-wg-cfgp]', wgBox).forEach(function (p) { p.hidden = true; p.parentNode.querySelector('[data-wg-cfg]').setAttribute('aria-expanded', 'false'); });
+    wgVoid();
   }
+  /* настройки внутри виджета: что показывать */
+  function wgOpt(id, k, v) {
+    var w = $('.wg[data-wg="' + id + '"]', wgBox); if (!w) return;
+    var g = $('[data-wg-opt="' + k + '"]', w); if (!g) return;
+    $$('button', g).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === String(v))); });
+    if (id === 'mons') {
+      var bad = (wgCfg.mons || {}).show === '1', few = (wgCfg.mons || {}).rows === '1', n = 0;
+      $$('.mr[data-st]', w).forEach(function (r) { var ok = !bad || r.getAttribute('data-st') !== 'up'; if (ok) n++; r.hidden = !ok || (few && n > 3); });
+    }
+    if (id === 'sig') { $$('[data-sig]', w).forEach(function (d) { d.hidden = d.getAttribute('data-sig') !== String(v); }); $('[data-sig-per]', w).textContent = v === '1' || v === 1 ? 'за неделю' : 'за сутки'; }
+  }
+  function wgCfgLoad() {
+    var c = null; try { c = JSON.parse(localStorage.getItem('cab-wgc') || 'null'); } catch (x) { c = null; }
+    wgCfg = {}; if (c && typeof c === 'object' && !Array.isArray(c)) Object.keys(c).forEach(function (id) { /* только известные виджеты и их настройки: чужой ключ не попадает в селектор */
+      var w = wgOrder0.indexOf(id) >= 0 && $('.wg[data-wg="' + id + '"]', wgBox); if (!w || !c[id] || typeof c[id] !== 'object') return;
+      var keys = $$('[data-wg-opt]', w).map(function (g) { return g.getAttribute('data-wg-opt'); });
+      Object.keys(c[id]).forEach(function (k) { if (keys.indexOf(k) >= 0 && (c[id][k] === '0' || c[id][k] === '1')) { wgCfg[id] = wgCfg[id] || {}; wgCfg[id][k] = c[id][k]; } }); });
+    Object.keys(wgCfg).forEach(function (id) { Object.keys(wgCfg[id]).forEach(function (k) { wgOpt(id, k, wgCfg[id][k]); }); });
+  }
+  /* галерея виджетов: все виджеты по группам, с описанием, поиском и состоянием */
+  var wgal = $('#wgal');
+  function wgalRender() {
+    var q = ($('[data-wgal-q]').value || '').trim().toLowerCase().replace(/ё/g, 'е'), cats = {}, order = [], n = 0;
+    wgOrder0.forEach(function (id) {
+      var w = $('.wg[data-wg="' + id + '"]', wgBox), t = wgT(w), d = w.getAttribute('data-desc'), c = w.getAttribute('data-cat');
+      if (q && (t + ' ' + d + ' ' + c).toLowerCase().replace(/ё/g, 'е').indexOf(q) < 0) return;
+      if (!cats[c]) { cats[c] = []; order.push(c); } cats[c].push(w); n++;
+    });
+    $('[data-wgal-b]').innerHTML = order.map(function (c) {
+      return '<section class="wgal__g"><h3>' + esc(c) + '</h3><ul>' + cats[c].map(function (w) {
+        var id = w.getAttribute('data-wg'), t = esc(wgT(w)), act, mn = w.getAttribute('data-min'), lk = mn && rank() < C.rank[mn];
+        if (lk) act = '<button type="button" class="pill pill--lock lock-b" data-min="' + mn + '">' + svg('lock') + 'с тарифа «' + esc(C.plans[mn]) + '»</button>';
+        else if (w.classList.contains('is-void')) act = '<span class="mut wgi__s">Не для этого аккаунта</span>';
+        else if (!w.hidden) act = '<span class="pill pill--up">На обзоре</span><button type="button" class="btn btn--ghost btn--sm" data-wg-rm="' + id + '" aria-label="Убрать «' + t + '» с обзора">Убрать</button>';
+        else act = '<button type="button" class="btn btn--sec btn--sm" data-wg-add="' + id + '" aria-label="Добавить «' + t + '» на обзор">' + svg('plus') + 'Добавить</button>';
+        return '<li class="wgi' + (lk ? ' is-locked' : '') + '"' + (lk ? ' data-min="' + mn + '"' : '') + '><span class="wgi__ic">' + svg(w.getAttribute('data-ic')) + '</span><span class="wgi__t"><b>' + t + '</b><span>' + esc(w.getAttribute('data-desc')) + '</span></span><span class="wgi__a">' + act + '</span></li>';
+      }).join('') + '</ul></section>';
+    }).join('');
+    $('[data-wgal-e]').hidden = n > 0;
+    var gq = ($('[data-wgal-q]').value || '').trim(), gl2 = $('[data-wgal-live]'); if (gl2 && gq !== wgalQ0) gl2.textContent = !gq ? '' : n ? 'Найдено виджетов: ' + n : 'Такого виджета нет'; wgalQ0 = gq;
+  }
+  function wgalOpen(from, after) { galAfter = after || null; $('[data-wgal-q]').value = ''; wgalRender(); dlgOpen(wgal, from); $('[data-wgal-q]').focus(); }
   function wgInit() {
     if (!wgBox) return;
     wgLive = document.createElement('p'); wgLive.className = 'sr-only'; wgLive.setAttribute('aria-live', 'polite'); wgBox.parentNode.insertBefore(wgLive, wgBox);
     var saved = null; try { saved = JSON.parse(localStorage.getItem('cab-wg') || 'null'); } catch (x) { saved = null; }
-    wgApply(wgOk(saved) ? saved : wgDefaults());
+    wgApply(wgOk(saved) ? saved : wgDefaults()); wgCfgLoad();
+    $('[data-wgal-q]').addEventListener('input', wgalRender);
+    var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(wgPack, 120); });
     wgBox.addEventListener('dragstart', function (e) {
       var gr = e.target.closest && e.target.closest('[data-wg-grip]'), w = gr && gr.closest('.wg');
       if (!wgBox.classList.contains('is-edit') || !w) { e.preventDefault(); return; }
@@ -415,41 +488,64 @@
     wgBox.addEventListener('drop', function (e) {
       var w = e.target.closest && e.target.closest('.wg'); if (!dragW || !w || w === dragW) return;
       e.preventDefault(); var r = w.getBoundingClientRect(), after = (e.clientY - r.top) > r.height / 2 || (e.clientX - r.left) > r.width * 0.66;
-      wgBox.insertBefore(dragW, after ? w.nextSibling : w); w.classList.remove('is-over'); wgSave(); wgSay('«' + wgT(dragW) + '» перемещен');
+      wgBox.insertBefore(dragW, after ? w.nextSibling : w); w.classList.remove('is-over'); wgSave(); wgPack(); wgSay('«' + wgT(dragW) + '» перемещен');
     });
     wgBox.addEventListener('dragend', function () { if (dragW) dragW.classList.remove('is-drag'); $$('.wg.is-over', wgBox).forEach(function (x) { x.classList.remove('is-over'); }); dragW = null; });
+  }
+  function wgShow(aw, after) {
+    var ref = after && $('.wg[data-wg="' + after + '"]', wgBox);
+    aw.hidden = false; if (ref) wgBox.insertBefore(aw, ref.nextSibling); else wgBox.appendChild(aw);
+    wgSave(); wgVoid();
   }
   function wgClick(t) {
     if (!wgBox) return false;
     var b;
-    if ((b = t.closest('[data-wg-edit]'))) { var on = !wgBox.classList.contains('is-edit'); wgEdit(on); if (on) { var w0 = $$('.wg', wgBox).filter(wgVis)[0], g = (w0 && w0.querySelector('[data-wg-grip]')) || $('[data-wg-add]'); wgSay('Режим настройки обзора включен'); if (g) g.focus(); } return true; }
+    if ((b = t.closest('[data-wg-edit]'))) { var on = !wgBox.classList.contains('is-edit'); wgEdit(on); if (on) { var w0 = $$('.wg', wgBox).filter(wgVis)[0], g = (w0 && w0.querySelector('[data-wg-grip]')) || $('.wgbar [data-wg-gal]'); wgSay('Режим настройки обзора включен'); if (g) g.focus(); } return true; }
     if ((b = t.closest('[data-wg-done]'))) { wgEdit(false); wgSave(); toast('Обзор сохранен: так он будет выглядеть при следующем входе'); var eb = $('[data-wg-edit]'); if (eb) eb.focus(); return true; }
+    if ((b = t.closest('[data-wg-gal]'))) { wgalOpen(b, b.getAttribute('data-after')); return true; }
+    if ((b = t.closest('[data-wg-preset]'))) {
+      var was = wgState(), k = b.getAttribute('data-wg-preset');
+      wgApply(wgPreset(k)); wgSave(); b.focus();
+      toast('Шаблон «' + C.presets[k].t + '» применен', function () { wgApply(was); wgSave(); toast('Прежняя раскладка восстановлена'); }); return true;
+    }
     if ((b = t.closest('[data-wg-reset]'))) {
-      var before = $$('.wg', wgBox).map(function (w) { return [w.getAttribute('data-wg'), w.hidden ? 0 : 1, +w.getAttribute('data-size')]; });
-      var fromNone = !!b.closest('[data-wg-none]');
-      wgApply(wgDefaults()); try { localStorage.removeItem('cab-wg'); } catch (x) { /* нечего удалять */ }
-      if (fromNone) { var w1 = $$('.wg', wgBox).filter(wgVis)[0], g1 = w1 && w1.querySelector('a, button:not([data-wg-grip]):not([data-wg-mv]):not([data-wg-size]):not([data-wg-hide])'); (g1 || $('.ph [data-wg-edit]')).focus(); } /* кнопка спряталась вместе с пустым блоком */
-      toast('Обзор вернулся к исходному виду', function () { wgApply(before); wgSave(); var nr = $('[data-wg-none]'); if (nr && !nr.hidden) nr.querySelector('[data-wg-reset]').focus(); toast('Ваша раскладка восстановлена'); }); return true;
+      var before = wgState(), fromNone = !!b.closest('[data-wg-none]');
+      wgApply(wgDefaults()); try { localStorage.removeItem('cab-wg'); } catch (x) { /* нечего удалять */ } wgPresetMark();
+      if (fromNone) { var w1 = $$('.wg', wgBox).filter(wgVis)[0], g1 = w1 && w1.querySelector('a, button:not([data-wg-grip]):not([data-wg-mv]):not([data-wg-sz]):not([data-wg-hide]):not([data-wg-cfg])'); (g1 || $('.ph [data-wg-edit]')).focus(); } /* кнопка спряталась вместе с пустым блоком */
+      toast('Обзор вернулся к базовому виду', function () { wgApply(before); wgSave(); var nr = $('[data-wg-none]'); if (nr && !nr.hidden) nr.querySelector('[data-wg-reset]').focus(); toast('Ваша раскладка восстановлена'); }); return true;
+    }
+    if ((b = t.closest('[data-wg-add]'))) {
+      var aw = $('.wg[data-wg="' + b.getAttribute('data-wg-add') + '"]', wgBox); if (!aw) return true;
+      wgShow(aw, galAfter); galAfter = aw.getAttribute('data-wg'); /* следующий добавленный встанет за этим */
+      wgSay('Виджет «' + wgT(aw) + '» добавлен на обзор');
+      if (!wgal.hidden) { var rm = $('[data-wg-rm="' + aw.getAttribute('data-wg') + '"]', wgal); if (rm) rm.focus(); } else { var gg = aw.querySelector('[data-wg-grip]'); if (gg) gg.focus(); }
+      return true;
+    }
+    if ((b = t.closest('[data-wg-rm]'))) {
+      var rw = $('.wg[data-wg="' + b.getAttribute('data-wg-rm') + '"]', wgBox); if (!rw) return true;
+      rw.hidden = true; wgSave(); wgVoid(); wgSay('Виджет «' + wgT(rw) + '» убран с обзора');
+      var ad = $('[data-wg-add="' + rw.getAttribute('data-wg') + '"]', wgal); if (ad) ad.focus(); return true;
     }
     var w = t.closest('.wg');
     if ((b = t.closest('[data-wg-grip]')) && w) { wgSay('Перетащите «' + wgT(w) + '» мышью или двигайте кнопками «выше» и «ниже»'); return true; }
     if ((b = t.closest('[data-wg-mv]')) && w) {
       var dir = +b.getAttribute('data-wg-mv'), sib = w;
-      do { sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling; } while (sib && (sib.hidden || sib.classList.contains('is-void')));
+      do { sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling; } while (sib && (sib.hidden || !sib.classList.contains('wg') || sib.classList.contains('is-void')));
       if (!sib) { wgSay('«' + wgT(w) + '» уже ' + (dir < 0 ? 'первый' : 'последний')); return true; }
-      wgBox.insertBefore(w, dir < 0 ? sib : sib.nextSibling); b.focus(); wgSave(); wgSay('«' + wgT(w) + '» ' + (dir < 0 ? 'выше' : 'ниже')); return true;
+      wgBox.insertBefore(w, dir < 0 ? sib : sib.nextSibling); b.focus(); wgSave(); wgPack(); wgSay('«' + wgT(w) + '» ' + (dir < 0 ? 'выше' : 'ниже')); return true;
     }
-    if ((b = t.closest('[data-wg-size]')) && w) { var n = +w.getAttribute('data-size') % 3 + 1; wgSize(w, n); wgSave(); wgSay('Ширина «' + wgT(w) + '»: ' + SZ[n].toLowerCase()); return true; }
+    if ((b = t.closest('[data-wg-sz]')) && w) { var n = +b.getAttribute('data-wg-sz'); wgSize(w, n); wgSave(); wgPack(); wgSay('Ширина «' + wgT(w) + '»: ' + SZ[n]); return true; }
+    if ((b = t.closest('[data-wg-cfg]')) && w) { var pn = $('[data-wg-cfgp]', w), op = pn.hidden; pn.hidden = !op; b.setAttribute('aria-expanded', String(op)); if (op) { var f0 = $('[aria-pressed="true"]', pn); if (f0) f0.focus(); } return true; }
+    if ((b = t.closest('[data-wg-opt] button')) && w) {
+      var id = w.getAttribute('data-wg'), k2 = b.parentNode.getAttribute('data-wg-opt'), v = b.getAttribute('data-v');
+      wgCfg[id] = wgCfg[id] || {}; wgCfg[id][k2] = v; try { localStorage.setItem('cab-wgc', JSON.stringify(wgCfg)); } catch (x) { /* живет до перезагрузки */ }
+      wgOpt(id, k2, v); wgSay(b.parentNode.previousElementSibling.textContent + ': ' + b.textContent); return true;
+    }
     if ((b = t.closest('[data-wg-hide]')) && w) {
       var vis = $$('.wg', wgBox).filter(wgVis), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1];
-      w.hidden = true; wgSave(); wgCat(); wgVoid();
-      var f = (nx && nx.querySelector('[data-wg-grip]')) || $('[data-wg-add]'); if (f) f.focus();
-      toast('Виджет «' + wgT(w) + '» скрыт. Вернуть можно из списка скрытых', function () { w.hidden = false; wgSave(); wgCat(); wgVoid(); }); return true;
-    }
-    if ((b = t.closest('[data-wg-add]'))) {
-      var aw = $('.wg[data-wg="' + b.getAttribute('data-wg-add') + '"]', wgBox); if (!aw) return true;
-      aw.hidden = false; wgBox.appendChild(aw); wgSave(); wgCat(); wgVoid(); var gg = aw.querySelector('[data-wg-grip]'); if (gg) gg.focus(); aw.scrollIntoView({ block: 'nearest' });
-      wgSay('Виджет «' + wgT(aw) + '» добавлен в конец'); return true;
+      w.hidden = true; wgSave(); wgVoid();
+      var f = (nx && nx.querySelector('[data-wg-grip]')) || $('.wgbar [data-wg-gal]'); if (f) f.focus();
+      toast('Виджет «' + wgT(w) + '» убран. Вернуть можно в галерее виджетов', function () { w.hidden = false; wgSave(); wgVoid(); }); return true;
     }
     return false;
   }
@@ -459,7 +555,12 @@
     var un = $$('#pop-nt li.un').filter(function (li) { return !li.hidden; }).length, nb = $('[data-nt-n]');
     nb.textContent = un; nb.hidden = !un;
     $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, ' + (un ? un + ' новых' : 'новых нет'));
+    var ib = $('.side a[data-nk="inbox"] .nv__ev'); /* «Все события» в меню: столько же, сколько новых в колокольчике */
+    if (ib) { ib.setAttribute('data-ev-n', un); ib.classList.toggle('is-off', !un); ib.firstChild.textContent = un; ib.lastChild.textContent = ', новое: ' + un + ' непрочитанных'; }
+    titleSet();
   }
+  var title0 = document.title;
+  function titleSet() { var n = +$('[data-nt-n]').textContent || 0; document.title = (n && !$('[data-nt-n]').hidden ? '(' + n + ') ' : '') + title0; }
   function ibxRead(li) {
     li.classList.remove('un'); var r = li.querySelector('[data-ibx-read]'); if (r) r.hidden = true;
     var id = li.getAttribute('data-nid'); /* одно событие в ленте и в колокольчике: прочитал здесь — погасло и там */
@@ -519,6 +620,119 @@
     return false;
   }
 
+  /* ── push в браузере: состояние разрешения, всплывающие уведомления, события в меню ── */
+  var pushSt = 'default', PSEV = { bad: 3, warn: 2, 'new': 1, ok: 0 }, evSeen = {}, pushN = 0;
+  function pushReal() { return 'Notification' in window ? Notification.permission : 'unsupported'; }
+  function pushInit() {
+    var q = new URLSearchParams(location.search).get('push'), ls = null; try { ls = localStorage.getItem('cab-push'); } catch (x) { ls = null; }
+    if (['default', 'granted', 'denied', 'unsupported'].indexOf(q) >= 0) { pushSt = q; body.setAttribute('data-push-demo', ''); return; } /* ?push=… — показать состояние в концепте без запроса браузера */
+    var r = pushReal(); pushSt = r === 'unsupported' || r === 'denied' ? r : (r === 'granted' && ls !== 'off' ? 'granted' : 'default');
+  }
+  function pushRender() {
+    $$('[data-push-when]').forEach(function (d) { d.hidden = d.getAttribute('data-push-when') !== pushSt; });
+    var later = null; try { later = localStorage.getItem('cab-push-later'); } catch (x) { later = null; }
+    $$('[data-push-ask]').forEach(function (a) { if (pushSt !== 'default' || later || rank() < C.rank.starter) a.hidden = true; });
+    var ua = navigator.userAgent, nm = /Edg\//.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Яндекс Браузер' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'браузер';
+    $$('[data-push-ua]').forEach(function (s) { s.textContent = nm; });
+  }
+  function pushSet(st, keep) { pushSt = st; if (!keep) try { localStorage.setItem('cab-push', st === 'default' ? 'off' : st); } catch (x) { /* живет до перезагрузки */ } pushRender(); }
+  function pushOs(ev, always) { /* системное уведомление: тест — всегда, событие — только если вкладка не на экране */
+    if (pushSt !== 'granted' || pushReal() !== 'granted' || (!always && !document.hidden)) return;
+    try { var n = new Notification(ev.t, { body: ev.d, tag: 'enterno-' + (ev.k || 'test'), icon: 'logo.svg' }); n.onclick = function () { window.focus(); if (ev.go) evGo(ev.go); n.close(); }; } catch (x) { /* браузер без конструктора Notification (Android): хватит всплывающего в кабинете */ }
+  }
+  function evGo(g) { var p = g.split(':'); showView(p[0], p[1] || '', true, true); }
+  function pshClose(el) {
+    if (!el || !el.parentNode) return;
+    var hadF = el.contains(document.activeElement), rest = $$('.psh', $('[data-pushs]')).filter(function (x) { return x !== el; });
+    clearTimeout(el.pshT); el.parentNode.removeChild(el);
+    if (hadF) { var nx = rest[rest.length - 1]; (nx ? nx.querySelector('button') : $('[data-pop="pop-nt"]')).focus(); }
+  }
+  function pshArm(el) { clearTimeout(el.pshT); if (el.getAttribute('data-sev') !== 'bad') el.pshT = setTimeout(function () { pshClose(el); }, 8000); } /* сбой висит, пока не закроют */
+  function pushShow(ev) {
+    var box = $('[data-pushs]'), el = document.createElement('div'), list = $$('.psh', box);
+    if (list.length >= 3) pshClose(list.filter(function (x) { return x.getAttribute('data-sev') !== 'bad'; })[0] || list[0]); /* сбой не вытесняется, пока есть что убрать вместо него */
+    el.className = 'psh psh--' + ev.sev; el.setAttribute('data-sev', ev.sev); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Уведомление: ' + ev.t);
+    el.innerHTML = '<span class="psh__ic">' + svg(ev.ic) + '</span><div class="psh__b"><p class="psh__app">Enterno.io · сейчас</p><p class="psh__t">' + esc(ev.t) + '</p><p class="psh__d">' + esc(ev.d) + '</p>'
+      + '<div class="psh__a">' + (ev.go ? '<button type="button" class="btn btn--primary btn--sm" data-psh-go="' + esc(ev.go) + '">Открыть</button>' : '') + (ev.a2 ? '<button type="button" class="btn btn--ghost btn--sm" data-psh-a2="' + esc(ev.a2[1]) + '">' + esc(ev.a2[0]) + '</button>' : '') + '</div></div>'
+      + '<button type="button" class="ibtn ibtn--sm psh__x" data-psh-x aria-label="Скрыть уведомление">' + svg('x') + '</button>';
+    box.appendChild(el); /* появление — CSS-анимацией: без скрипта карточка все равно видна */
+    var lv = $(ev.sev === 'bad' ? '[data-push-alert]' : '[data-push-live]'); lv.textContent = ''; setTimeout(function () { lv.textContent = 'Уведомление: ' + ev.t + '. ' + ev.d; }, 30);
+    el.addEventListener('mouseenter', function () { clearTimeout(el.pshT); }); el.addEventListener('focusin', function () { clearTimeout(el.pshT); });
+    el.addEventListener('mouseleave', function () { if (!el.contains(document.activeElement)) pshArm(el); });
+    el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) pshArm(el); });
+    pshArm(el);
+  }
+  /* события в меню: число и цвет по важности; новое гаснет, когда раздел открыт; у свернутой группы — общий значок */
+  function evAgg() {
+    $$('.side .nv__g').forEach(function (g) {
+      var top = '', agg = g.querySelector('[data-nv-agg]'), closed = g.querySelector('.nv__h').getAttribute('aria-expanded') === 'false';
+      $$('.nv__ev', g).forEach(function (b) { if (b.hidden || b.classList.contains('is-off')) return; var s = b.getAttribute('data-ev'); if (!top || PSEV[s] > PSEV[top]) top = s; });
+      agg.hidden = !closed || !top; agg.className = 'nv__agg nv__agg--' + top; agg.innerHTML = top ? '<span class="sr-only">, внутри ' + { bad: 'сбой', warn: 'нужно внимание', 'new': 'новое' }[top] + '</span>' : '';
+    });
+    var more = $$('.side .nv__ev').filter(function (b) { return !b.hidden && !b.classList.contains('is-off'); }), dot = $('[data-ev-more]'), top2 = '';
+    more.forEach(function (b) { var s = b.getAttribute('data-ev'); if (!top2 || PSEV[s] > PSEV[top2]) top2 = s; });
+    if (dot) { dot.hidden = !top2; dot.className = 'tabbar__dot tabbar__dot--' + top2; $('[data-ev-more-t]').textContent = top2 ? ', есть новые события' : ''; }
+  }
+  function evInit() {
+    try { evSeen = JSON.parse(localStorage.getItem('cab-ev-seen') || '{}') || {}; } catch (x) { evSeen = {}; }
+    if (typeof evSeen !== 'object' || Array.isArray(evSeen)) evSeen = {};
+    $$('.side a[data-nk] .nv__ev').forEach(function (b) { var k = b.closest('a').getAttribute('data-nk'); if (b.getAttribute('data-ev') !== 'bad' && k !== 'inbox' && +evSeen[k] >= +b.getAttribute('data-ev-n')) b.classList.add('is-off'); });
+  }
+  function evSeenCur() { /* открыли раздел — его новое и «внимание» прочитаны */
+    $$('.side a[aria-current="page"] .nv__ev').forEach(function (b) {
+      var k = b.closest('a').getAttribute('data-nk'); if (k === 'inbox' || b.getAttribute('data-ev') === 'bad' || b.classList.contains('is-off')) return;
+      b.classList.add('is-off'); evSeen[k] = Math.max(+evSeen[k] || 0, +b.getAttribute('data-ev-n')); try { localStorage.setItem('cab-ev-seen', JSON.stringify(evSeen)); } catch (x) { /* живет до перезагрузки */ }
+    });
+    evAgg();
+  }
+  function evBump(nk, sev) {
+    var a = $('.side a[data-nk="' + nk + '"]'); if (!a) return;
+    if (nk === 'incidents') { $$('[data-k="inc"]').forEach(function (c) { c.textContent = +c.textContent + 1; c.hidden = false; }); }
+    else {
+      var b = a.querySelector('.nv__ev');
+      if (!b) { b = document.createElement('span'); b.setAttribute('data-ev-n', '0'); b.innerHTML = '<span aria-hidden="true"></span><span class="sr-only"></span>'; a.insertBefore(b, a.querySelector('.nv__c, .nv__m, .nv__lk')); }
+      var was = b.classList.contains('is-off') ? 0 : +b.getAttribute('data-ev-n'), s = was && PSEV[b.getAttribute('data-ev')] > PSEV[sev] ? b.getAttribute('data-ev') : sev, n = was + 1;
+      b.className = 'nv__ev nv__ev--' + s; b.hidden = false; b.setAttribute('data-ev', s); b.setAttribute('data-ev-n', n);
+      b.firstChild.textContent = n; b.lastChild.textContent = ', ' + { bad: 'сбой', warn: 'требует внимания', 'new': 'новое' }[s] + ': ' + n;
+    }
+    a.classList.remove('is-flash'); void a.offsetWidth; a.classList.add('is-flash');
+    if (a.getAttribute('aria-current') === 'page') evSeenCur(); else evAgg(); /* раздел уже открыт: новое сразу прочитано */
+  }
+  function evFire(k) {
+    var E = C.events[k]; if (!E) return; pushN++;
+    var ev = { k: k, sev: E.sev, ic: E.ic, t: E.t, d: E.d, go: E.go, a2: E.a2 };
+    pushShow(ev); pushOs(ev, false);
+    var li = document.createElement('li'), p = E.go.split(':'); li.className = 'un'; li.setAttribute('data-nid', 'ev-' + k + '-' + pushN);
+    li.innerHTML = '<a href="?view=' + p[0] + (p[1] ? '&amp;p=' + p[1] : '') + '" data-go="' + p[0] + '"' + (p[1] ? ' data-p="' + p[1] + '"' : '') + '><span class="' + ({ bad: 'dn-t', warn: 'wr-t', ok: 'up-t' }[E.sev] || '') + '">' + svg(E.ic) + '</span><span class="nt__t"><b>' + esc(E.t) + '</b><small>Только что · ' + esc(E.d) + '</small></span></a>';
+    var ul = $('#pop-nt .nt'); ul.insertBefore(li, ul.firstChild); ntCount();
+    if (E.nk) evBump(E.nk, E.sev);
+  }
+  function pushClick(t) {
+    var b;
+    if (t.closest('[data-ev-fire]')) { evFire($('[data-demo-ev]').value); return true; }
+    if ((b = t.closest('[data-psh-x]'))) { pshClose(b.closest('.psh')); return true; }
+    if ((b = t.closest('[data-psh-go]'))) { var g = b.getAttribute('data-psh-go'); pshClose(b.closest('.psh')); evGo(g); return true; }
+    if ((b = t.closest('[data-psh-a2]'))) { var m = b.getAttribute('data-psh-a2'); pshClose(b.closest('.psh')); toast(m); return true; }
+    if ((b = t.closest('[data-push-open]'))) { if (b.closest('.is-locked')) return false; dlgOpen($('#push'), b.closest('.pop') ? $('[data-pop="pop-nt"]') : b); return true; }
+    if (t.closest('[data-push-allow]')) {
+      dlgClose();
+      var done = function (r) {
+        if (r === 'granted') { pushSet('granted'); toast('Push включены. Сейчас придет тестовое'); setTimeout(function () { var ev = { sev: 'ok', ic: 'bell-ring', t: 'Push работают', d: 'Так будут выглядеть тревоги, даже когда кабинет закрыт' }; pushShow(ev); pushOs(ev, true); }, 700); }
+        else if (r === 'denied') { pushSet('denied', true); toast('Браузер запретил уведомления. Как разрешить — в карточке Push'); }
+        else toast('Браузер закрыл запрос без ответа. Нажмите «Включить» еще раз');
+      };
+      if (body.hasAttribute('data-push-demo')) done('granted'); /* концепт без настоящего запроса */
+      else if (!('Notification' in window)) { pushSet('unsupported', true); toast('Этот браузер не показывает push'); }
+      else { var once = 0, d1 = function (r) { if (once++) return; done(r); }; /* браузеры вызывают и колбэк, и промис: ответ обрабатываем один раз */ var pr = Notification.requestPermission(d1); if (pr && pr.then) pr.then(d1); }
+      return true;
+    }
+    if (t.closest('[data-push-test]')) { var tv = { sev: 'ok', ic: 'bell-ring', t: 'Тестовое уведомление', d: 'Если вы это видите, push в этом браузере работают' }; pushShow(tv); pushOs(tv, true); return true; }
+    if ((b = t.closest('[data-push-off]'))) { pushSet('default'); var on = $('[data-push-card] [data-push-open]'); if (on) on.focus(); toast('Push в этом браузере выключены', function () { pushSet('granted'); }); return true; }
+    if (t.closest('[data-push-recheck]')) { var r2 = body.hasAttribute('data-push-demo') ? 'denied' : pushReal(); if (r2 === 'denied') toast('Браузер все еще запрещает уведомления для enterno.io'); else { pushSet(r2 === 'granted' ? 'granted' : 'default'); toast(r2 === 'granted' ? 'Разрешение есть, push включены' : 'Запрет снят. Нажмите «Включить в этом браузере»'); } return true; }
+    if ((b = t.closest('[data-push-later]'))) { try { localStorage.setItem('cab-push-later', '1'); } catch (x) { /* скроется до перезагрузки */ } b.closest('[data-push-ask]').hidden = true; var f = $('#pop-nt a'); if (f) f.focus(); toast('Хорошо. Включить можно в «Уведомлениях», раздел «Каналы»'); return true; }
+    return false;
+  }
+
   /* ── клики ── */
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -546,7 +760,7 @@
     if ((b = t.closest('[data-undo]'))) { var lab = b.getAttribute('data-undo'); menuClose(menu.contains(b)); toast(lab, function () { toast('Пауза отменена, проверки идут'); }); return; }
     if ((b = t.closest('[data-create]'))) { var ui = $('[data-url]'); if (!urlCheck(ui)) { ui.focus(); return; } busy(b, true); setTimeout(function () { busy(b, false); pickCount(); if (!$$('[data-pick]:checked').length) return; toast('Создано мониторов: ' + $('[data-pick-n2]').textContent + '. Первые проверки через минуту'); showView('monitors', '', true, true); }, 900); return; }
     if (t.closest('[data-sel-all], [data-sel-none]')) { var on = !!t.closest('[data-sel-all]'); $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]').forEach(function (c) { c.checked = on; }); selCount(); return; }
-    if (wgClick(t) || ibxClick(t) || cxClick(t)) return;
+    if (wgClick(t) || pushClick(t) || ibxClick(t) || cxClick(t)) return;
     if ((b = t.closest('[data-focus]'))) { var fe = document.getElementById(b.getAttribute('data-focus')); if (fe) { fe.scrollIntoView({ block: 'center' }); fe.focus(); } return; }
     var lk = t.closest('[data-min].is-locked');
     if (lk && !t.closest('a[data-go]')) { e.preventDefault(); paywall(t.closest('[data-min]')); return; }
@@ -574,7 +788,7 @@
     if ((b = t.closest('.mg__h, .nv__h'))) {
       var x = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!x)); document.getElementById(b.getAttribute('aria-controls')).hidden = x;
-      if (b.matches('.nv__h')) nvSave(); return;
+      if (b.matches('.nv__h')) { nvSave(); evAgg(); } return;
     }
     if ((b = t.closest('[data-st-filter] button, [data-mview] button'))) {
       $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
@@ -681,7 +895,7 @@
   var gKey = 0;
   window.addEventListener('popstate', readUrl);
 
-  nvInit(); wgInit(); ibxFilter();
+  pushInit(); evInit(); nvInit(); wgInit(); ibxFilter();
   buildCmds();
   readUrl();
   hintsInit(); pickCount();
