@@ -13,6 +13,7 @@
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
   /* ── тариф ── */
+  function price70(pr) { var n = parseInt(String(pr || '').replace(/\D/g, ''), 10); return n ? fmt(Math.round(n * 0.7)) + ' ₽' : ''; }
   function applyAcct() {
     var s = C.states[acct];
     body.setAttribute('data-acct', acct);
@@ -21,13 +22,14 @@
     var vals = {
       plan: s.plan, mon: s.mon, monL: s.monL, monOf: s.mon + ' из ' + fmt(s.monL), monUp: Math.max(0, s.mon - down),
       intv: s.intv, hist: s.hist, ai: s.ai, aiL: fmt(s.aiL), w: s.w, wL: s.wL, dns: s.dns, team: s.team, teamL: s.teamL,
-      api: fmt(s.api), wh: s.wh, inc: s.inc, price: PRICE[PLANKEY[acct]] || ''
+      api: fmt(s.api), wh: s.wh, inc: s.inc, price: PRICE[PLANKEY[acct]] || '', price70: price70(PRICE[PLANKEY[acct]]),
+      asQ: s.asQ, bpQ: s.bpQ, a11yQ: s.a11yQ, acQ: s.acQ
     };
     $$('[data-k]').forEach(function (el) { var k = el.getAttribute('data-k'); if (k in vals) el.textContent = vals[k]; });
     $$('[data-k="inc"]').forEach(function (el) { el.hidden = !s.inc; });
     var sys = $('[data-sys]'); sys.hidden = !s.inc;
     $$('[data-meter]').forEach(function (m) {
-      var k = m.getAttribute('data-meter'), p = { mon: [s.mon, s.monL], ai: [s.ai, s.aiL], w: [s.w, s.wL] }[k], r = p[1] ? p[0] / p[1] : 0;
+      var k = m.getAttribute('data-meter'), u = m.getAttribute('data-used'), p = u !== null ? [+u, s[k]] : { mon: [s.mon, s.monL], ai: [s.ai, s.aiL], w: [s.w, s.wL] }[k], r = p[1] ? Math.min(1, p[0] / p[1]) : 0;
       m.firstElementChild.style.width = Math.max(r ? 3 : 0, Math.round(r * 100)) + '%';
       m.classList.toggle('is-hi', r >= 0.8 && r < 1); m.classList.toggle('is-full', r >= 1);
       m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Занято ' + Math.round(r * 100) + '%');
@@ -38,19 +40,29 @@
     var pk = PLANKEY[acct];
     $$('[data-plan-col]').forEach(function (td) { td.classList.toggle('cur', td.getAttribute('data-plan-col') === pk); });
     $('[data-demo-acct]').value = acct;
-    var un = $$('#pop-nt li.un').filter(function (li) { return !li.hidden; }).length, nb = $('[data-nt-n]');
-    nb.textContent = un; nb.hidden = !un;
-    $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, ' + (un ? un + ' новых' : 'новых нет'));
+    wgVoid();
+    ntCount();
   }
 
   /* ── экраны ── */
-  function showView(v, p, push, focus) {
+  var tabQ = '';
+  function showView(v, p, push, focus, tab) {
+    tabQ = '';
     var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+    /* значения из адреса сверяются со списками до любого поиска по странице: «?p="]» не ломает запуск */
     if (v === 'prod' && !own(C.products, p)) v = 'products';
     if (v !== 'prod' && !own(C.views, v)) v = 'overview';
+    if (v !== 'prod') p = '';
+    var secs = $$('.view').filter(function (s) { return s.getAttribute('data-v') === v && (v !== 'prod' || s.getAttribute('data-p') === p); });
+    var sec0 = secs[0], tl0 = sec0 && sec0.querySelector('.tabs');
+    if (tl0) { /* вкладка из адреса или пункта меню; без нее — первая, как в адресе без &tab */
+      var tabs0 = $$('[role="tab"]', tl0), tb0 = null;
+      if (tab) tabs0.forEach(function (o) { if (o.id.split('-').pop() === tab) tb0 = o; });
+      tabSel(tb0 || tabs0[0], false, true); if (tb0 && tb0 !== tabs0[0]) tabQ = tab;
+    }
     body.setAttribute('data-view', v);
     view = v; prod = v === 'prod' ? p : '';
-    var pv = v === 'prod' && $('.view[data-v="prod"][data-p="' + p + '"]') ? p : ''; /* у продукта свой экран или общий первый вход */
+    var pv = sec0 && v === 'prod' ? p : ''; /* у продукта свой экран или общий первый вход */
     $$('.view').forEach(function (s) { s.hidden = s.getAttribute('data-v') !== v || (v === 'prod' && (s.getAttribute('data-p') || '') !== pv); });
     if (v === 'prod') {
       $$('[data-prod-i]').forEach(function (d) { d.hidden = d.getAttribute('data-prod-i') !== p; });
@@ -58,19 +70,17 @@
       $('[data-prod-t]').textContent = P.t; $('[data-prod-d]').textContent = P.d;
       $('[data-prod-a]').href = P.u;
     }
-    $$('.side a[data-go], .tabbar a[data-go]').forEach(function (a) {
-      var on = a.getAttribute('data-go') === v && (v !== 'prod' || a.getAttribute('data-p') === p);
-      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
+    if (v === 'cancel') cxGo('1', false);
+    navCur();
     $('[data-demo-view]').value = v === 'prod' ? 'products' : v;
     document.title = (v === 'prod' ? C.products[p].t : (C.views[v] || 'Кабинет')) + ' · Кабинет enterno.io — концепт';
-    if (push !== false) {
-      var q = '?acct=' + acct + '&view=' + v + (prod ? '&p=' + prod : '');
-      history[push === 'replace' ? 'replaceState' : 'pushState'](null, '', q);
-    }
+    var q = '?acct=' + acct + '&view=' + v + (prod ? '&p=' + prod : '') + (tabQ ? '&tab=' + tabQ : '');
+    if (push !== false) history[push === 'replace' ? 'replaceState' : 'pushState'](null, '', q);
+    else if (/[?&]view=/.test(location.search) && location.search !== q) history.replaceState(null, '', q); /* битые view, p или tab из адреса не остаются в строке браузера */
     if (focus) {
       var h = $$('.view[data-v="' + v + '"] h1').filter(function (x) { return !x.closest('[hidden]'); })[0];
       if (h) h.focus(); window.scrollTo(0, 0);
+      if (tabQ && sec0) { var ts = sec0.querySelector('.tabs [role="tab"][aria-selected="true"]'); if (ts) { ts.focus(); ts.scrollIntoView({ block: 'center' }); } }
     }
   }
 
@@ -78,7 +88,7 @@
     var q = new URLSearchParams(location.search);
     var a = q.get('acct'); if (a && Object.prototype.hasOwnProperty.call(C.states, a)) acct = a;
     applyAcct();
-    showView(q.get('view') || 'overview', q.get('p') || '', false);
+    showView(q.get('view') || 'overview', q.get('p') || '', false, false, q.get('tab') || '');
   }
 
   /* ── окна ── */
@@ -311,6 +321,204 @@
   });
   cmdL.addEventListener('click', function (e) { var o = e.target.closest('[data-i]'); if (o) cmdRun(+o.getAttribute('data-i')); });
 
+  /* ── меню разделов: отметка текущего, поиск, свернутые группы ── */
+  function navCur() {
+    var links = $$('.side a[data-go], .tabbar a[data-go]');
+    var tabOn = function (a) { var o = a.getAttribute('data-open'); var tb = o && document.getElementById(o); return !!(tb && tb.getAttribute('aria-selected') === 'true'); };
+    var match = function (a) { return a.getAttribute('data-go') === view && (view !== 'prod' || a.getAttribute('data-p') === prod); };
+    var withTab = links.filter(function (a) { return match(a) && a.hasAttribute('data-open') && tabOn(a); });
+    links.forEach(function (a) {
+      var on = match(a) && (a.hasAttribute('data-open') ? tabOn(a) : !withTab.some(function (w) { return w.closest('.side, .tabbar') === a.closest('.side, .tabbar'); }));
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (on) { var ul = a.closest('.nv__g ul'); if (ul && ul.hidden && !nvQ()) { ul.hidden = false; var h = ul.parentNode.querySelector('.nv__h'); if (h) h.setAttribute('aria-expanded', 'true'); } }
+    });
+  }
+  var nvIn = $('[data-nav-q]');
+  function nvQ() { return nvIn ? nvIn.value.trim().toLowerCase().replace(/ё/g, 'е') : ''; }
+  function nvSave() { var st = {}; $$('.nv__g').forEach(function (g) { st[g.getAttribute('data-nv-g')] = g.querySelector('.nv__h').getAttribute('aria-expanded') === 'true'; }); try { localStorage.setItem('cab-nv', JSON.stringify(st)); } catch (x) { /* localStorage недоступен: группы вернутся к виду по умолчанию */ } }
+  function nvRestore() {
+    var st = null; try { st = JSON.parse(localStorage.getItem('cab-nv') || 'null'); } catch (x) { st = null; }
+    $$('.nv__g').forEach(function (g) {
+      var h = g.querySelector('.nv__h'), k = g.getAttribute('data-nv-g'), on = st && typeof st === 'object' && typeof st[k] === 'boolean' ? st[k] : h.getAttribute('data-nv-def') === 'true'; /* чужое или битое значение — вид по умолчанию */
+      h.setAttribute('aria-expanded', String(on)); g.querySelector('ul').hidden = !on; g.hidden = false;
+    });
+  }
+  function nvFilter() {
+    var q = nvQ(), hits = 0;
+    $$('.side .nv li').forEach(function (li) { var ok = !q || li.textContent.toLowerCase().replace(/ё/g, 'е').indexOf(q) >= 0; li.hidden = !ok; li.classList.toggle('is-hit', !!q && ok); if (ok && li.closest('.nv__g')) hits++; });
+    if (!q) { nvRestore(); $$('.side .nv > ul > li').forEach(function (li) { li.hidden = false; }); }
+    else $$('.nv__g').forEach(function (g) { var any = $$('li', g).some(function (li) { return !li.hidden; }); g.hidden = !any; g.querySelector('ul').hidden = false; g.querySelector('.nv__h').setAttribute('aria-expanded', 'true'); });
+    var e = $('[data-nav-e]'); if (e) e.hidden = !q || hits > 0 || $$('.side .nv > ul > li').some(function (li) { return !li.hidden; });
+    var ft = $('.side .nv__ft'); if (ft) ft.hidden = !!q;
+  }
+  function nvInit() {
+    nvRestore();
+    if (!nvIn) return;
+    nvIn.addEventListener('input', nvFilter);
+    nvIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nvIn.value) { e.stopPropagation(); nvIn.value = ''; nvFilter(); }
+      if (e.key === 'Enter') { var a = $$('.side .nv li:not([hidden]) a').filter(function (x) { return x.offsetParent !== null; })[0]; if (a) { e.preventDefault(); a.click(); } }
+      if (e.key === 'ArrowDown') { var f = $$('.side .nv li:not([hidden]) a').filter(function (x) { return x.offsetParent !== null; })[0]; if (f) { e.preventDefault(); f.focus(); } }
+    });
+  }
+
+  /* ── обзор из виджетов: порядок, ширина, скрытие, перетаскивание; хранится в localStorage ── */
+  var wgBox = $('[data-wgs]'), wgOrder0 = wgBox ? $$('.wg', wgBox).map(function (w) { return w.getAttribute('data-wg'); }) : [];
+  var SZ = ['', 'Узкий', 'Средний', 'Широкий'], wgLive = null, dragW = null;
+  function wgT(w) { return w.getAttribute('aria-label'); }
+  function wgSay(msg) { if (wgLive) { wgLive.textContent = ''; setTimeout(function () { wgLive.textContent = msg; }, 30); } }
+  function wgSave() { try { localStorage.setItem('cab-wg', JSON.stringify($$('.wg', wgBox).map(function (w) { return [w.getAttribute('data-wg'), w.hidden ? 0 : 1, +w.getAttribute('data-size')]; }))); } catch (x) { /* localStorage недоступен: раскладка живет до перезагрузки */ } }
+  function wgSize(w, n) { w.setAttribute('data-size', n); var b = w.querySelector('[data-wg-size]'); b.textContent = SZ[n]; }
+  function wgVoid() {
+    if (!wgBox) return;
+    $$('.wg', wgBox).forEach(function (w) { var kids = Array.prototype.filter.call(w.children, function (c) { return !c.classList.contains('wg__ed'); }); w.classList.toggle('is-void', !kids.some(function (c) { return !c.hidden; })); });
+    var none = $('[data-wg-none]'); /* все виджеты скрыты: обзор не остается пустым, есть путь назад */
+    if (none) none.hidden = $$('.wg', wgBox).some(wgVis) || wgBox.classList.contains('is-edit');
+  }
+  function wgCat() {
+    var ul = $('[data-wg-cat]'); if (!ul) return;
+    var off = $$('.wg', wgBox).filter(function (w) { return w.hidden && !w.classList.contains('is-void'); }); /* пустой на этом тарифе виджет вернуть нечем */
+    ul.innerHTML = off.map(function (w) { return '<li><button type="button" data-wg-add="' + w.getAttribute('data-wg') + '">' + svg('plus') + esc(wgT(w)) + '</button></li>'; }).join('');
+    $('[data-wg-cat-e]').hidden = off.length > 0;
+  }
+  function wgApply(list) {
+    var by = {}; $$('.wg', wgBox).forEach(function (w) { by[w.getAttribute('data-wg')] = w; });
+    list.forEach(function (it) { var w = by[it[0]]; if (!w) return; wgBox.appendChild(w); w.hidden = !it[1]; wgSize(w, it[2] || 1); delete by[it[0]]; });
+    Object.keys(by).forEach(function (k) { wgBox.appendChild(by[k]); }); /* новые виджеты, которых не было в сохраненной раскладке */
+    wgVoid(); wgCat();
+  }
+  function wgOk(a) { return Array.isArray(a) && a.every(function (it) { return Array.isArray(it) && typeof it[0] === 'string' && (it[1] === 0 || it[1] === 1) && [1, 2, 3].indexOf(it[2]) >= 0; }); }
+  function wgVis(w) { return !w.hidden && !w.classList.contains('is-void'); }
+  function wgDefaults() { return wgOrder0.map(function (id) { var d = $('.wg[data-wg="' + id + '"]', wgBox).getAttribute('data-def'); return [id, +d[0], +d[1]]; }); }
+  function wgEdit(on) {
+    var eb = $('[data-wg-edit]');
+    wgBox.classList.toggle('is-edit', on); $('[data-wg-bar]').hidden = !on;
+    if (eb) { eb.setAttribute('aria-pressed', String(on)); }
+    $$('[data-wg-grip]', wgBox).forEach(function (g) { g.draggable = on; }); /* тащим только за ручку: текст карточек остается выделяемым */
+    wgCat(); wgVoid();
+  }
+  function wgInit() {
+    if (!wgBox) return;
+    wgLive = document.createElement('p'); wgLive.className = 'sr-only'; wgLive.setAttribute('aria-live', 'polite'); wgBox.parentNode.insertBefore(wgLive, wgBox);
+    var saved = null; try { saved = JSON.parse(localStorage.getItem('cab-wg') || 'null'); } catch (x) { saved = null; }
+    wgApply(wgOk(saved) ? saved : wgDefaults());
+    wgBox.addEventListener('dragstart', function (e) {
+      var gr = e.target.closest && e.target.closest('[data-wg-grip]'), w = gr && gr.closest('.wg');
+      if (!wgBox.classList.contains('is-edit') || !w) { e.preventDefault(); return; }
+      dragW = w; w.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', w.getAttribute('data-wg')); } catch (x) { /* старые браузеры: перенос все равно работает по dragW */ }
+    });
+    wgBox.addEventListener('dragover', function (e) {
+      var w = e.target.closest && e.target.closest('.wg'); if (!dragW || !w || w === dragW) return;
+      e.preventDefault(); $$('.wg.is-over', wgBox).forEach(function (x) { if (x !== w) x.classList.remove('is-over'); }); w.classList.add('is-over');
+    });
+    wgBox.addEventListener('dragleave', function (e) { var w = e.target.closest && e.target.closest('.wg'); if (w && !w.contains(e.relatedTarget)) w.classList.remove('is-over'); });
+    wgBox.addEventListener('drop', function (e) {
+      var w = e.target.closest && e.target.closest('.wg'); if (!dragW || !w || w === dragW) return;
+      e.preventDefault(); var r = w.getBoundingClientRect(), after = (e.clientY - r.top) > r.height / 2 || (e.clientX - r.left) > r.width * 0.66;
+      wgBox.insertBefore(dragW, after ? w.nextSibling : w); w.classList.remove('is-over'); wgSave(); wgSay('«' + wgT(dragW) + '» перемещен');
+    });
+    wgBox.addEventListener('dragend', function () { if (dragW) dragW.classList.remove('is-drag'); $$('.wg.is-over', wgBox).forEach(function (x) { x.classList.remove('is-over'); }); dragW = null; });
+  }
+  function wgClick(t) {
+    if (!wgBox) return false;
+    var b;
+    if ((b = t.closest('[data-wg-edit]'))) { var on = !wgBox.classList.contains('is-edit'); wgEdit(on); if (on) { var w0 = $$('.wg', wgBox).filter(wgVis)[0], g = (w0 && w0.querySelector('[data-wg-grip]')) || $('[data-wg-add]'); wgSay('Режим настройки обзора включен'); if (g) g.focus(); } return true; }
+    if ((b = t.closest('[data-wg-done]'))) { wgEdit(false); wgSave(); toast('Обзор сохранен: так он будет выглядеть при следующем входе'); var eb = $('[data-wg-edit]'); if (eb) eb.focus(); return true; }
+    if ((b = t.closest('[data-wg-reset]'))) {
+      var before = $$('.wg', wgBox).map(function (w) { return [w.getAttribute('data-wg'), w.hidden ? 0 : 1, +w.getAttribute('data-size')]; });
+      var fromNone = !!b.closest('[data-wg-none]');
+      wgApply(wgDefaults()); try { localStorage.removeItem('cab-wg'); } catch (x) { /* нечего удалять */ }
+      if (fromNone) { var w1 = $$('.wg', wgBox).filter(wgVis)[0], g1 = w1 && w1.querySelector('a, button:not([data-wg-grip]):not([data-wg-mv]):not([data-wg-size]):not([data-wg-hide])'); (g1 || $('.ph [data-wg-edit]')).focus(); } /* кнопка спряталась вместе с пустым блоком */
+      toast('Обзор вернулся к исходному виду', function () { wgApply(before); wgSave(); var nr = $('[data-wg-none]'); if (nr && !nr.hidden) nr.querySelector('[data-wg-reset]').focus(); toast('Ваша раскладка восстановлена'); }); return true;
+    }
+    var w = t.closest('.wg');
+    if ((b = t.closest('[data-wg-grip]')) && w) { wgSay('Перетащите «' + wgT(w) + '» мышью или двигайте кнопками «выше» и «ниже»'); return true; }
+    if ((b = t.closest('[data-wg-mv]')) && w) {
+      var dir = +b.getAttribute('data-wg-mv'), sib = w;
+      do { sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling; } while (sib && (sib.hidden || sib.classList.contains('is-void')));
+      if (!sib) { wgSay('«' + wgT(w) + '» уже ' + (dir < 0 ? 'первый' : 'последний')); return true; }
+      wgBox.insertBefore(w, dir < 0 ? sib : sib.nextSibling); b.focus(); wgSave(); wgSay('«' + wgT(w) + '» ' + (dir < 0 ? 'выше' : 'ниже')); return true;
+    }
+    if ((b = t.closest('[data-wg-size]')) && w) { var n = +w.getAttribute('data-size') % 3 + 1; wgSize(w, n); wgSave(); wgSay('Ширина «' + wgT(w) + '»: ' + SZ[n].toLowerCase()); return true; }
+    if ((b = t.closest('[data-wg-hide]')) && w) {
+      var vis = $$('.wg', wgBox).filter(wgVis), i = vis.indexOf(w), nx = vis[i + 1] || vis[i - 1];
+      w.hidden = true; wgSave(); wgCat(); wgVoid();
+      var f = (nx && nx.querySelector('[data-wg-grip]')) || $('[data-wg-add]'); if (f) f.focus();
+      toast('Виджет «' + wgT(w) + '» скрыт. Вернуть можно из списка скрытых', function () { w.hidden = false; wgSave(); wgCat(); wgVoid(); }); return true;
+    }
+    if ((b = t.closest('[data-wg-add]'))) {
+      var aw = $('.wg[data-wg="' + b.getAttribute('data-wg-add') + '"]', wgBox); if (!aw) return true;
+      aw.hidden = false; wgBox.appendChild(aw); wgSave(); wgCat(); wgVoid(); var gg = aw.querySelector('[data-wg-grip]'); if (gg) gg.focus(); aw.scrollIntoView({ block: 'nearest' });
+      wgSay('Виджет «' + wgT(aw) + '» добавлен в конец'); return true;
+    }
+    return false;
+  }
+
+  /* ── все события: фильтр и «прочитано» ── */
+  function ntCount() {
+    var un = $$('#pop-nt li.un').filter(function (li) { return !li.hidden; }).length, nb = $('[data-nt-n]');
+    nb.textContent = un; nb.hidden = !un;
+    $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, ' + (un ? un + ' новых' : 'новых нет'));
+  }
+  function ibxRead(li) {
+    li.classList.remove('un'); var r = li.querySelector('[data-ibx-read]'); if (r) r.hidden = true;
+    var id = li.getAttribute('data-nid'); /* одно событие в ленте и в колокольчике: прочитал здесь — погасло и там */
+    if (id) $$('#pop-nt li[data-nid]').forEach(function (n) { if (n.getAttribute('data-nid') === id) n.classList.remove('un'); });
+    ntCount();
+  }
+  function ibxFilter() {
+    var fb = $('[data-ibx-f] [aria-pressed="true"]'), f = fb ? fb.getAttribute('data-f') : '', n = 0, un = 0;
+    $$('[data-ibx]').forEach(function (li) { var ok = !f || li.getAttribute('data-ibx').split(' ').indexOf(f) >= 0; li.hidden = !ok; if (ok) { n++; if (li.classList.contains('un')) un++; } });
+    $$('[data-ibx-d]').forEach(function (d) { d.hidden = !$$('[data-ibx]', d).some(function (li) { return !li.hidden; }); });
+    var e = $('[data-ibx-e]'); if (e) e.hidden = n > 0;
+    var c = $('[data-ibx-n]'); if (c) c.textContent = n ? 'Событий: ' + n + (un ? ', непрочитанных: ' + un : '') : '';
+  }
+  function ibxClick(t) {
+    var b;
+    if ((b = t.closest('[data-ibx-f] button'))) { $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); ibxFilter(); return true; }
+    if ((b = t.closest('[data-ibx-read]'))) { var li = b.closest('[data-ibx]'), vis = $$('[data-ibx]').filter(function (x) { return !x.hidden; }), k = vis.indexOf(li), nx = vis[k + 1] || vis[k - 1]; ibxRead(li); ibxFilter(); var f = (nx && nx.querySelector('a, button:not([hidden])')) || $('[data-ibx-f] [aria-pressed="true"]'); if (f) f.focus(); toast('Отмечено прочитанным'); return true; }
+    if ((b = t.closest('[data-ibx-all]'))) { $$('.ibx__i.un').forEach(ibxRead); ibxFilter(); var rd = $('[data-read]'); if (rd) rd.click(); toast('Все события прочитаны'); return true; }
+    return false;
+  }
+
+  /* ── отмена продления: шаги, предложение по причине, без скрытых препятствий ── */
+  var cxBox = $('[data-cx]');
+  function cxGo(st, focus) {
+    if (!cxBox) return;
+    if (st === '1') $$('[data-cx-note]', cxBox).forEach(function (b) { if (b.disabled) { b.disabled = false; b.innerHTML = b.cxLab; } }); /* новый заход — кнопки снова активны */
+    $$('[data-cx-step]', cxBox).forEach(function (s) { s.hidden = s.getAttribute('data-cx-step') !== st; });
+    var n = +st || 5;
+    $$('[data-cx-s]').forEach(function (li) {
+      var i = +li.getAttribute('data-cx-s'); li.classList.toggle('is-on', i === n); li.classList.toggle('is-done', i < n);
+      if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    if (st === '3') {
+      var r = $('input[name="why"]:checked', cxBox), key = r ? r.value : 'other', okb = $('[data-cx-ok]', cxBox); if (okb) okb.hidden = true;
+      $$('[data-cx-offer]', cxBox).forEach(function (o) { o.hidden = o.getAttribute('data-cx-offer') !== key; });
+    }
+    if (focus) { var cur = $('[data-cx-step="' + st + '"]', cxBox), h = cur && (st === '3' ? $('[data-cx-offer]:not([hidden]) .cx__h', cur) : $('[tabindex="-1"]', cur)); if (h) h.focus(); }
+  }
+  function cxCur() { var s = $$('[data-cx-step]', cxBox).filter(function (x) { return !x.hidden; })[0]; return s ? s.getAttribute('data-cx-step') : '1'; }
+  function cxClick(t) {
+    if (!cxBox || !cxBox.contains(t)) return false;
+    var b, c = cxCur();
+    if (t.closest('[data-cx-next]')) { cxGo(String(Math.min(4, (+c || 1) + 1)), true); return true; }
+    if (t.closest('[data-cx-back]')) { cxGo(String(Math.max(1, (+c || 2) - 1)), true); return true; }
+    if (t.closest('[data-cx-skip]')) { cxGo('4', true); return true; }
+    if (t.closest('[data-cx-done]')) { cxGo('done', true); toast('Продление отменено. Тариф работает до 15 января 2027'); return true; }
+    if (t.closest('[data-cx-undo]')) { $('[data-cx-msg]', cxBox).textContent = 'Продление снова включено. Следующее списание 15 января 2027, условия прежние.'; cxGo('kept', true); return true; }
+    if ((b = t.closest('[data-cx-note]'))) { /* отзыв и обращение — не согласие остаться: тариф и отмена не меняются */
+      var ok = $('[data-cx-ok]', cxBox); ok.textContent = 'Спасибо. ' + b.getAttribute('data-cx-note') + ' Продление пока не отменено: если решение не изменилось, нажмите «Нет, отменить продление».';
+      ok.hidden = false; b.cxLab = b.innerHTML; b.disabled = true; b.textContent = 'Отправлено'; ok.focus(); return true;
+    }
+    if ((b = t.closest('[data-cx-accept]'))) {
+      var msg = b.getAttribute('data-cx-accept'), pz = b.parentNode.querySelector('[data-cx-pause] [aria-pressed="true"]');
+      if (pz) msg = 'Тариф на паузе на ' + pz.textContent + ' Проверки возобновятся сами, напомним за 3 дня.';
+      $('[data-cx-msg]', cxBox).textContent = msg; cxGo('kept', true); return true;
+    }
+    return false;
+  }
+
   /* ── клики ── */
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -338,13 +546,16 @@
     if ((b = t.closest('[data-undo]'))) { var lab = b.getAttribute('data-undo'); menuClose(menu.contains(b)); toast(lab, function () { toast('Пауза отменена, проверки идут'); }); return; }
     if ((b = t.closest('[data-create]'))) { var ui = $('[data-url]'); if (!urlCheck(ui)) { ui.focus(); return; } busy(b, true); setTimeout(function () { busy(b, false); pickCount(); if (!$$('[data-pick]:checked').length) return; toast('Создано мониторов: ' + $('[data-pick-n2]').textContent + '. Первые проверки через минуту'); showView('monitors', '', true, true); }, 900); return; }
     if (t.closest('[data-sel-all], [data-sel-none]')) { var on = !!t.closest('[data-sel-all]'); $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]').forEach(function (c) { c.checked = on; }); selCount(); return; }
+    if (wgClick(t) || ibxClick(t) || cxClick(t)) return;
+    if ((b = t.closest('[data-focus]'))) { var fe = document.getElementById(b.getAttribute('data-focus')); if (fe) { fe.scrollIntoView({ block: 'center' }); fe.focus(); } return; }
     var lk = t.closest('[data-min].is-locked');
     if (lk && !t.closest('a[data-go]')) { e.preventDefault(); paywall(t.closest('[data-min]')); return; }
     var b;
     if ((b = t.closest('[data-go]'))) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault(); closePop(false); closeSide(); dlgClose();
-      showView(b.getAttribute('data-go'), b.getAttribute('data-p') || '', true, true); return;
+      var op = b.getAttribute('data-open');
+      showView(b.getAttribute('data-go'), b.getAttribute('data-p') || '', true, true, op ? op.split('-').pop() : ''); return;
     }
     if ((b = t.closest('[data-tab]'))) { e.preventDefault(); var tb = document.getElementById(b.getAttribute('data-tab')); if (tb) tabSel(tb, true); return; }
     if ((b = t.closest('[data-pop]'))) { togglePop(b); return; }
@@ -362,7 +573,8 @@
     if ((b = t.closest('[data-toast]'))) { toast(b.getAttribute('data-toast')); return; }
     if ((b = t.closest('.mg__h, .nv__h'))) {
       var x = b.getAttribute('aria-expanded') === 'true';
-      b.setAttribute('aria-expanded', String(!x)); document.getElementById(b.getAttribute('aria-controls')).hidden = x; return;
+      b.setAttribute('aria-expanded', String(!x)); document.getElementById(b.getAttribute('aria-controls')).hidden = x;
+      if (b.matches('.nv__h')) nvSave(); return;
     }
     if ((b = t.closest('[data-st-filter] button, [data-mview] button'))) {
       $$('button', b.parentNode).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
@@ -374,16 +586,22 @@
     if ((b = t.closest('.sw'))) { b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); return; }
     if (t.closest('[data-read]')) {
       $$('#pop-nt li.un').forEach(function (li) { li.classList.remove('un'); });
-      $('[data-nt-n]').hidden = true; $('[data-pop="pop-nt"]').setAttribute('aria-label', 'Уведомления, новых нет'); return;
+      $$('.ibx__i.un').forEach(function (li) { ibxRead(li); }); ntCount(); ibxFilter(); return;
     }
   });
   /* вкладки с панелями: клик и стрелки, панель показывается по aria-controls */
-  function tabSel(b, focus) {
+  function tabSel(b, focus, quiet) { /* quiet: вызов из showView — адрес запишет он сам, иначе replaceState затрет прошлую запись истории */
     $$('[role="tab"]', b.parentNode).forEach(function (o) {
       var on = o === b; o.setAttribute('aria-selected', String(on)); o.tabIndex = on ? 0 : -1;
       var pnl = document.getElementById(o.getAttribute('aria-controls')); if (pnl) pnl.hidden = !on;
     });
     if (focus) b.focus();
+    var vw = b.closest('.view'), tl = vw && vw.querySelector('.tabs');
+    if (!quiet && tl === b.parentNode && vw && !vw.hidden && view) { /* выбор вкладки пользователем попадает в адрес: ссылку можно отправить коллеге */
+      var first = b === tl.querySelector('[role="tab"]'); tabQ = first ? '' : b.id.split('-').pop();
+      history.replaceState(null, '', '?acct=' + acct + '&view=' + view + (prod ? '&p=' + prod : '') + (tabQ ? '&tab=' + tabQ : ''));
+    }
+    navCur();
   }
   document.addEventListener('keydown', function (e) {
     var b = e.target.closest && e.target.closest('.tabs [role="tab"]'); if (!b) return;
@@ -404,7 +622,7 @@
     var t = e.target;
     if (t.matches('[data-sel]')) selCount();
     if (t.matches('[data-pick]')) pickCount();
-    if (t.matches('[data-demo-acct]') && Object.prototype.hasOwnProperty.call(C.states, t.value)) { closePop(false); acct = t.value; applyAcct(); showView(view, prod, true); if (acct === 'new') tourAuto(); }
+    if (t.matches('[data-demo-acct]') && Object.prototype.hasOwnProperty.call(C.states, t.value)) { closePop(false); acct = t.value; applyAcct(); showView(view, prod, true, false, tabQ); if (acct === 'new') tourAuto(); }
     if (t.matches('[data-demo-view]')) { closePop(false); showView(t.value, '', true, false); }
   });
   /* ошибку адреса показываем после правки поля, а не при простом проходе Tab-ом */
@@ -463,6 +681,7 @@
   var gKey = 0;
   window.addEventListener('popstate', readUrl);
 
+  nvInit(); wgInit(); ibxFilter();
   buildCmds();
   readUrl();
   hintsInit(); pickCount();
