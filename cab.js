@@ -1227,8 +1227,45 @@
     }
     if (t) { tagCounts(); tagSkipped(t, skip); }
   }
+
+  /* поддержка: разговоры, вкладки «Сообщения / enterno.io», состояния карточки */
+  function supApp(a, st) { a.setAttribute('data-state', a.hasAttribute('data-nf') && st === 'ok' ? 'none' : st); }
+  function supTab(t) {
+    var tl = t.closest('[role=tablist]');
+    $$('[role=tab]', tl).forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-sup-c],[data-sup-tab],[data-sup-st],[data-sup-reload],[data-sup-ask]'); if (!t) return;
+    if (t.matches('[data-sup-c]')) {
+      var id = t.getAttribute('data-sup-c');
+      $$('[data-sup-c]').forEach(function (x) { x.setAttribute('aria-current', x === t); });
+      $$('[data-sup-conv]').forEach(function (c) { c.hidden = c.getAttribute('data-sup-conv') !== id; });
+      var n = $('.cw__n', t); if (n) n.remove();
+    } else if (t.matches('[data-sup-tab]')) supTab(t);
+    else if (t.matches('[data-sup-st]')) {
+      $$('[data-sup-st]').forEach(function (x) { x.setAttribute('aria-pressed', x === t); });
+      $$('.sapp').forEach(function (a) { supApp(a, t.getAttribute('data-sup-st')); });
+    } else if (t.matches('[data-sup-reload]')) {
+      var a = t.closest('.sapp'), tm = $('[data-sup-time]', a); supApp(a, 'load'); if (tm) tm.textContent = 'загружаем…';
+      setTimeout(function () { supApp(a, 'ok'); if (tm) tm.textContent = a.hasAttribute('data-nf') ? '' : 'обновлено в ' + hhmm(); }, 800);
+    } else if (t.matches('[data-sup-ask]')) {
+      var cv = t.closest('[data-sup-conv]'); supTab($('[data-sup-tab]', cv));
+      var ta = $('textarea', cv); ta.value = 'Подскажите, пожалуйста, почту, на которую зарегистрирован кабинет enterno.io: так я быстрее найду ваши мониторы.'; ta.focus();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.closest && e.target.closest('[data-sup-tab]'); if (!t || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    var all = $$('[data-sup-tab]', t.closest('[role=tablist]')), i = all.indexOf(t), nx = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+    e.preventDefault(); supTab(nx); nx.focus();
+  });
+  function supSend(f) {
+    var ta = $('textarea', f), v = ta.value.trim(); if (!v) { ta.focus(); toast('Напишите ответ: пустое сообщение не отправить'); return; }
+    var li = document.createElement('li'); li.className = 'cw__m cw__m--me is-new'; li.innerHTML = esc(v) + '<small>Вы, ' + hhmm() + '</small>';
+    $('.cw__msgs', f.parentNode).appendChild(li); ta.value = ''; ta.style.height = ''; ta.focus(); toast('Демо: ответ отправлен клиенту');
+  }
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
+    if (f.matches('[data-sup-send]')) { supSend(f); return; }
     if (f.matches('[data-sheet-form]')) { sheetSubmit(f); return; }
     if (f.matches('[data-demo-add]')) { showView('add', '', true, true); return; }
     if (f.matches('[data-demo-ask]')) { toast('Демо: ответ AI показан ниже как пример'); return; }

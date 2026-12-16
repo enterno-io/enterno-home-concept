@@ -86,6 +86,7 @@ VIEWS = [  # ключ, заголовок в переключателе
     ('ai', 'AI-помощник'), ('team', 'Команда'), ('billing', 'Тариф'), ('api', 'API'), ('settings', 'Настройки'),
     ('referral', 'Рефералы'), ('products', 'Все разделы и тарифы'), ('map', 'Карта разделов'), ('kit', 'Элементы и состояния'),
     ('logs', 'Журналы'), ('ips', 'IP-адреса мониторинга'), ('cancel', 'Отмена продления'), ('twofa', 'Двухфакторная защита'), ('onboarding', 'Первые шаги'), ('invite', 'Приглашение в команду'), ('inbox', 'Все события кабинета'),
+    ('support', 'Поддержка: карточка в Chatwoot'),
 ]
 
 # Продукты платформы без отдельного экрана в концепте: открываются карточкой и ссылкой на текущую страницу.
@@ -1837,11 +1838,100 @@ PROD_FN = {'heartbeat': p_heartbeat, 'synthetics': p_synthetics, 'signals': p_si
            'attack-surface': p_attack, 'brand-protect': p_brand, 'accessibility': p_a11y, 'agent-commerce': p_agent, 'revenue-guard': p_revenue,
            'ai-search-auditor': p_asa, 'leads': p_leads, 'visual': p_visual, 'compliance': p_compliance, 'batch': p_batch, 'snapshot': p_snapshot}
 
+# ── поддержка: вкладка enterno.io в окне разговора Chatwoot (Dashboard App), только чтение ──
+SUP = [  # id, имя, почта, тема, время, непрочитано, сообщения (кто, время, текст), карточка или None
+    ('a', 'Анна', 'anna@shop-romashka.ru', 'Не приходят уведомления в Telegram', '10:41', 2,
+     [('c', '10:38', 'Здравствуйте! Со вчера не приходят уведомления в Telegram, хотя сайт падал.'),
+      ('c', '10:41', 'Монитор api.shop-romashka.ru, в кабинете инцидент есть.')],
+     dict(id='18342', st=('up', 'Активен'), plan='Штурман', price='1 490 ₽ в месяц', plan_s='оплачен до 01.01.2027, автопродление включено',
+          mons=(12, 150), mons_s='1 сейчас с ошибкой', reg='03.03.2025', reg_s='1 год 9 месяцев с нами', last='сегодня, 10:12', last_s='2FA включена, в команде 3 человека',
+          pays=[('01.12.2026', '1 490 ₽', 'up', 'Оплачено'), ('01.11.2026', '1 490 ₽', 'up', 'Оплачено'), ('01.10.2026', '1 490 ₽', 'up', 'Оплачено')])),
+    ('b', 'Петр', 'petr@natura-shop.ru', 'Почему не прошла оплата?', '09:15', 1,
+     [('c', '09:15', 'Добрый день. Пришло письмо, что оплата не прошла. Карта рабочая, в чем дело?')],
+     dict(id='9127', st=('wr', 'Не оплачен'), plan='Пионер', price='490 ₽ в месяц', plan_s='не оплачен с 01.12.2026, ограничения через 3 дня',
+          mons=(41, 75), mons_s='все работают', reg='12.08.2024', reg_s='2 года 4 месяца с нами', last='вчера, 18:30', last_s='2FA выключена, в команде 1 человек',
+          pays=[('02.12.2026', '490 ₽', 'dn', 'Отклонено банком'), ('01.12.2026', '490 ₽', 'dn', 'Отклонено банком'), ('01.11.2026', '490 ₽', 'up', 'Оплачено')])),
+    ('c', 'ivan.k', 'ivan.k@example.ru', 'Как добавить второй сайт?', 'вчера', 0,
+     [('c', 'вчера, 17:02', 'Подскажите, как добавить второй сайт в мониторинг?'), ('me', 'вчера, 17:10', 'Здравствуйте! Нажмите «Добавить» вверху кабинета и введите адрес сайта.')],
+     None),
+]
+
+
+def sup_app(cid, name, mail, k):
+    head = f'<p class="sapp__t" role="status" data-sup-time>{"обновлено в 10:42" if k else ""}</p>'
+    load = '<div data-s="load" aria-label="Загружаем данные клиента"><span class="sk sk--h"></span><span class="sk"></span><span class="sk sk--s"></span><span class="sk"></span><span class="sk sk--s"></span></div>'
+    err = (f'<div data-s="err" class="sapp__msg"><p><b>admin-API не ответил за 5 секунд.</b> Данные клиента не загрузились. '
+           f'Повторите или откройте клиента в админке.</p><div class="sapp__a"><button type="button" class="btn btn--sec btn--sm" data-sup-reload>{ico("refresh-cw", "ico ico--sm")}Повторить</button>'
+           f'<a class="btn btn--ghost btn--sm" href="#" {demo_t("откроется /admin/users.php с поиском по " + mail)}>Найти в админке</a></div></div>')
+    if not k:
+        none = (f'<div data-s="none" class="sapp__msg"><p><b>Клиента с почтой {e(mail)} в enterno.io нет.</b> Возможно, он пишет с другой почты '
+                f'или еще не зарегистрировался.</p><div class="sapp__a"><button type="button" class="btn btn--sec btn--sm" data-sup-ask>{ico("message-circle", "ico ico--sm")}Спросить почту от кабинета</button>'
+                f'<a class="btn btn--ghost btn--sm" href="#" {demo_t("откроется /admin/users.php: поиск по имени, домену или телефону")}>Найти в админке</a></div></div>')
+        return (f'<div class="sapp" data-state="none" data-nf><div class="sapp__h"><b>enterno.io</b><span class="pill">Не найден</span>{head}</div>{load}{err}{none}</div>')
+    used, lim = k['mons']
+    pct = round(used * 100 / lim)
+    pays = tbl(['Дата', 'Сумма', 'Итог'], [(p[0], p[1], stx(p[2], p[3])) for p in k['pays']], (1,))
+    ok = (f'<div data-s="ok" class="sapp__g"><dl class="sapp__d">'
+          f'<div><dt>Тариф</dt><dd>{k["plan"]}, {k["price"]}<small>{k["plan_s"]}</small></dd></div>'
+          f'<div><dt>Мониторы</dt><dd>{used} из {lim}<span class="meter" role="img" aria-label="Занято {pct}% лимита"><i style="width:{pct}%"></i></span><small>{k["mons_s"]}</small></dd></div>'
+          f'<div><dt>Зарегистрирован</dt><dd>{k["reg"]}<small>{k["reg_s"]}</small></dd></div>'
+          f'<div><dt>Последний вход</dt><dd>{k["last"]}<small>{k["last_s"]}</small></dd></div></dl>'
+          f'<div class="sapp__pay"><h3>Последние оплаты</h3>{pays}</div></div>')
+    foot = (f'<div class="sapp__f" data-s="ok"><p class="note">Только чтение. Сменить тариф, продлить или вернуть деньги — в админке.</p>'
+            f'<button type="button" class="btn btn--ghost btn--sm" {demo_t("ID клиента " + k["id"] + " скопирован")}>{ico("copy", "ico ico--sm")}Скопировать ID</button>'
+            f'<a class="btn btn--sec btn--sm" href="#" {demo_t("откроется /admin/users.php?id=" + k["id"] + " в новой вкладке")}>Открыть в админке</a></div>')
+    pill = f'<span class="pill pill--{"up" if k["st"][0] == "up" else "wr"}">{k["st"][1]}</span>'
+    return (f'<div class="sapp" data-state="ok"><div class="sapp__h"><b>enterno.io · клиент {k["id"]}</b>{pill}'
+            f'<button type="button" class="ibtn ibtn--sm" data-sup-reload aria-label="Обновить данные клиента">{ico("refresh-cw", "ico ico--sm")}</button>{head}</div>'
+            f'{load}{err}{ok}{foot}</div>')
+
+
+def v_support():
+    items, convs = '', ''
+    for i, (cid, name, mail, subj, tm, un, msgs, k) in enumerate(SUP):
+        cur = str(i == 0).lower()
+        badge = f'<span class="cw__n" aria-label="непрочитанных: {un}">{un}</span>' if un else ''
+        items += (f'<li><button type="button" class="cw__c" data-sup-c="{cid}" aria-current="{cur}"><span class="av">{e(name[0].upper())}</span>'
+                  f'<b>{e(name)}</b><time>{tm}</time><small>{e(subj)}</small>{badge}</button></li>')
+        ms = ''.join(f'<li class="cw__m{" cw__m--me" if who == "me" else ""}">{e(t)}<small>{"Вы" if who == "me" else e(name)}, {w}</small></li>' for who, w, t in msgs)
+        tabs = (f'<div class="cw__tabs" role="tablist" aria-label="Разговор: {e(name)}">'
+                f'<button type="button" role="tab" id="sup-{cid}-mt" aria-controls="sup-{cid}-m" aria-selected="false" tabindex="-1" data-sup-tab>Сообщения</button>'
+                f'<button type="button" role="tab" id="sup-{cid}-at" aria-controls="sup-{cid}-a" aria-selected="true" data-sup-tab>enterno.io</button></div>')
+        send = (f'<form class="cw__send" data-sup-send novalidate><label class="sr-only" for="sup-{cid}-ta">Ответ клиенту</label>'
+                f'<textarea class="inp" id="sup-{cid}-ta" rows="1" placeholder="Ответ клиенту"></textarea>'
+                f'<button type="submit" class="btn btn--primary btn--sm">{ico("send", "ico ico--sm")}Отправить</button></form>')
+        convs += (f'<section class="cw__conv" data-sup-conv="{cid}"{"" if i == 0 else " hidden"} aria-label="Разговор с {e(name)}">'
+                  f'<div class="cw__h"><span class="av">{e(name[0].upper())}</span><div><b>{e(name)}</b><small>{e(mail)}</small></div></div>{tabs}'
+                  f'<div class="cw__p" role="tabpanel" id="sup-{cid}-m" aria-labelledby="sup-{cid}-mt" hidden><ol class="cw__msgs">{ms}</ol>{send}</div>'
+                  f'<div class="cw__p" role="tabpanel" id="sup-{cid}-a" aria-labelledby="sup-{cid}-at">{sup_app(cid, name, mail, k)}</div></section>')
+    demo = ('<div class="sup-demo"><span class="mut">Показать карточку:</span><div class="seg" role="group" aria-label="Состояние карточки">'
+            + ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}" data-sup-st="{v}">{t}</button>' for i, (v, t) in enumerate([('ok', 'С данными'), ('load', 'Загрузка'), ('err', 'admin-API не ответил')]))
+            + '</div></div>')
+    how = ('<ol class="steps-n">'
+           '<li><b>Подключение.</b> В Chatwoot: Настройки → Интеграции → Dashboard Apps, имя «enterno.io» и адрес страницы приложения на enterno.io. '
+           'Вкладка с этим именем появится в окне каждого разговора.</li>'
+           '<li><b>Почта собеседника.</b> Chatwoot передает странице событие appContext: разговор, контакт с почтой и текущего оператора. '
+           'Если данные нужны заново, страница запрашивает их сообщением chatwoot-dashboard-app:fetch-info.</li>'
+           '<li><b>Запрос к enterno.io.</b> Страница спрашивает свой сервер, ключ admin-API хранится только на сервере. '
+           'Оператора сервер проверяет сам, по входу сотрудника enterno.io: данным из appContext одним не верит.</li>'
+           '<li><b>Ответ — только чтение и только нужные поля:</b> тариф, мониторы, три последние оплаты, дата регистрации, последний вход. '
+           'Каждый просмотр пишется в журнал: кто из операторов, по какой почте и когда.</li></ol>'
+           '<p class="note">Если нужна именно правая панель контакта: те же поля можно записывать в атрибуты контакта через API Chatwoot. '
+           'Они видны без вкладки, но обновляются по расписанию, а не при открытии разговора.</p>')
+    return f'''{ph('Поддержка: карточка клиента в Chatwoot', 'Экран сотрудника поддержки enterno.io, клиенты его не видят. В окне разговора Chatwoot вкладка «enterno.io» по почте собеседника показывает тариф, мониторы, оплаты и дату регистрации — без захода в /admin/users.php. Данные вымышленные.')}
+{demo}<div class="cw"><div class="cw__top"><b>Chatwoot</b><span class="mut">Входящие · упрощенная схема окна</span></div><div class="cw__b">
+<nav class="cw__list" aria-label="Разговоры"><ul>{items}</ul></nav>{convs}</div></div>
+<div class="grid g2 sec">{card('Как это устроено', how)}{card('Что видит оператор', '<ul class="ul">'
+ '<li>Тариф и до какой даты оплачен, включено ли автопродление.</li><li>Сколько мониторов из лимита и есть ли сейчас ошибки.</li>'
+ '<li>Три последние оплаты с итогом: оплачено или отклонено банком.</li><li>Дату регистрации и последний вход, 2FA, размер команды.</li>'
+ '<li>Клиента нет — подсказку спросить почту от кабинета и ссылку на поиск в админке.</li></ul>'
+ '<p class="note">Карточка не меняет данные клиента. Деньги, тариф и доступ — только через админку, где действия записываются в журнал.</p>')}</div>'''
+
 
 VIEW_FN = dict(overview=v_overview, monitors=v_monitors, monitor=v_monitor, add=v_add, incidents=v_incidents, alerts=v_alerts,
                watch=v_watch, status=v_status, reports=v_reports, ai=v_ai, team=v_team, billing=v_billing, api=v_api,
                settings=v_settings, referral=v_referral, products=v_products, prod=v_prod, map=v_map, kit=v_kit,
-               logs=v_logs, ips=v_ips, inbox=v_inbox, cancel=v_cancel, twofa=v_twofa, onboarding=v_onboarding, invite=v_invite)
+               logs=v_logs, ips=v_ips, inbox=v_inbox, cancel=v_cancel, twofa=v_twofa, onboarding=v_onboarding, invite=v_invite, support=v_support)
 
 
 USED = 'free trial starter pro business overdue'
