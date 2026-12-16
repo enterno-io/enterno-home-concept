@@ -296,6 +296,16 @@ MON = [  # группа, имя, тип, статус(up/dn/wr/pz), строка
     ('Инфраструктура', 'Ночная выгрузка 1С', 'Cron', 'up', 'Сигнал получен сегодня в 03:02', '100%', '—', U1, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
     ('Инфраструктура', 'old.romashka.ru', 'HTTP', 'pz', 'На паузе с 02.12', '—', '—', 'n' * 30, [1, 1, 1, 1, 1, 1, 1, 1, 1]),
 ]
+# теги мониторов: (название, цвет, где действует); общий тег — для всех сайтов, тег сайта — только для его мониторов
+TAGS = [('критично', 'dn', 'Все сайты'), ('ночь', 'ac', 'Все сайты'), ('магазин', 'pr', 'shop-romashka.ru'), ('оплата', 'wr', 'shop-romashka.ru')]
+TAG_C = {t: c for t, c, _ in TAGS}
+MON_TAGS = {0: ('магазин', 'критично'), 1: ('магазин', 'оплата', 'критично'), 2: ('магазин',), 7: ('ночь',), 8: ('ночь', 'критично')}
+
+
+def tag_chip(t):
+    return f'<span class="tagc tagc--{TAG_C.get(t, "pr")}" data-tag="{e(t)}">{e(t)}</span>'
+
+
 ST = {'up': ('dot--up', 'up-t'), 'dn': ('dot--dn', 'dn-t'), 'wr': ('dot--wr', 'wr-t'), 'pz': ('', 'mut')}
 
 
@@ -305,9 +315,10 @@ def mon_row(i, m, sel=False, box=True):
     href = '?view=monitor'
     cb = (f'<span role="cell"><input class="chk" type="checkbox" aria-label="Выбрать {e(name)}, {e(typ)}" data-sel{" checked" if sel else ""}></span>'
           if box else '')
-    return (f'<div class="mr{" mr--paused" if st == "pz" else ""}{"" if box else " mr--o"}" role="row" data-st="{st}">'
+    tg = MON_TAGS.get(i, ()) if box else ()
+    return (f'<div class="mr{" mr--paused" if st == "pz" else ""}{"" if box else " mr--o"}" role="row" data-st="{st}" data-tags="{e(",".join(tg))}">'
             f'{cb}'
-            f'<span class="mr__n" role="cell"><a href="{href}" data-go="monitor">{e(name)}</a><span>{e(typ)} · {e(g)}</span></span>'
+            f'<span class="mr__n" role="cell"><a href="{href}" data-go="monitor">{e(name)}</a><span>{e(typ)} · {e(g)}<span class="tags" data-tags-of>{"".join(tag_chip(t) for t in tg)}</span></span></span>'
             f'<span class="mr__s" role="cell"><span class="st {tc}"><span class="dot {dot}"></span>{e(line.split(":")[0])}</span>'
             f'<small>{e(line.split(": ", 1)[1]) if ": " in line else "&nbsp;"}</small></span>'
             f'<span class="mr__u" role="cell">{ubar(pat)}</span>'
@@ -575,23 +586,30 @@ def set_tabs():
 <ul class="slist">{setrow("Тихие часы", "23:00–08:00, критичные приходят всегда", go("alerts", "Настроить", "btn btn--sec btn--sm"))}{setrow("Недельный отчет", "по понедельникам, с тарифа «Штурман»", sw("Недельный отчет", True))}{setrow("Месячный отчет", "1-го числа, с тарифа «Капитан»", sw("Месячный отчет"))}</ul>
 <div class="card__f"><button type="submit" class="btn btn--primary btn--sm">Сохранить</button></div></form>'''
     brand = f'''<form class="card" data-demo-save data-min="business" data-why="Брендинг отчетов"><div class="bn bn--info">{ico("lock")}<div class="bn__t"><b>Отчеты со своим логотипом — на «Капитане»</b>Для агентств: клиент видит ваш бренд, а не наш.</div><div class="bn__a">{lock("business")}</div></div>
-<div class="grid g2 fgrid">{fld("Название компании", inp("Агентство «Север»"))}{fld("Цвет акцента", inp("#1565c0", cls="mono"))}{fld("Подпись внизу отчета", inp("Отчет подготовлен агентством «Север», support@sever.example"))}{fld("Логотип", btn("Загрузить PNG или SVG", "btn--sec btn--sm", "download"))}</div>
+<div class="grid g2 fgrid">{fld("Название компании", inp("Агентство «Север»"))}{fld("Цвет акцента", inp("#1565c0", cls="mono"))}{fld("Подпись внизу отчета", '<textarea class="inp" rows="2">Отчет подготовлен агентством «Север», support@sever.example</textarea>')}{fld("Логотип", btn("Загрузить PNG или SVG", "btn--sec btn--sm", "download"))}</div>
 <div class="card__f">{btn("Пример отчета", "btn--sec btn--sm", "file-text", demo_t("откроется PDF с вашим логотипом"))}<button type="submit" class="btn btn--primary btn--sm">Сохранить</button></div></form>'''
     return [('prof', 'Профиль', prof), ('sec', 'Безопасность', sec), ('nt', 'Уведомления', nt), ('brand', 'Брендинг отчетов', brand), ('lang', 'Язык и время', lang), ('mail', 'Рассылки', mail), ('del', 'Удаление', dele)]
 
 def v_monitors():
+    trows = [(tag_chip(t), ('<span class="pill">Все сайты</span>' if sc == 'Все сайты' else f'<span class="mono">{sc}</span>'), str(sum(1 for v in MON_TAGS.values() if t in v)),
+              {'критично': 'Звонок дежурному', 'ночь': 'Только почта, без звонков', 'магазин': 'Telegram команды магазина', 'оплата': 'Telegram и SMS'}[t],
+              btn("Изменить", "btn--ghost btn--sm", "", demo_t(f"изменение тега «{t}»"))) for t, c, sc in TAGS]
+    tags_card = f'''<div class="card card--tbl sec" id="tags-card" tabindex="-1"><div class="card__h"><h2>Теги</h2>{btn("Создать тег", "btn--sec btn--sm", "plus", 'data-sheet="tag"')}</div>
+<p class="note pad">Тег — ярлык для мониторов. <b>Общий тег</b> доступен для мониторов любого сайта проекта: «критично», «ночь». <b>Тег сайта</b> виден только у мониторов этого сайта, так у каждого сайта свой набор. По тегу фильтруют список, направляют уведомления в нужный канал и собирают отчеты.</p>
+{tbl(["Тег", "Где действует", "Мониторов", "Куда уведомлять", ""], trows, (2,))}</div>'''
     filt = ''.join(f'<button type="button" data-f="{f}" aria-pressed="{str(i == 0).lower()}">{t}</button>' for i, (f, t) in enumerate(
         [('', 'Все 10'), ('dn', 'Не работают 1'), ('wr', 'Внимание 2'), ('pz', 'На паузе 1')]))
     return f'''{ph('Мониторы', f'Занято {k("monOf", "8 из 10")} мониторов по тарифу «{k("plan", "Разведчик")}». Проверка раз в {k("intv", "5 минут")}.',
                 btn("Импорт CSV", "btn--sec", "download", 'data-min="pro" data-why="Импорт списка мониторов из CSV"') + btn("Добавить монитор", "btn--primary", "plus", 'data-go="add"'))}
 <div class="bn bn--warn" data-show="free">{ico("alert-triangle")}<div class="bn__t"><b>Осталось 2 монитора из 10</b>На «Пионере» 75 мониторов и проверка раз в 3 минуты, на «Штурмане» 150 и раз в минуту.</div><div class="bn__a">{go("billing", "Сравнить тарифы", "btn btn--sec btn--sm")}</div></div>
-<div class="tb"><label class="inp inp--s grow">{ico("search")}<span class="sr-only">Найти монитор</span><input type="search" placeholder="Адрес, название или тег" data-filter></label>
+<div class="tb"><label class="selall"><input class="chk" type="checkbox" data-sel-master aria-label="Выбрать все мониторы в списке"><span aria-hidden="true">Все</span></label><label class="inp inp--s grow">{ico("search")}<span class="sr-only">Найти монитор</span><input type="search" placeholder="Адрес, название или тег" data-filter></label>
   <div class="seg" role="group" aria-label="Фильтр по состоянию" data-st-filter>{filt}</div>
-  {sel(["Все типы", "HTTP", "API", "SSL", "Домен", "DNS", "Ping", "Порт", "Cron"], "Тип монитора")}{sel(["Все теги", "магазин", "оплата", "ночь"], "Тег")}
+  {sel(["Все типы", "HTTP", "API", "SSL", "Домен", "DNS", "Ping", "Порт", "Cron"], "Тип монитора")}<select class="sel" aria-label="Тег" data-tag-filter><option value="" selected>Все теги</option><optgroup label="Общие, для всех сайтов"><option>критично</option><option>ночь</option></optgroup><optgroup label="Сайт shop-romashka.ru"><option>магазин</option><option>оплата</option></optgroup></select>{btn("Теги", "btn--sec", "tag", 'data-focus="tags-card"')}
   <div class="seg" role="group" aria-label="Вид списка" data-mview><button type="button" data-m="groups" aria-pressed="true">Группы</button><button type="button" data-m="list" aria-pressed="false">Список</button></div></div>
-<div class="bulk" data-bulk hidden><b><span data-bulk-n>0</span> выбрано</b><button type="button" class="lnk" data-sel-all>Выбрать все</button><button type="button" class="lnk" data-sel-none>Снять</button>{btn("Проверить сейчас", "btn--sec btn--sm", "refresh-cw")}{btn("Пауза", "btn--sec btn--sm", "pause")}{btn("Плановые работы", "btn--sec btn--sm", "calendar")}{btn("Каналы уведомлений", "btn--sec btn--sm", "bell")}{btn("Группа и теги", "btn--sec btn--sm", "tag")}{btn("Удалить", "btn--danger btn--sm", "x", 'data-confirm="bulk"')}</div>
+<div class="bulk" data-bulk hidden><b><span data-bulk-n>0</span> выбрано</b><button type="button" class="lnk" data-sel-all>Выбрать все</button><button type="button" class="lnk" data-sel-none>Снять</button>{btn("Проверить сейчас", "btn--sec btn--sm", "refresh-cw")}{btn("Пауза", "btn--sec btn--sm", "pause")}{btn("Плановые работы", "btn--sec btn--sm", "calendar")}{btn("Каналы уведомлений", "btn--sec btn--sm", "bell")}{btn("Назначить тег", "btn--sec btn--sm", "tag", 'data-sheet="tagset"')}{btn("Удалить", "btn--danger btn--sm", "x", 'data-confirm="bulk"')}</div>
 {hint("mon-bulk", "Несколько мониторов сразу.", "Отметьте строки, чтобы поставить на паузу, включить плановые работы или сменить каналы. Shift+клик отмечает подряд. Меню «…» в строке — действия с одним монитором.")}
 <div class="mrs">{mr_head()}{groups_html()}</div>
+{tags_card}
 <p class="note">В примере 10 мониторов. Группа показывает худшее состояние своих мониторов. Порядок групп меняется перетаскиванием, свернутые группы запоминаются. Плановые работы и статус-страницу можно включить на всю группу.</p>'''
 
 
@@ -704,7 +722,7 @@ def v_incidents():
                 btn("Комментарий", "btn--sec", "message-circle", 'data-focus="cm"') + btn("Эскалировать", "btn--sec", "users", 'data-min="pro" data-why="Эскалация по цепочке: Telegram, через 10 минут почта и звонок дежурному"') + btn("Закрыть", "btn--primary", "check"), crumb=go("incidents", "Инциденты", "") + " / открытые 1")}
 {tabs_open("inc", "Инциденты", inc_tabs())}<div class="istat"><span class="mut">Статус для команды и статус-страницы:</span><div class="seg" role="group" aria-label="Статус инцидента">{''.join(f'<button type="button" aria-pressed="{str(i == 1).lower()}">{t}</button>' for i, t in enumerate(["Принял", "Разбираюсь", "Причина ясна", "Наблюдаю"]))}</div></div>
 <div class="grid g-main"><div class="card"><div class="card__h"><h2>Хронология</h2>{new()}</div><ol class="tl">{items}</ol>
-  <form class="fld" style="margin-top:8px" data-demo-comment><label class="sr-only" for="cm">Комментарий к инциденту</label><textarea class="inp" id="cm" rows="2" style="height:auto;padding:10px 12px" placeholder="Комментарий для команды, видно в хронологии"></textarea></form></div>
+  <form class="fld cm" style="margin-top:12px" data-demo-comment novalidate><label class="sr-only" for="cm">Комментарий к инциденту</label><textarea class="inp" id="cm" rows="2" aria-describedby="cm-e cm-k" placeholder="Комментарий для команды, появится в хронологии"></textarea><p class="fld__e" id="cm-e"><span></span></p><div class="cm__f"><button type="submit" class="btn btn--sec btn--sm">{ico("send")}Добавить в хронологию</button><span class="cm__k" id="cm-k"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — отправить</span></div></form></div>
 <div class="stack">
   <div class="card"><div class="card__h"><h2>Кто реагирует</h2>{new()}</div>
     <ul class="att"><li><span class="av">А</span><span class="att__t"><b>Анна</b><span>подтвердила в 14:09, в Telegram</span></span></li>
@@ -1123,7 +1141,8 @@ def p_history():
     return f'''{ph('История проверок', 'Все разовые проверки инструментами: найти, сравнить два результата, выгрузить.', btn("Сравнить выбранные", "btn--sec", "columns-2", demo_t("сравнение двух проверок заголовков: пропал HSTS")) + btn("CSV", "btn--sec", "download", 'data-min="starter" data-why="Выгрузка истории в CSV"'), crumb=go("products", "Все продукты", ""))}
 <div class="tb"><label class="inp inp--s grow">{ico("search")}<span class="sr-only">Найти проверку</span><input type="search" placeholder="Адрес или инструмент"></label>{sel(["Все инструменты", "SSL", "Заголовки", "DNS", "Скорость", "HTTP"], "Инструмент")}{sel(["Сначала новые", "Сначала старые", "Сначала медленные", "Сначала быстрые"], "Сортировка")}</div>
 <div class="chips" aria-label="Сохраненные фильтры">{pres}{btn("Сохранить фильтр", "btn--ghost btn--sm", "plus", demo_t("фильтр сохранен"))}</div>
-{tcard("Проверки", ['<span class="sr-only">Выбор</span>', "Дата", "Инструмент", "Адрес", "Итог", "Время", ""], rows, r=(5,), note="Хранится " + k("hist", 14) + " дней по тарифу. Отметьте две проверки одного адреса, чтобы увидеть, что изменилось.")}'''
+<div class="bulk" data-tbulk="hist" hidden><b><span data-tbulk-n>0</span> выбрано</b>{btn("Сравнить", "btn--sec btn--sm", "columns-2", 'data-tbulk-cmp')}{btn("Скачать отчеты", "btn--sec btn--sm", "download", 'data-tbulk-dl')}<button type="button" class="lnk" data-tbulk-none>Снять выбор</button></div>
+{tcard("Проверки", ['<input class="chk" type="checkbox" data-tsel-all="hist" aria-label="Выбрать все проверки">', "Дата", "Инструмент", "Адрес", "Итог", "Время", ""], rows, r=(5,), note="Хранится " + k("hist", 14) + " дней по тарифу. Отметьте две проверки одного адреса, чтобы увидеть, что изменилось.")}'''
 
 
 def p_aivis():
@@ -1524,7 +1543,7 @@ def v_status():
     tree = '<ul class="tree">' + ''.join(f'<li><div class="tree__r"><span class="grip" aria-hidden="true">{ico("grip-vertical", "ico ico--sm")}</span><b>{g}</b>{pl(stt[s][1], stt[s][0])}</div><ul>' + ''.join(f'<li><div class="tree__r"><span>{a}</span><span class="mut">{b}</span></div></li>' for a, b in ch) + '</ul></li>' for g, s, ch in comp) + '</ul>'
     msgs = tlx([('14:11', 'wr', 'Корзина работает с перебоями', 'Исследуем · компонент «Корзина» · 214 подписчиков получили письмо'),
                 ('03.12', 'ok', 'Сайт недоступен 2 минуты', 'Решено · после выкладки'), ('20.12, 01:00', '', 'Плановые работы: переезд базы', 'Запланировано · час, сайт может открываться медленно')])
-    new_m = f'''<form class="card" data-demo-save="Демо: сообщение опубликовано"><div class="card__h"><h2>Новое сообщение</h2></div><div class="grid g2 fgrid">{fld("Заголовок", inp("Корзина работает с перебоями"))}{fld("Состояние", sel(["Исследуем", "Нашли причину", "Наблюдаем", "Решено"], "Состояние сообщения"))}</div>
+    new_m = f'''<form class="card" data-demo-save="Демо: сообщение опубликовано"><div class="card__h"><h2>Новое сообщение</h2></div><div class="grid g2 fgrid"><label class="fld fld--wide"><span>Заголовок</span>{inp("Корзина работает с перебоями")}</label>{fld("Состояние", sel(["Исследуем", "Нашли причину", "Наблюдаем", "Решено"], "Состояние сообщения"))}</div>
 {fld("Текст для клиентов", '<textarea class="inp" rows="3">Часть заказов не оформляется. Уже чиним, следующее обновление в 14:40.</textarea>')}
 <fieldset class="pick"><legend>Компоненты</legend><div class="pick__g">{chk("Корзина", True)}{chk("Оплата")}{chk("Сайт")}</div></fieldset>
 <div class="card__f">{chk("Отправить подписчикам", True)}<button type="submit" class="btn btn--primary btn--sm">Опубликовать</button></div></form>'''
@@ -1551,16 +1570,24 @@ def v_api():
     keys = [('<b>Сайт, бейдж статуса</b>', '<span class="mono">ent_••••3f2a</span>', 'monitors:read', 'любой', '38', '5 минут назад'),
             ('<b>CI, создание мониторов</b>', '<span class="mono">ent_••••91c0</span>', 'monitors:write, checks:run', '<span class="mono">203.0.113.0/24</span>', '4', 'вчера')]
     keys = [r + (f'<button type="button" class="ibtn" aria-label="Действия с ключом {r[0][3:-4]}" data-tip="Ротация, выключить, удалить" {demo_t("меню: ротация, выключить, права и IP, удалить")}>{ico("more-horizontal")}</button>',) for r in keys]
-    sc = ['monitors:read', 'monitors:write', 'incidents:read', 'checks:run', 'status:write', 'reports:read']
+    sc = [('monitors:read', 'Читать мониторы, их состояние и историю проверок'), ('monitors:write', 'Создавать, менять, ставить на паузу и удалять мониторы'),
+          ('incidents:read', 'Читать инциденты, хронологию и комментарии'), ('checks:run', 'Запускать разовые проверки: SSL, DNS, заголовки, скорость'),
+          ('status:write', 'Публиковать сообщения на статус-страницах и менять состояние компонентов'), ('reports:read', 'Скачивать отчеты и данные SLA')]
+    dchk = lambda code, d, on: f'<label class="pick__d"><input type="checkbox"{" checked" if on else ""}><span><span class="mono">{code}</span><small>{d}</small></span></label>'
     kform = f'''<form class="card" data-demo-save="Демо: ключ создан, он показывается один раз"><div class="card__h"><h2>Новый ключ</h2><span class="mut">2 из 5 на тарифе</span></div><div class="grid g2 fgrid">{fld("Название", inp("", "Для чего ключ"))}{fld("Разрешенные IP", inp("", "Любые, или 203.0.113.0/24"), "Через запятую, можно подсети")}</div>
-<fieldset class="pick"><legend>Права {qi("Права", "Выдайте ключу только то, что ему нужно. Ключ для бейджа на сайте должен только читать.")}</legend><div class="pick__g">{"".join(chk(f'<span class="mono">{s}</span>', i == 0) for i, s in enumerate(sc))}</div></fieldset>
+<fieldset class="pick"><legend>Права {qi("Права", "Выдайте ключу только то, что ему нужно. Ключ для бейджа на сайте должен только читать.")}</legend><div class="pick__g pick__g--d">{"".join(dchk(c_, d_, i == 0) for i, (c_, d_) in enumerate(sc))}</div></fieldset>
 <div class="card__f"><button type="submit" class="btn btn--primary btn--sm">Создать ключ</button></div></form>'''
-    ev = ['monitor.down', 'monitor.up', 'monitor.degraded', 'monitor.paused', 'ssl.expiring', 'ssl.expired', 'ssl.chain_changed', 'domain.expiring', 'domain.expired', 'visual.changed', 'ct.certificate_issued']
+    ev = [('monitor.down', 'Монитор перестал отвечать: сбой подтвержден из двух точек'), ('monitor.up', 'Монитор снова работает, в событии длительность сбоя'),
+          ('monitor.degraded', 'Работает, но медленно или с ошибками на части проверок'), ('monitor.paused', 'Монитор поставили на паузу или сняли с нее'),
+          ('ssl.expiring', 'Сертификат истекает: за 30, 14, 7, 3 и 1 день'), ('ssl.expired', 'Сертификат истек, браузеры показывают предупреждение'),
+          ('ssl.chain_changed', 'Сменился сертификат или цепочка: перевыпуск, другой центр сертификации'), ('domain.expiring', 'Срок регистрации домена подходит к концу'),
+          ('domain.expired', 'Регистрация домена закончилась'), ('visual.changed', 'Страница изменилась сильнее порога, к событию приложены оба снимка'),
+          ('ct.certificate_issued', 'На ваш домен выпущен новый сертификат: видно в журналах CT')]
     hooks = [('<b>Основной</b><br><span class="mono mut">https://hooks.example.ru/••••</span>', pl('Активен', 'up'), '<span class="mono">monitor.down, monitor.up</span> и еще 3', btn("Тест", "btn--sec btn--sm", "", 'data-load="Тестовое событие доставлено: 200 за 0,2 с"')),
              ('<b>CRM</b><br><span class="mono mut">https://crm.example.ru/••••</span>', pl('Ошибки: 3', 'dn'), '<span class="mono">visual.changed</span>', btn("Журнал", "btn--sec btn--sm", "", 'data-go="logs"'))]
     hform = f'''<form class="card" data-demo-save="Демо: вебхук добавлен, отправили тестовое событие"><div class="card__h"><h2>Новый вебхук</h2><span class="mut">лимит <span data-k="wh">20</span></span></div><div class="grid g2 fgrid">{fld("Название", inp("", "Например, CRM"))}{fld("Адрес", inp("", "https://"))}
 {fld("Секрет для подписи", inp("", "Не короче 16 символов", "password"), "Подпись HMAC-SHA256 в X-Enterno-Signature")}</div>
-<fieldset class="pick"><legend>События</legend><div class="pick__g">{"".join(chk(f'<span class="mono">{x}</span>', i < 2) for i, x in enumerate(ev))}</div></fieldset>
+<fieldset class="pick"><legend>События {qi("События", "Вебхук получит POST с JSON на каждое отмеченное событие. Поле event — код события, data — подробности.")}</legend><div class="pick__g pick__g--d">{"".join(dchk(c_, d_, i < 2) for i, (c_, d_) in enumerate(ev))}</div></fieldset>
 <div class="card__f"><button type="submit" class="btn btn--primary btn--sm">Создать вебхук</button></div></form>'''
     t_k = f'''<div class="grid g3">{kp("Запросов сегодня", '38 <span class="mut kpi__of">из <span data-k="api">200</span></span>')}{kp("Ключей", "2 из 5")}{kp("Ошибок 4xx за сутки", "0")}</div>
 <div class="sec">{tcard("Ключи", ["Название", "Ключ", "Права", "IP", "Сегодня", "Последний запрос", ""], keys, r=(4,), note="Полный ключ показываем один раз при создании. Ротация выдает новый ключ, старый работает еще 24 часа.")}</div><div class="sec">{kform}</div>'''

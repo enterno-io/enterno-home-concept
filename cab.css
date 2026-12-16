@@ -820,23 +820,42 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .sheet__ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 24px;border-top:1px solid var(--border-2);background:var(--surface)}
 .sheet__req{margin-left:auto;color:var(--muted);font-size:.8125rem}
 .sheet__req span{color:var(--danger)}
-.sheet__leave{padding:16px 24px;border-top:1px solid var(--warn-line);background:color-mix(in srgb,var(--warn) 9%,var(--surface));font-size:.875rem}
-.sheet__leave:not([hidden])+.sheet__ft{display:none}
-.sheet__la{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* вопрос при закрытии: окно поверх формы, форма под ним приглушена и недоступна */
+.sheet__leave{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);animation:leave-fade .16s ease-out}
+.sheet__leave[hidden]{display:none}
+.sheet__lc{width:min(400px,100%);padding:24px;border:1px solid var(--warn-line);border-radius:var(--r-base);background:var(--surface-2);box-shadow:var(--shadow-modal),0 0 0 4px color-mix(in srgb,var(--warn) 14%,transparent);animation:leave-in .32s cubic-bezier(.2,.8,.2,1)}
+.sheet__lc.is-shake{animation:leave-shake .36s ease-in-out}
+.sheet__li{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;border-radius:50%;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.sheet__li .ico{width:22px;height:22px}
+.sheet__lc h3{margin:0 0 8px;font-size:1.125rem;line-height:1.35}
+.sheet__lc>p{margin:0;color:var(--text-2);font-size:.875rem;line-height:1.5}
+.sheet__la{display:grid;gap:8px;margin-top:20px}
+.sheet__la .btn{width:100%;justify-content:center}
+.sheet__lc .sheet__lk{margin-top:12px;color:var(--muted);font-size:.8125rem;text-align:center}
+.sheet__lk kbd,.cm__k kbd{display:inline-block;padding:0 6px;border:1px solid var(--border-3);border-radius:4px;background:var(--surface-3);color:var(--text-2);font-family:var(--mono);font-size:.75rem;line-height:1.5}
+@keyframes leave-fade{from{opacity:0}}
+@keyframes leave-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes leave-shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* итог неудачной отправки: сколько полей исправить */
+.sheet__sum{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;padding:12px 16px;border:1px solid var(--danger-line);border-radius:var(--r-sm);background:var(--danger-bg);color:var(--text);font-size:.875rem;line-height:1.5}
+.sheet__sum[hidden]{display:none}
+.sheet__sum .ico{flex:none;margin-top:2px;color:var(--danger)}
+.fld.is-err .inp,.fld.is-err .inp-pre{background:color-mix(in srgb,var(--danger) 6%,var(--surface))}
 .tbl tbody tr.is-new.is-new>td{animation:row-new 5s ease-out}
 @keyframes row-new{0%,45%{background:color-mix(in srgb,var(--primary) 16%,transparent)}100%{background:transparent}}
 .ch__ok{display:flex;align-items:center;gap:8px}
 .empty--done h2{align-items:flex-start}
 @media (max-width:767px){
   .sheet{top:auto;height:auto;max-height:92dvh;width:100%;border-width:1px 0 0;border-radius:var(--r-base) var(--r-base) 0 0;animation-name:sheet-up}
-  .sheet__h,.sheet__ft,.sheet__leave{padding-left:16px;padding-right:16px}
+  .sheet__h,.sheet__ft{padding-left:16px;padding-right:16px}
+  .sheet__leave{padding:16px;align-items:end}
   .sheet__b{padding:0 16px 8px}
   .sheet__ft .btn{flex:1 1 140px}
   .sheet__req{width:100%;margin:0;order:-1}
   .chks{grid-template-columns:minmax(0,1fr)}
 }
 @keyframes sheet-up{from{opacity:0;transform:translateY(32px)}}
-@media (prefers-reduced-motion:reduce){.sheet{animation:none}.tbl tbody tr.is-new.is-new>td{animation:none;background:color-mix(in srgb,var(--primary) 12%,transparent)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet__leave,.sheet__lc,.sheet__lc.is-shake{animation:none}.tbl tbody tr.is-new.is-new>td{animation:none;background:color-mix(in srgb,var(--primary) 12%,transparent)}}
 
 /* ── читаемость: заголовок карточки отделен от содержимого, шапка таблицы — полосой, строка подсвечивается под указателем ── */
 .card:not(.card--tbl)>.card__h{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border)}
@@ -844,6 +863,60 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .tbl tbody tr:hover>td{background:color-mix(in srgb,var(--surface-2) 40%,transparent)}
 .card--tbl>.card__h{padding-bottom:12px}
 .kpi__l{color:var(--text-2)}
+
+/* ── седьмой проход: выбор всех, выделенные строки, фокус внимания, поля по содержимому, сохранение ── */
+input[type=checkbox]{accent-color:var(--primary)}
+.pick__all{display:flex;align-items:center;gap:12px;min-height:36px;margin-bottom:4px;padding-bottom:8px;border-bottom:1px solid var(--border);font-size:.875rem;font-weight:600;cursor:pointer}
+.pick__g>.pick__all,.chks>.pick__all{grid-column:1/-1}
+.pick__all input{flex:none;width:18px;height:18px;margin:0}
+.pick__all small{margin-left:auto;color:var(--muted);font-weight:400;font-size:.8125rem}
+.selall{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);font-size:.875rem;cursor:pointer;white-space:nowrap}
+.selall:hover{border-color:var(--border-3)}
+.selall:has(input:checked),.selall:has(input:indeterminate){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.selall input{width:18px;height:18px;margin:0}
+.tbl th .chk{vertical-align:middle}
+.tbl tbody tr:has(.chk:checked)>td,.tbl tbody tr:has(.chk:checked):hover>td{background:color-mix(in srgb,var(--primary) 11%,transparent)}
+.mr:has([data-sel]:checked){background:color-mix(in srgb,var(--primary) 9%,transparent);border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}
+.bulk{animation:bulk-in .18s ease-out}
+.bulk[hidden]{display:none}
+@keyframes bulk-in{from{opacity:0;transform:translateY(-4px)}}
+/* блок, в котором сейчас вводят данные, выходит на первый план */
+.card{transition:border-color .15s,box-shadow .15s}
+.card:has(.inp:focus-visible,textarea:focus,input:not([type=checkbox]):not([type=radio]):focus,select:focus-visible){border-color:color-mix(in srgb,var(--primary) 55%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent)}
+.card.is-dirty{border-color:var(--warn-line)}
+.scrim{backdrop-filter:blur(2px)}
+/* многострочные поля растут вместе с текстом */
+textarea.inp{field-sizing:content;height:auto;min-height:calc(3lh + 18px);max-height:min(60vh,480px);padding-block:8px;line-height:1.5;overflow-y:auto}
+textarea.inp[rows="2"]{min-height:calc(2lh + 18px)}
+textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
+/* сохранение: отметка «Сохранено в 14:32» и «Есть несохраненные изменения» */
+.saved{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.8125rem}
+.saved .ico{color:var(--success)}
+.saved.is-dirty{color:var(--warn)}
+.saved.is-dirty .ico{color:var(--warn)}
+.card__f:has(.saved){display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cm__f{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.cm__k{color:var(--muted);font-size:.8125rem}
+.tl li.is-new{animation:row-new 5s ease-out;border-radius:var(--r-sm)}
+.fgrid>.fld--wide{grid-column:1/-1}
+.th-q{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.th-q .qi{width:20px;height:20px;margin-block:-4px}
+.tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle}
+.tags:empty{display:none}
+.tagc{display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--tc) 12%,transparent);color:var(--text);font-size:.75rem;line-height:1.6;white-space:nowrap}
+.tagc::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tc)}
+.tagc--pr{--tc:var(--primary)}.tagc--dn{--tc:var(--danger)}.tagc--wr{--tc:var(--warn)}.tagc--up{--tc:var(--success)}.tagc--ac{--tc:var(--accent-hover)}
+.mr.is-new{animation:row-new 2.6s ease-out}
+.mr__n .tags{display:inline-flex;margin-top:0}
+.mr__n .tags .tagc{display:inline-flex;margin-top:0;color:var(--text);font-size:.75rem;background:color-mix(in srgb,var(--tc) 16%,var(--surface))}
+.pick__g.pick__g--d{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 20px}
+.pick__g>.pick__d{display:flex;align-items:flex-start;min-height:0}
+.pick__g>.pick__all{display:flex;flex-basis:100%;width:100%}
+.pick__d{display:flex;align-items:flex-start;gap:12px;padding:8px 0;font-size:.875rem;cursor:pointer}
+.pick__d input{flex:none;width:18px;height:18px;margin:2px 0 0}
+.pick__d>span{display:grid;gap:2px}
+.pick__d small{color:var(--text-2);font-size:.8125rem;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.mr.is-new,.bulk,.tl li.is-new{animation:none}.card{transition:none}}
 
 /* служебные классы: собраны из разметки cab_build.py */
 .cab .u1{position:absolute}
@@ -861,7 +934,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .cab .u13{font-size:1rem;margin-bottom:12px}
 .cab .u14{margin-top:8px}
 .cab .u15{gap:8px}
-.cab .u16{height:auto;padding:10px 12px}
+.cab .u16{margin-top:12px}
 .cab .u17{width:16%}
 .cab .u18{margin-top:0}
 .cab .u19{padding:0}

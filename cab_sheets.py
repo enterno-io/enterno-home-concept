@@ -92,6 +92,23 @@ SHEETS = [
      'Закрепить', 'Страница {page} закреплена, снимаем эталон', 'Закрепленные страницы',
      '<tr><td>{page}</td><td><span class="mut">эталон снимается</span></td><td>—</td><td>—</td></tr>'),
 
+    ('tag', 'Новый тег', 'Ярлык для мониторов: по нему фильтруют список, направляют уведомления и собирают отчеты.', [
+        G('Тег',
+          F('text', 'name', 'Название', True, 'например, витрина', hint='Коротко и по делу: «оплата», «ночь», «клиент Север»'),
+          F('seg', 'color', 'Цвет', opts=('Синий', 'Красный', 'Желтый', 'Зеленый', 'Фиолетовый'))),
+        G('Где действует',
+          F('seg', 'scope', 'Область', opts=('Для всех сайтов', 'Для одного сайта'), hint='Общий тег можно ставить мониторам любого сайта. Тег сайта виден только у его мониторов'),
+          F('select', 'site', 'Сайт', opts=('shop-romashka.ru', 'romashka-blog.ru', 'romashka.ru'), when='scope=Для одного сайта')),
+        G('Мониторы и уведомления',
+          F('checks', 'mons', 'Сразу поставить тег мониторам', opts=('shop-romashka.ru — HTTP', 'api.shop-romashka.ru — API', 'shop-romashka.ru — SSL', 'romashka-blog.ru — HTTP', 'cdn.shop-romashka.ru — Ping', 'Ночная выгрузка 1С — Cron'), hint='Можно пропустить и назначить позже: отметьте мониторы в списке и нажмите «Назначить тег»'),
+          F('select', 'route', 'Куда уведомлять о мониторах с тегом', opts=('Как настроено у монитора', 'Telegram команды', 'Только почта, без звонков', 'Звонок дежурному')))],
+     'Создать тег', 'Тег «{name}» создан', 'Теги',
+     '<tr><td><span class="tagc tagc--pr">{name}</span></td><td>{site|=Все сайты}</td><td class="r">{mons:count}</td><td>{route}</td><td></td></tr>'),
+    ('tagset', 'Назначить тег', 'Тег встанет у мониторов, отмеченных в списке. Общие теги подходят любому сайту, теги сайта — только его мониторам.', [
+        G('Тег',
+          F('select', 'tag', 'Тег', opts=('критично', 'ночь', 'магазин', 'оплата'), hint='«магазин» и «оплата» — теги сайта shop-romashka.ru'),
+          F('seg', 'act', 'Действие', opts=('Поставить', 'Снять')))],
+     'Применить', 'Тег «{tag}» обновлен у выбранных мониторов', '', ''),
     ('rival', 'Новый конкурент', 'Сообщим, когда у конкурента меняются цены, страницы или сайт перестает отвечать.', [
         G('Конкурент',
           F('url', 'site', 'Сайт конкурента', True, 'natura-shop.ru'),
@@ -261,8 +278,8 @@ def sheet(sid, title, lead, groups, submit, ok, into, row, ico, mark=''):
     return f'''<div class="dlg sheet" id="sh-{sid}" role="dialog" aria-modal="true" aria-labelledby="sh-{sid}-t" aria-describedby="sh-{sid}-p" hidden>
 <form class="sheet__f" novalidate data-sheet-form data-ok="{e(ok)}"{into_a}{mark_a}>
 <div class="sheet__h"><div class="sheet__ht"><h2 id="sh-{sid}-t">{e(title)}</h2><p id="sh-{sid}-p">{e(lead)}</p></div><button type="button" class="ibtn" data-close aria-label="Закрыть">{ico("x")}</button></div>
-<div class="sheet__b">{body}</div>
-<div class="sheet__leave" data-sheet-leave hidden><p><b>Закрыть без сохранения?</b> Введенные данные пропадут.</p><div class="sheet__la"><button type="button" class="btn btn--sec btn--sm" data-sheet-stay>Вернуться к форме</button><button type="button" class="btn btn--ghost btn--sm" data-sheet-drop>Закрыть</button></div></div>
+<div class="sheet__b"><p class="sheet__sum" data-sheet-sum role="alert" hidden>{ico("alert-triangle")}<span></span></p>{body}</div>
+<div class="sheet__leave" data-sheet-leave role="alertdialog" aria-labelledby="sh-{sid}-lt" aria-describedby="sh-{sid}-ld" hidden><div class="sheet__lc"><span class="sheet__li">{ico("alert-triangle")}</span><h3 id="sh-{sid}-lt">Закрыть без сохранения?</h3><p id="sh-{sid}-ld">В форме есть введенные данные. Если закрыть ее сейчас, они пропадут.</p><div class="sheet__la"><button type="button" class="btn btn--primary" data-sheet-stay>Остаться и дописать</button><button type="button" class="btn btn--danger" data-sheet-drop>Закрыть без сохранения</button></div><p class="sheet__lk"><kbd>Esc</kbd> — вернуться к форме</p></div></div>
 <div class="sheet__ft"><button type="submit" class="btn btn--primary">{e(submit)}</button><button type="button" class="btn btn--ghost" data-close>Отмена</button>{'<span class="sheet__req"><span aria-hidden="true">*</span> обязательные поля</span>' if req else ''}</div>
 </form>{tpl}</div>'''
 

@@ -129,7 +129,7 @@
       if ($('[type="submit"][aria-busy]', openDlg)) return; /* идет сохранение: закрыть можно после ответа */
       /* вопрос уже показан: Esc, подложка и Ctrl+K отменяют сам вопрос, данные отбрасывает только кнопка «Закрыть» */
       if (!lv.hidden) { sheetStay(lv); return; }
-      if (sheetVals($('form', openDlg)) !== sheetSnap) { lv.hidden = false; $('[data-sheet-stay]', lv).focus(); return; }
+      if (sheetVals($('form', openDlg)) !== sheetSnap) { leaveShow(lv); return; }
     }
     openDlg.hidden = true; $('[data-scrim]').hidden = true; openDlg = null;
     if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
@@ -156,9 +156,21 @@
   function sheetOpen(id, from) {
     var d = document.getElementById('sh-' + id); if (!d) return;
     var f = $('form', d); f.reset(); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
-    $('[data-sheet-leave]', d).hidden = true; $('.sheet__b', d).scrollTop = 0;
+    leaveHide($('[data-sheet-leave]', d)); sheetSum(f); pickInit(f); $$('fieldset', f).forEach(pickSync); $('.sheet__b', d).scrollTop = 0;
     sheetFrom = from; sheetSnap = sheetVals(f);
     dlgOpen(d, from);
+  }
+  /* окно вопроса: форма под ним приглушена и выключена (inert), фокус на «Остаться» */
+  function leaveShow(lv) {
+    var f = lv.closest('form'); $$('.sheet__h,.sheet__b,.sheet__ft', f).forEach(function (x) { x.inert = true; });
+    lv.hidden = false; var c = $('.sheet__lc', lv); c.classList.remove('is-shake'); $('[data-sheet-stay]', lv).focus();
+  }
+  function leaveHide(lv) { lv.hidden = true; $$('.sheet__h,.sheet__b,.sheet__ft', lv.closest('form')).forEach(function (x) { x.inert = false; }); }
+  /* итог неудачной отправки над полями: сколько исправить */
+  function sheetSum(f, n) {
+    var b = $('[data-sheet-sum]', f); if (!b) return;
+    if (!n) { b.hidden = true; return; }
+    $('span', b).textContent = 'Исправьте ' + n + ' ' + plural(n, ['поле', 'поля', 'полей']) + ', ' + (n === 1 ? 'оно отмечено' : 'они отмечены') + ' красным.'; b.hidden = false;
   }
   function plural(n, a) { var m = n % 10, h = n % 100; return a[m === 1 && h !== 11 ? 0 : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? 1 : 2)]; }
   function lines(v) { return v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -200,19 +212,19 @@
     var o = {};
     $$('[data-f]', f).forEach(function (w) {
       if (w.hidden) return;
-      var k = w.getAttribute('data-f'), set = $$('input[type=checkbox],input[type=radio]', w), ctl = $('input:not([type=radio]):not([type=checkbox]),select,textarea', w);
+      var k = w.getAttribute('data-f'), set = $$('input[type=checkbox]:not([data-all]),input[type=radio]', w), ctl = $('input:not([type=radio]):not([type=checkbox]),select,textarea', w);
       o[k] = ctl ? ctl.value.trim() : set.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
       if (w.querySelector('input[type=radio]')) o[k] = o[k][0] || '';
     });
     return o;
   }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var TR = {
     keys: function (v) { return lines(v).map(function (x) { return x.split('=')[0]; }).join(', '); },
     lines: function (v) { return String(lines(v).length); },
     count: function (v) { return String(v.length); },
     and: function (v) { return v.join(' и '); },
     perh: function (v) { return v ? v + ' в час' : ''; },
+    tagc: function (v) { return { 'Красный': 'dn', 'Желтый': 'wr', 'Зеленый': 'up', 'Фиолетовый': 'ac' }[v] || 'pr'; },
     pill: function (v, html) { return html ? '<span class="pill' + ({ 'Высокая': ' pill--dn', 'Средняя': ' pill--wr' }[v] || '') + '">' + esc(v) + '</span>' : v; }
   };
   /* {поле}, {поле:преобразование}, {a|b|=текст}: первое непустое; в разметку значения попадают экранированными */
@@ -258,6 +270,7 @@
   function sheetSubmit(f) {
     var bad = null;
     $$('[data-f]', f).forEach(function (w) { if (w.hidden) return; var m = fldMsg(w); sheetErr(w, m); if (m && !bad) bad = w; });
+    sheetSum(f, $$('.fld.is-err', f).length);
     if (bad) { var c = $('input:not([type=radio]):not([type=checkbox]),select,textarea', bad) || $('input', bad); c.focus(); bad.scrollIntoView({ block: 'nearest' }); return; }
     var sb = $('[type="submit"]', f); if (sb.getAttribute('aria-busy')) return;
     busy(sb, true);
@@ -275,17 +288,19 @@
       if (next) next.focus();
       if (row) row.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       toast(fill(f.getAttribute('data-ok'), o, false));
+      tagAfter(f.closest('.sheet').id, o);
     }, 900);
   }
-  function sheetStay(lv) { lv.hidden = true; var f0 = $('.sheet__b input:not([type=radio]):not([type=checkbox]), .sheet__b textarea, .sheet__b select', openDlg); if (f0) f0.focus(); }
+  function sheetStay(lv) { leaveHide(lv); var f0 = $('.sheet__b input:not([type=radio]):not([type=checkbox]), .sheet__b textarea, .sheet__b select', openDlg); if (f0) f0.focus(); }
   function sheetClick(t) {
     var lv;
     if (t.closest('[data-sheet-stay]')) { sheetStay(t.closest('[data-sheet-leave]')); return true; }
     if (t.closest('[data-sheet-drop]')) { dlgClose(true); return true; }
     return false;
   }
-  document.addEventListener('change', function (e) { var f = e.target.closest('[data-sheet-form]'); if (!f) return; if (e.target.type === 'radio') sheetWhen(f); var w = e.target.closest('[data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); });
-  document.addEventListener('input', function (e) { var w = e.target.closest('[data-sheet-form] [data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); });
+  function sheetRecheck(f) { var b = $('[data-sheet-sum]', f); if (b && !b.hidden) sheetSum(f, $$('.fld.is-err', f).length); }
+  document.addEventListener('change', function (e) { var f = e.target.closest('[data-sheet-form]'); if (!f) return; if (e.target.type === 'radio') sheetWhen(f); var w = e.target.closest('[data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); sheetRecheck(f); });
+  document.addEventListener('input', function (e) { var w = e.target.closest('[data-sheet-form] [data-f]'); if (w && w.classList.contains('is-err')) { sheetErr(w, fldMsg(w)); sheetRecheck(w.closest('form')); } });
 
   var side = $('#side'), sideOpener = null;
   function closeSide() {
@@ -446,8 +461,8 @@
     ].forEach(function (a) { CMDS.push({ g: 'Действия', t: a[0], ic: a[1], run: a[2] }); });
   }
   var cmdIn = $('[data-cmdk-in]'), cmdL = $('#cmdk-l'), cmdSel = 0, cmdHits = [];
-  function svg(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function svg(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; }
   function renderCmds() {
     var q = cmdIn.value.trim().toLowerCase();
     cmdHits = CMDS.filter(function (c) { return !q || (c.t + ' ' + (c.s || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, q ? 12 : 10);
@@ -912,7 +927,7 @@
     if ((b = t.closest('[data-undo]'))) { var lab = b.getAttribute('data-undo'); menuClose(menu.contains(b)); toast(lab, function () { toast('Пауза отменена, проверки идут'); }); return; }
     if ((b = t.closest('[data-create]'))) { var ui = $('[data-url]'); if (!urlCheck(ui)) { ui.focus(); return; } busy(b, true); setTimeout(function () { busy(b, false); pickCount(); if (!$$('[data-pick]:checked').length) return; toast('Создано мониторов: ' + $('[data-pick-n2]').textContent + '. Первые проверки через минуту'); showView('monitors', '', true, true); }, 900); return; }
     if (t.closest('[data-sel-all], [data-sel-none]')) { var on = !!t.closest('[data-sel-all]'); $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]').forEach(function (c) { c.checked = on; }); selCount(); return; }
-    if (sheetClick(t) || wgClick(t) || pushClick(t) || ibxClick(t) || cxClick(t)) return;
+    if (sheetClick(t) || tbulkClick(t) || wgClick(t) || pushClick(t) || ibxClick(t) || cxClick(t)) return;
     if ((b = t.closest('[data-focus]'))) { var fe = document.getElementById(b.getAttribute('data-focus')); if (fe) { fe.scrollIntoView({ block: 'center' }); fe.focus(); } return; }
     var lk = t.closest('[data-min].is-locked');
     if (lk && !t.closest('a[data-go]')) { e.preventDefault(); paywall(t.closest('[data-min]')); return; }
@@ -977,8 +992,141 @@
     else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = all.length - 1;
     if (j >= 0) { e.preventDefault(); tabSel(all[j], true); }
   });
-  function selCount() { var n = $$('.view[data-v="monitors"] [data-sel]:checked').length; $('[data-bulk]').hidden = !n; $('[data-bulk-n]').textContent = n; }
+  function selCount() {
+    var n = $$('.view[data-v="monitors"] [data-sel]:checked').length; $('[data-bulk]').hidden = !n; $('[data-bulk-n]').textContent = n;
+    var vis = $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]'), on = vis.filter(function (c) { return c.checked; }).length, m = $('[data-sel-master]');
+    if (m) { m.checked = on > 0 && on === vis.length; m.indeterminate = on > 0 && on < vis.length; }
+  }
   var lastSel = null;
+
+  /* ── «выбрать все»: группы галочек в формах и таблицы с выбором строк ── */
+  function pickBoxes(g) { return $$('input[type=checkbox]:not([data-all])', g).filter(function (c) { return !c.disabled && !c.closest('[data-f][hidden], .pick__i[hidden]'); }); } /* скрытый раздел не в счет: прячутся только поля по условию */
+  function pickSync(g) {
+    var m = $('[data-all]', g); if (!m) return;
+    var bx = pickBoxes(g), n = bx.filter(function (c) { return c.checked; }).length;
+    m.checked = n > 0 && n === bx.length; m.indeterminate = n > 0 && n < bx.length; $('small', m.parentNode).textContent = n + ' из ' + bx.length;
+  }
+  function pickInit(root) {
+    $$('fieldset.pick, fieldset.fld--set', root || document).forEach(function (g) {
+      if ($('[data-all]', g)) return;
+      if (g.querySelectorAll('input[type=checkbox]:not([disabled])').length < 3) return; /* разделы при запуске еще скрыты, поэтому считаем без учета видимости */
+      var host = $('.pick__g, .chks', g), lab = document.createElement('label'), lg = $('legend', g);
+      lab.className = 'pick__all'; lab.innerHTML = '<input type="checkbox" data-all> Выбрать все <small></small>';
+      if (host) host.insertBefore(lab, host.firstChild); else if (lg) lg.after(lab); else g.insertBefore(lab, g.firstChild);
+      pickSync(g);
+    });
+  }
+  function tselSync(key) {
+    var all = $('[data-tsel-all="' + key + '"]'); if (!all) return;
+    var bx = $$('tbody .chk', all.closest('table')).filter(function (c) { return !c.closest('tr').hidden; }), n = bx.filter(function (c) { return c.checked; }).length;
+    all.checked = n > 0 && n === bx.length; all.indeterminate = n > 0 && n < bx.length;
+    var bar = $('[data-tbulk="' + key + '"]'); if (!bar) return;
+    bar.hidden = !n; $('[data-tbulk-n]', bar).textContent = n;
+    var cmp = $('[data-tbulk-cmp]', bar);
+    if (n === 2) { cmp.removeAttribute('aria-disabled'); cmp.removeAttribute('data-tip'); } else { cmp.setAttribute('aria-disabled', 'true'); cmp.setAttribute('data-tip', 'Сравнить можно ровно две проверки, сейчас отмечено ' + n); }
+  }
+  /* общая галочка ставится раньше остальных обработчиков, чтобы проверка формы увидела уже отмеченные пункты */
+  document.addEventListener('change', function (e) {
+    var t = e.target, g, k;
+    if (t.matches('[data-all]')) { var on = t.checked; g = t.closest('fieldset'); pickBoxes(g).forEach(function (c) { if (c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change', { bubbles: true })); } }); pickSync(g); return; }
+    if (t.type === 'checkbox' && (g = t.closest('fieldset')) && $('[data-all]', g)) pickSync(g);
+    if (t.matches('[data-tsel-all]')) { k = t.getAttribute('data-tsel-all'); $$('tbody .chk', t.closest('table')).forEach(function (c) { if (!c.closest('tr').hidden) c.checked = t.checked; }); tselSync(k); return; }
+    if (t.matches('tbody .chk') && (k = t.closest('table').querySelector('[data-tsel-all]'))) tselSync(k.getAttribute('data-tsel-all'));
+  }, true);
+  function tbulkClick(t) {
+    var b = t.closest('[data-tbulk-cmp], [data-tbulk-dl], [data-tbulk-none]'); if (!b) return false;
+    var bar = b.closest('[data-tbulk]'), key = bar.getAttribute('data-tbulk'), all = $('[data-tsel-all="' + key + '"]'), n = +$('[data-tbulk-n]', bar).textContent;
+    if (b.matches('[data-tbulk-none]')) { $$('tbody .chk', all.closest('table')).forEach(function (c) { c.checked = false; }); tselSync(key); all.focus(); return true; }
+    if (b.matches('[data-tbulk-dl]')) { loadBtn(b, 'Демо: архив из ' + n + ' ' + plural(n, ['отчета', 'отчетов', 'отчетов']) + ' скачан'); return true; }
+    toast(n === 2 ? 'Демо: сравнение двух проверок открыто, отличия подсвечены' : 'Отметьте ровно две проверки, чтобы сравнить'); return true;
+  }
+
+  /* ── комментарий к инциденту: пустой не уходит, добавленный появляется в хронологии ── */
+  function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function cmSubmit(f) {
+    var ta = $('textarea', f), v = ta.value.trim(), sb = $('[type="submit"]', f);
+    if (!v) { f.classList.add('is-err'); $('.fld__e span', f).textContent = 'Напишите комментарий: пустой в хронологию не добавить'; ta.setAttribute('aria-invalid', 'true'); ta.focus(); return; }
+    f.classList.remove('is-err'); ta.removeAttribute('aria-invalid');
+    if (sb.getAttribute('aria-busy')) return;
+    busy(sb, true);
+    setTimeout(function () {
+      busy(sb, false);
+      var ol = $('ol.tl', f.closest('.card')), li = document.createElement('li');
+      li.className = 'is-new'; li.innerHTML = '<span class="tl__tm">' + hhmm() + '</span><div class="tl__b"><b>Вы: «' + esc(v) + '»</b><small>Комментарий, видно команде</small></div>';
+      if (ol) { ol.appendChild(li); li.scrollIntoView({ block: 'nearest' }); setTimeout(function () { li.classList.remove('is-new'); }, 5200); }
+      ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); toast('Комментарий добавлен в хронологию');
+    }, 600);
+  }
+  document.addEventListener('keydown', function (e) {
+    var f = e.target.closest && e.target.closest('[data-demo-comment]');
+    if (f && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit(); }
+  });
+  /* ── сохранение карточек: «Сохранено в 14:32», после правки — «Есть несохраненные изменения» ── */
+  function saveMark(f, dirty) {
+    var sb = $('[type="submit"]', f), st = $('.saved', f); if (!sb) return;
+    if (!st) { st = document.createElement('span'); st.className = 'saved'; st.setAttribute('role', 'status'); sb.parentNode.appendChild(st); }
+    st.classList.toggle('is-dirty', dirty); f.classList.toggle('is-dirty', dirty);
+    st.innerHTML = dirty ? svg('alert-triangle') + 'Есть несохраненные изменения' : svg('circle-check') + 'Сохранено в ' + hhmm();
+  }
+  function saveSubmit(f) {
+    var sb = $('[type="submit"]', f); if (!sb || sb.getAttribute('aria-busy')) return;
+    busy(sb, true);
+    setTimeout(function () { busy(sb, false); toast(f.getAttribute('data-demo-save') || 'Сохранено'); f.setAttribute('data-snap', sheetVals(f)); saveMark(f, false); }, 900);
+  }
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('form[data-demo-save]'); if (f) saveMark(f, sheetVals(f) !== f.getAttribute('data-snap')); });
+  document.addEventListener('change', function (e) { var f = e.target.closest && e.target.closest('form[data-demo-save]'); if (f) saveMark(f, sheetVals(f) !== f.getAttribute('data-snap')); });
+  document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('[data-demo-comment]'); if (f && f.classList.contains('is-err') && e.target.value.trim()) { f.classList.remove('is-err'); e.target.removeAttribute('aria-invalid'); } });
+
+  /* ── подсказки там, где их не хватало: кнопки-иконки и термины в шапках таблиц и плитках ── */
+  var GLOSS = {
+    'Точка': 'Город, из которого шла проверка. Сбой из одной точки — чаще проблема сети, из нескольких сразу — сайта.',
+    'Ответ': 'Время ответа сервера или код ответа: 200 — все хорошо, 4xx — ошибка запроса, 5xx — ошибка сервера.',
+    'Допуск': 'Сколько ждем сигнала после срока, прежде чем поднять тревогу.',
+    'Вкл.': 'Включено ли правило. Выключенное сохраняется, но не срабатывает.',
+    'Охват': 'Сколько страниц обошли из найденных на сайте.',
+    'Как похож': 'Насколько домен похож на ваш: замена букв, лишний дефис, другая доменная зона.',
+    'Разница': 'Доля снимка, которая отличается от эталона. Выше порога — пришлем оба снимка и отметим, где изменилось.',
+    'Ширина': 'Ширина экрана, на которой делаем снимок: компьютер, планшет или телефон.',
+    'Важность': 'Насколько срочно реагировать: критичное будит дежурного, низкое приходит в сводку.',
+    'От важности': 'Правило срабатывает на события этой важности и выше.',
+    'Каждые': 'Как часто запускаем проверку.',
+    'Права': 'Что разрешено ключу: только читать данные или еще и менять их.',
+    'Попыток': 'Сколько раз отправляли событие: при ошибке повторяем с нарастающей паузой.',
+    'LCP': 'Время до появления самого крупного элемента страницы. Хорошо — до 2,5 с.',
+    'INP': 'Задержка отклика на нажатие или ввод. Хорошо — до 200 мс.',
+    'CLS': 'Насколько сдвигается верстка во время загрузки. Хорошо — до 0,1.',
+    'LCP p75': 'Время до появления самого крупного элемента у 75% визитов. Хорошо — до 2,5 с.',
+    'CLS p75': 'Сдвиг верстки у 75% визитов. Хорошо — до 0,1.',
+    'INP, p75': 'Задержка отклика на нажатие у 75% визитов. Хорошо — до 200 мс.',
+    'CLS, p75': 'Сдвиг верстки у 75% визитов. Хорошо — до 0,1.',
+    'Время до подтверждения': 'Сколько в среднем проходит от тревоги до ответа «Смотрю» от человека.',
+    'Время до решения': 'Сколько в среднем длится сбой: от начала до восстановления.',
+    'Молчит': 'Задачи, от которых не пришел сигнал в срок с учетом допуска.',
+    'Отчитываются вовремя': 'Задачи, от которых сигнал пришел в срок.',
+    'Доля упоминаний': 'В какой доле ответов AI-помощников на ваши вопросы упомянут бренд.',
+    'Блокирует покупку': 'Ошибки, из-за которых посетитель не может оформить заказ.',
+    'Ошибок 4xx за сутки': 'Запросы к API с ошибкой на стороне клиента: неверный ключ, нет прав, неверные параметры.',
+    'Открытых портов': 'Порты, на которых снаружи что-то отвечает. Лишний открытый порт — лишняя дверь для атаки.',
+    'Опасных': 'Похожие домены, на которых есть сайт или почта: ими могут воспользоваться мошенники.'
+  };
+  function hintsMore() {
+    $$('button[aria-label]:not([data-tip]), a[aria-label]:not([data-tip])').forEach(function (b) { if (!b.textContent.trim() && !b.closest('.cmdk')) b.setAttribute('data-tip', b.getAttribute('aria-label')); });
+    $$('.tbl th, .kpi__l').forEach(function (h) {
+      if ($('.qi, input', h) || h.closest('a,button')) return;
+      var t = h.textContent.trim(), d = GLOSS[t]; if (!d) return;
+      var q = document.createElement('button'); q.type = 'button'; q.className = 'qi'; q.setAttribute('aria-label', 'Что такое «' + t + '»'); q.setAttribute('data-tip', d); q.innerHTML = svg('help');
+      if (h.tagName === 'TH') { var w = document.createElement('span'); w.className = 'th-q'; while (h.firstChild) w.appendChild(h.firstChild); w.appendChild(q); h.appendChild(w); }
+      else { h.appendChild(document.createTextNode(' ')); h.appendChild(q); }
+    });
+  }
+  /* многострочные поля растут с текстом: в Chromium это делает CSS (field-sizing), в остальных браузерах — здесь */
+  if (!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) {
+    var taFit = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+    document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('textarea.inp')) taFit(e.target); });
+    $$('textarea.inp').forEach(function (ta) { if (ta.offsetParent) taFit(ta); });
+  }
+  pickInit(); hintsMore();
+  $$('form[data-demo-save]').forEach(function (f) { f.setAttribute('data-snap', sheetVals(f)); });
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-sel]'); if (!c) return;
     var all = $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]');
@@ -988,6 +1136,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.matches('[data-sel]')) selCount();
+    if (t.matches('[data-sel-master]')) { $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]').forEach(function (c) { c.checked = t.checked; }); selCount(); }
     if (t.matches('[data-pick]')) pickCount();
     if (t.matches('[data-demo-acct]') && Object.prototype.hasOwnProperty.call(C.states, t.value)) { closePop(false); acct = t.value; applyAcct(); showView(view, prod, true, false, tabQ); if (acct === 'new') tourAuto(); }
     if (t.matches('[data-demo-view]')) { closePop(false); showView(t.value, '', true, false); }
@@ -998,22 +1147,43 @@
   function tourAuto() { var seen; try { seen = localStorage.getItem('cab-tour'); } catch (x) { seen = '1'; /* localStorage недоступен: тур сам не запускается, он есть в «Справке» */ } if (!seen && view === 'overview') setTimeout(tourStart, 300); }
   var flt = $('[data-filter]');
   function monFilter() {
-    var q = flt.value.trim().toLowerCase(), fb = $('[data-st-filter] [aria-pressed="true"]'), f = fb ? fb.getAttribute('data-f') : '';
+    var q = flt.value.trim().toLowerCase(), fb = $('[data-st-filter] [aria-pressed="true"]'), f = fb ? fb.getAttribute('data-f') : '', tf = $('[data-tag-filter]'), tv = tf ? tf.value : '';
     $$('.view[data-v="monitors"] .mr[data-st]').forEach(function (r) {
-      r.hidden = !!(q && r.textContent.toLowerCase().indexOf(q) < 0) || !!(f && r.getAttribute('data-st') !== f);
+      r.hidden = !!(q && r.textContent.toLowerCase().indexOf(q) < 0) || !!(f && r.getAttribute('data-st') !== f) || !!(tv && (',' + r.getAttribute('data-tags') + ',').indexOf(',' + tv + ',') < 0);
       var c = r.querySelector('[data-sel]'); if (r.hidden && c) c.checked = false;
     });
     $$('.view[data-v="monitors"] .mg').forEach(function (g) { g.hidden = !$$('.mr[data-st]', g).some(function (r) { return !r.hidden; }); });
     selCount(); /* скрытые фильтром строки не остаются выбранными: массовое действие — только над видимыми */
   }
   if (flt) flt.addEventListener('input', monFilter);
+  if ($('[data-tag-filter]')) $('[data-tag-filter]').addEventListener('change', monFilter);
+  /* теги: новый тег попадает в фильтр и в «Назначить тег», назначение меняет ярлыки у отмеченных мониторов */
+  function tagAfter(id, o) {
+    if (id === 'sh-tag' && o.name) {
+      var tf = $('[data-tag-filter]'), lab = o.site ? 'Сайт ' + o.site : 'Общие, для всех сайтов', g = $$('optgroup', tf).filter(function (x) { return x.label === lab; })[0];
+      if (!g) { g = document.createElement('optgroup'); g.label = lab; tf.appendChild(g); }
+      var op = document.createElement('option'); op.textContent = o.name; g.appendChild(op);
+      var ts = $('#sh-tagset select'); if (ts) { var o2 = document.createElement('option'); o2.textContent = o.name; ts.appendChild(o2); }
+      TAGC[o.name] = TR.tagc(o.color);
+    }
+    if (id === 'sh-tagset' && o.tag) {
+      $$('.view[data-v="monitors"] .mr [data-sel]:checked').forEach(function (c) {
+        var r = c.closest('.mr'), tg = (r.getAttribute('data-tags') || '').split(',').filter(Boolean), at = tg.indexOf(o.tag);
+        if (o.act === 'Снять' && at >= 0) tg.splice(at, 1); else if (o.act !== 'Снять' && at < 0) tg.push(o.tag);
+        r.setAttribute('data-tags', tg.join(','));
+        $('[data-tags-of]', r).innerHTML = tg.map(function (t) { return '<span class="tagc tagc--' + (TAGC[t] || 'pr') + '" data-tag="' + esc(t) + '">' + esc(t) + '</span>'; }).join('');
+        r.classList.add('is-new'); setTimeout(function () { r.classList.remove('is-new'); }, 2600);
+      });
+    }
+  }
+  var TAGC = { 'критично': 'dn', 'ночь': 'ac', 'магазин': 'pr', 'оплата': 'wr' };
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
     if (f.matches('[data-sheet-form]')) { sheetSubmit(f); return; }
     if (f.matches('[data-demo-add]')) { showView('add', '', true, true); return; }
     if (f.matches('[data-demo-ask]')) { toast('Демо: ответ AI показан ниже как пример'); return; }
-    if (f.matches('[data-demo-comment]')) { toast('Демо: комментарий добавлен в хронологию'); return; }
-    if (f.matches('[data-demo-save]')) { var sb = f.querySelector('[type="submit"]'); if (sb) loadBtn(sb, f.getAttribute('data-demo-save') || 'Сохранено'); }
+    if (f.matches('[data-demo-comment]')) { cmSubmit(f); return; }
+    if (f.matches('[data-demo-save]')) { saveSubmit(f); }
   });
   document.addEventListener('keydown', function (e) {
     if (!tour.hidden) return; /* во время тура работают только его клавиши */
@@ -1040,7 +1210,7 @@
       else if (g.length && !e.shiftKey && document.activeElement === g[g.length - 1]) { e.preventDefault(); g[0].focus(); }
     }
     if (e.key === 'Tab' && openDlg) {
-      var f = $$('input,button,a[href],select,textarea', openDlg).filter(function (x) { return x.offsetParent !== null && !(x.type === 'radio' && !x.checked); });
+      var f = $$('input,button,a[href],select,textarea', openDlg).filter(function (x) { return x.offsetParent !== null && !(x.type === 'radio' && !x.checked) && !x.closest('[inert]'); });
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
