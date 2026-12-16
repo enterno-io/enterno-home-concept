@@ -1,0 +1,20 @@
+{
+"502 Bad Gateway из Москвы и Германии. Анна подтвердила инцидент": "502 Bad Gateway from Moscow and Germany. Anna acknowledged the incident",
+"Германия": "Germany",
+"США": "USA",
+"Нидерланды": "Netherlands",
+"До тарифа «Штурман» проверка идет только из Москвы. Со «Штурмана» — еще из Германии, США, Сингапура и Нидерландов, и сбой из одной страны считается частичным и не будит ночью.": "Below the Navigator plan, checks run only from Moscow. From Navigator up, they also run from Germany, the USA, Singapore and the Netherlands, and an outage seen from one country counts as partial and won’t wake you at night.",
+"Германия, США, Сингапур и Нидерланды": "Germany, USA, Singapore and the Netherlands",
+"Подтверждено из Германии, открыт инцидент": "Confirmed from Germany, incident opened",
+"Перепроверка из Германии и Нидерландов": "Recheck from Germany and the Netherlands",
+"Читать мониторы, их состояние и историю, выгружать данные": "Read monitors, their status and history, export data",
+"Запускать разовую проверку сайта": "Run a one-off website check",
+"Проверять SSL-сертификат": "Check the SSL certificate",
+"Проверять DNS-записи": "Check DNS records",
+"Пинговать узел": "Ping a host",
+"Узнавать данные об IP-адресе": "Look up IP address details",
+"Управлять вебхуками": "Manage webhooks",
+"Подключите кабинет к ИИ-агенту в редакторе кода: агент запустит проверки (SSL, DNS, скорость, редиректы и другие) и будет вести мониторы: смотреть, создавать, менять, ставить на паузу. Что ему можно, решают права ключа.": "Connect your account to an AI agent in your code editor: the agent runs checks (SSL, DNS, speed, redirects and more) and manages monitors: lists, creates, edits and pauses them. What it may do depends on the key’s permissions.",
+"14:12, Германия": "14:12, Germany",
+"3 проверки подряд: таймаут из Москвы и Германии": "3 checks in a row: timeout from Moscow and Germany"
+}
