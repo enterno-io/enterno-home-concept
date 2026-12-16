@@ -119,10 +119,18 @@
     lastFocus = from || backTarget(); closePop(false); closeSide(); menuClose(false);
     $('[data-scrim]').hidden = false; d.hidden = false; openDlg = d;
     /* в окне подтверждения фокус на безопасном действии, чтобы Enter не удалил сразу */
-    var f = (d.getAttribute('role') === 'alertdialog' && d.querySelector('[data-close]')) || d.querySelector('input,button,a'); if (f) f.focus();
+    var f = (d.getAttribute('role') === 'alertdialog' && d.querySelector('[data-close]')) || (d.classList.contains('sheet') && d.querySelector('.sheet__b input:not([type=radio]):not([type=checkbox]), .sheet__b textarea, .sheet__b select')) || d.querySelector('input,button,a'); if (f) f.focus();
   }
-  function dlgClose() {
+  function dlgClose(force) {
     if (!openDlg) return;
+    /* в форме добавления есть введенные данные: сначала спросить, закрывать ли без сохранения */
+    if (force !== true && openDlg.classList.contains('sheet')) {
+      var lv = $('[data-sheet-leave]', openDlg);
+      if ($('[type="submit"][aria-busy]', openDlg)) return; /* идет сохранение: закрыть можно после ответа */
+      /* вопрос уже показан: Esc, подложка и Ctrl+K отменяют сам вопрос, данные отбрасывает только кнопка «Закрыть» */
+      if (!lv.hidden) { sheetStay(lv); return; }
+      if (sheetVals($('form', openDlg)) !== sheetSnap) { lv.hidden = false; $('[data-sheet-stay]', lv).focus(); return; }
+    }
     openDlg.hidden = true; $('[data-scrim]').hidden = true; openDlg = null;
     if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
     else { var fb = $('.wgs.is-edit') && $('.wgbar [data-wg-gal]'); (fb || $('.view:not([hidden]) h1') || document.body).focus(); } /* кнопка, открывшая окно, пересоздана (ячейка «Добавить сюда») */
@@ -134,6 +142,150 @@
     $('[data-pw-why]').textContent = why.replace(/с тарифа.*$/, '').trim() || 'Эта функция';
     dlgOpen($('#paywall'));
   }
+
+  /* ── формы добавления в выдвижной панели: открыть, проверить, сохранить, показать результат ── */
+  var sheetFrom = null, sheetSnap = '';
+  function sheetVals(f) { return $$('input,select,textarea', f).map(function (x) { return /^(checkbox|radio)$/.test(x.type) ? (x.checked ? '1' : '0') : x.value; }).join('\u0001'); }
+  function sheetWhen(f) {
+    $$('[data-when]', f).forEach(function (w) {
+      var p = w.getAttribute('data-when').split('='), c = f.querySelector('input[name="' + p[0] + '"]:checked');
+      w.hidden = !(c && c.value === p.slice(1).join('='));
+      if (w.hidden) sheetErr(w, '');
+    });
+  }
+  function sheetOpen(id, from) {
+    var d = document.getElementById('sh-' + id); if (!d) return;
+    var f = $('form', d); f.reset(); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
+    $('[data-sheet-leave]', d).hidden = true; $('.sheet__b', d).scrollTop = 0;
+    sheetFrom = from; sheetSnap = sheetVals(f);
+    dlgOpen(d, from);
+  }
+  function plural(n, a) { var m = n % 10, h = n % 100; return a[m === 1 && h !== 11 ? 0 : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? 1 : 2)]; }
+  function lines(v) { return v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+  /* текст ошибки для поля или '': проверка формата (без контрольной суммы ИНН); сообщение говорит, как исправить */
+  function fldMsg(w) {
+    var ctl = $('input:not([type=radio]):not([type=checkbox]),select,textarea', w), src = ctl || w;
+    var req = src.hasAttribute('data-req'), rule = src.getAttribute('data-rule') || '', need = src.getAttribute('data-need');
+    if (!ctl) return req && !$$('input:checked', w).length ? (need || 'Выберите хотя бы один вариант') : '';
+    var v = ctl.value.trim(), kind = ctl.getAttribute('data-kind'), m, n;
+    if (!v) return req ? (need || (kind === 'url' ? 'Введите адрес, например shop-romashka.ru' : kind === 'path' ? 'Введите адрес страницы, например /catalog' : kind === 'email' ? 'Введите почту' : 'Заполните поле')) : '';
+    if (kind === 'url') {
+      if (/\s/.test(v)) return 'В адресе пробел. Пример: shop-romashka.ru';
+      if (rule === 'https' && !/^https:\/\//i.test(v)) return 'Адрес вебхука начинается с https://';
+      if (!/\./.test(v.replace(/^https?:\/\//i, '').split('/')[0])) return 'Похоже, не хватает домена: добавьте .ru, .com или другой';
+    }
+    if (kind === 'path' && (/\s/.test(v) || !(v.charAt(0) === '/' || /\./.test(v.replace(/^https?:\/\//i, '').split('/')[0])))) return 'Начните с косой черты, например /catalog, или вставьте полный адрес';
+    if (kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Похоже, в почте опечатка. Пример: name@company.ru';
+    if (rule === 'cron') { var p = v.split(/\s+/); if (p.length !== 5 || !p.every(function (x) { return /^[\d*\/,-]+$/.test(x); })) return 'Нужно 5 полей через пробел: минута, час, день, месяц, день недели. Пример: 0 3 * * *'; }
+    if (rule === 'kv') { var bad = lines(ctl.value).findIndex(function (x) { return !/^[A-Za-z_][A-Za-z0-9_]*=/.test(x); }); if (bad >= 0) return 'Строка ' + (bad + 1) + ': нужно ИМЯ=значение, имя латиницей без пробелов'; }
+    if ((m = /^lines:(\d+)-(\d+)$/.exec(rule))) {
+      n = lines(ctl.value).length;
+      if (n < +m[1]) return 'Нужно минимум ' + m[1] + ', сейчас ' + n + '. Добавьте еще ' + (m[1] - n);
+      if (n > +m[2]) return 'Не больше ' + m[2] + ', сейчас ' + n + '. Уберите лишние ' + (n - m[2]);
+    }
+    if ((rule === 'inn' || rule === 'kpp') && /\D/.test(v)) return 'Только цифры, без пробелов и букв';
+    if (rule === 'inn' && !/^\d{10}(\d{2})?$/.test(v)) return 'ИНН — 10 цифр у организации или 12 у ИП, сейчас ' + v.replace(/\D/g, '').length + ' ' + plural(v.replace(/\D/g, '').length, ['цифра', 'цифры', 'цифр']);
+    if (rule === 'kpp' && !/^\d{9}$/.test(v)) return 'КПП — 9 цифр';
+    if ((m = /^digits:(\d+)(?:-(\d+))?$/.exec(rule))) { var re = new RegExp('^\\d{' + m[1] + (m[2] ? ',' + m[2] : '') + '}$'); if (!re.test(v)) return m[2] ? 'Только цифры, без пробелов' : 'Код — ' + m[1] + ' цифр из сообщения бота'; }
+    if ((m = /^len:(\d+)$/.exec(rule)) && v.length !== +m[1]) return 'Ключ — ровно ' + m[1] + ' символа, сейчас ' + v.length;
+    if (rule === 'slug' && !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(v)) return 'Только строчные латинские буквы, цифры и дефис, например romashka-api';
+    return '';
+  }
+  function sheetErr(w, msg) {
+    var er = $('.fld__e span', w), ctl = $('input:not([type=radio]):not([type=checkbox]),select,textarea', w);
+    if (er) er.textContent = msg; w.classList.toggle('is-err', !!msg);
+    if (ctl) { if (msg) ctl.setAttribute('aria-invalid', 'true'); else ctl.removeAttribute('aria-invalid'); }
+  }
+  function sheetData(f) {
+    var o = {};
+    $$('[data-f]', f).forEach(function (w) {
+      if (w.hidden) return;
+      var k = w.getAttribute('data-f'), set = $$('input[type=checkbox],input[type=radio]', w), ctl = $('input:not([type=radio]):not([type=checkbox]),select,textarea', w);
+      o[k] = ctl ? ctl.value.trim() : set.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
+      if (w.querySelector('input[type=radio]')) o[k] = o[k][0] || '';
+    });
+    return o;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var TR = {
+    keys: function (v) { return lines(v).map(function (x) { return x.split('=')[0]; }).join(', '); },
+    lines: function (v) { return String(lines(v).length); },
+    count: function (v) { return String(v.length); },
+    and: function (v) { return v.join(' и '); },
+    perh: function (v) { return v ? v + ' в час' : ''; },
+    pill: function (v, html) { return html ? '<span class="pill' + ({ 'Высокая': ' pill--dn', 'Средняя': ' pill--wr' }[v] || '') + '">' + esc(v) + '</span>' : v; }
+  };
+  /* {поле}, {поле:преобразование}, {a|b|=текст}: первое непустое; в разметку значения попадают экранированными */
+  function fill(t, o, html) {
+    return t.replace(/\{([^{}]+)\}/g, function (_, ex) {
+      var parts = ex.split('|');
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (p.charAt(0) === '=') return html ? esc(p.slice(1)) : p.slice(1);
+        var kt = p.split(':'), v = o[kt[0]];
+        if (v === undefined) continue;
+        var r = kt[1] && TR[kt[1]] ? TR[kt[1]](v, html) : (Array.isArray(v) ? v.join(', ') : v);
+        if (r) return html && kt[1] !== 'pill' ? esc(r) : r;
+      }
+      return '';
+    });
+  }
+  /* новая запись появляется первой строкой в таблице раздела, из которого открыли форму, и подсвечивается */
+  function sheetRow(from, title, html) {
+    var v = from.closest('.view'); if (!v) return null;
+    var c = $$('.card', v).filter(function (x) { var h = $('.card__h h2', x); return h && h.textContent.trim() === title && x.offsetParent; })[0];
+    var tb = c && $('tbody', c); if (!tb) return null;
+    var tmp = document.createElement('tbody'); tmp.innerHTML = html; var tr = tmp.firstElementChild; if (!tr) return null;
+    tr.classList.add('is-new'); tb.insertBefore(tr, tb.firstChild);
+    setTimeout(function () { tr.classList.remove('is-new'); }, 5200);
+    return tr;
+  }
+  /* сохранили из пустого состояния: на месте приглашения — что создано и что будет дальше */
+  function sheetDone(em, msg, id) {
+    em.classList.add('empty--done');
+    em.innerHTML = '<h2><span class="up-t">' + svg('circle-check') + '</span> ' + esc(msg) + '</h2><p>Данные появятся здесь после первой проверки, обычно в течение минуты.</p><button type="button" class="btn btn--sec btn--sm" data-sheet="' + esc(id) + '">' + svg('plus') + 'Добавить еще</button>';
+    return $('button', em);
+  }
+  /* канал уведомлений: вместо «Подключить» — «Подключен» и кнопка теста */
+  function sheetMark(from, name) {
+    var w = from.closest('.unlock-only') || from, s = document.createElement('span'), b = document.createElement('button');
+    s.className = 'ch__ok'; s.innerHTML = '<span class="pill pill--up">Подключен</span>';
+    b.type = 'button'; b.className = 'btn btn--sec btn--sm'; b.textContent = 'Тест'; b.setAttribute('data-load', name === 'Вебхуки' ? 'Тестовое событие отправлено на вебхук' : 'Тестовое уведомление отправлено в ' + name);
+    s.appendChild(b); w.replaceWith(s);
+    var li = s.closest('li'), d = li && $('.ch__t > span', li); if (d) d.textContent = 'Подключен только что';
+    return b;
+  }
+  function sheetSubmit(f) {
+    var bad = null;
+    $$('[data-f]', f).forEach(function (w) { if (w.hidden) return; var m = fldMsg(w); sheetErr(w, m); if (m && !bad) bad = w; });
+    if (bad) { var c = $('input:not([type=radio]):not([type=checkbox]),select,textarea', bad) || $('input', bad); c.focus(); bad.scrollIntoView({ block: 'nearest' }); return; }
+    var sb = $('[type="submit"]', f); if (sb.getAttribute('aria-busy')) return;
+    busy(sb, true);
+    var o = sheetData(f), from = sheetFrom, dlg = openDlg;
+    setTimeout(function () {
+      busy(sb, false);
+      if (openDlg !== dlg) return;
+      var into = f.getAttribute('data-into'), tpl = f.parentNode.querySelector('template[data-row]'), mk = f.getAttribute('data-mark'), row = null, next = null;
+      if (into && tpl && from) row = sheetRow(from, into, fill(tpl.innerHTML, o, true));
+      if (mk && from) next = sheetMark(from, mk);
+      /* строки некуда вставить, а раздел пуст: показать итог вместо пустого блока, с какой бы кнопки ни открыли форму */
+      var vw = from && from.closest('.view'), em = !row && !mk && from && (from.closest('.empty') || (vw && $$('.empty:not(.empty--done)', vw).filter(function (x) { return x.offsetParent; })[0]));
+      if (em) next = sheetDone(em, fill(f.getAttribute('data-ok'), o, false), f.closest('.sheet').id.slice(3));
+      dlgClose(true);
+      if (next) next.focus();
+      if (row) row.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      toast(fill(f.getAttribute('data-ok'), o, false));
+    }, 900);
+  }
+  function sheetStay(lv) { lv.hidden = true; var f0 = $('.sheet__b input:not([type=radio]):not([type=checkbox]), .sheet__b textarea, .sheet__b select', openDlg); if (f0) f0.focus(); }
+  function sheetClick(t) {
+    var lv;
+    if (t.closest('[data-sheet-stay]')) { sheetStay(t.closest('[data-sheet-leave]')); return true; }
+    if (t.closest('[data-sheet-drop]')) { dlgClose(true); return true; }
+    return false;
+  }
+  document.addEventListener('change', function (e) { var f = e.target.closest('[data-sheet-form]'); if (!f) return; if (e.target.type === 'radio') sheetWhen(f); var w = e.target.closest('[data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); });
+  document.addEventListener('input', function (e) { var w = e.target.closest('[data-sheet-form] [data-f]'); if (w && w.classList.contains('is-err')) sheetErr(w, fldMsg(w)); });
 
   var side = $('#side'), sideOpener = null;
   function closeSide() {
@@ -254,7 +406,7 @@
     if (!keep) tour.focus();
   }
   function tourStart() {
-    tourFrom = backTarget(); closePop(false); closeSide(); menuClose(false); dlgClose();
+    tourFrom = backTarget(); closePop(false); closeSide(); menuClose(false); dlgClose(); if (openDlg) return;
     tour.hidden = false; tBk.hidden = false; tour.setAttribute('tabindex', '-1'); tourStep(0);
   }
   function tourEnd(done) {
@@ -760,14 +912,15 @@
     if ((b = t.closest('[data-undo]'))) { var lab = b.getAttribute('data-undo'); menuClose(menu.contains(b)); toast(lab, function () { toast('Пауза отменена, проверки идут'); }); return; }
     if ((b = t.closest('[data-create]'))) { var ui = $('[data-url]'); if (!urlCheck(ui)) { ui.focus(); return; } busy(b, true); setTimeout(function () { busy(b, false); pickCount(); if (!$$('[data-pick]:checked').length) return; toast('Создано мониторов: ' + $('[data-pick-n2]').textContent + '. Первые проверки через минуту'); showView('monitors', '', true, true); }, 900); return; }
     if (t.closest('[data-sel-all], [data-sel-none]')) { var on = !!t.closest('[data-sel-all]'); $$('.view[data-v="monitors"] .mr:not([hidden]) [data-sel]').forEach(function (c) { c.checked = on; }); selCount(); return; }
-    if (wgClick(t) || pushClick(t) || ibxClick(t) || cxClick(t)) return;
+    if (sheetClick(t) || wgClick(t) || pushClick(t) || ibxClick(t) || cxClick(t)) return;
     if ((b = t.closest('[data-focus]'))) { var fe = document.getElementById(b.getAttribute('data-focus')); if (fe) { fe.scrollIntoView({ block: 'center' }); fe.focus(); } return; }
     var lk = t.closest('[data-min].is-locked');
     if (lk && !t.closest('a[data-go]')) { e.preventDefault(); paywall(t.closest('[data-min]')); return; }
+    if ((b = t.closest('[data-sheet]'))) { e.preventDefault(); sheetOpen(b.getAttribute('data-sheet'), b); return; }
     var b;
     if ((b = t.closest('[data-go]'))) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault(); closePop(false); closeSide(); dlgClose();
+      e.preventDefault(); closePop(false); closeSide(); dlgClose(); if (openDlg) return; /* форма с данными спросила, закрывать ли */
       var op = b.getAttribute('data-open');
       showView(b.getAttribute('data-go'), b.getAttribute('data-p') || '', true, true, op ? op.split('-').pop() : ''); return;
     }
@@ -856,6 +1009,7 @@
   if (flt) flt.addEventListener('input', monFilter);
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
+    if (f.matches('[data-sheet-form]')) { sheetSubmit(f); return; }
     if (f.matches('[data-demo-add]')) { showView('add', '', true, true); return; }
     if (f.matches('[data-demo-ask]')) { toast('Демо: ответ AI показан ниже как пример'); return; }
     if (f.matches('[data-demo-comment]')) { toast('Демо: комментарий добавлен в хронологию'); return; }
@@ -886,7 +1040,7 @@
       else if (g.length && !e.shiftKey && document.activeElement === g[g.length - 1]) { e.preventDefault(); g[0].focus(); }
     }
     if (e.key === 'Tab' && openDlg) {
-      var f = $$('input,button,a[href],select', openDlg).filter(function (x) { return x.offsetParent !== null; });
+      var f = $$('input,button,a[href],select,textarea', openDlg).filter(function (x) { return x.offsetParent !== null && !(x.type === 'radio' && !x.checked); });
       if (!f.length) return;
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
