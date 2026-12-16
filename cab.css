@@ -824,7 +824,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .sheet__leave{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(3px);animation:leave-fade .16s ease-out}
 .sheet__leave[hidden]{display:none}
 .sheet__lc{width:min(400px,100%);padding:24px;border:1px solid var(--warn-line);border-radius:var(--r-base);background:var(--surface-2);box-shadow:var(--shadow-modal),0 0 0 4px color-mix(in srgb,var(--warn) 14%,transparent);animation:leave-in .32s cubic-bezier(.2,.8,.2,1)}
-.sheet__lc.is-shake{animation:leave-shake .36s ease-in-out}
+
 .sheet__li{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;border-radius:50%;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .sheet__li .ico{width:22px;height:22px}
 .sheet__lc h3{margin:0 0 8px;font-size:1.125rem;line-height:1.35}
@@ -835,7 +835,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
 .sheet__lk kbd,.cm__k kbd{display:inline-block;padding:0 6px;border:1px solid var(--border-3);border-radius:4px;background:var(--surface-3);color:var(--text-2);font-family:var(--mono);font-size:.75rem;line-height:1.5}
 @keyframes leave-fade{from{opacity:0}}
 @keyframes leave-in{from{opacity:0;transform:translateY(12px) scale(.96)}}
-@keyframes leave-shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
 /* итог неудачной отправки: сколько полей исправить */
 .sheet__sum{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;padding:12px 16px;border:1px solid var(--danger-line);border-radius:var(--r-sm);background:var(--danger-bg);color:var(--text);font-size:.875rem;line-height:1.5}
 .sheet__sum[hidden]{display:none}
@@ -855,7 +855,7 @@ label.kit__c{flex-direction:row;align-items:center;gap:8px}
   .chks{grid-template-columns:minmax(0,1fr)}
 }
 @keyframes sheet-up{from{opacity:0;transform:translateY(32px)}}
-@media (prefers-reduced-motion:reduce){.sheet,.sheet__leave,.sheet__lc,.sheet__lc.is-shake{animation:none}.tbl tbody tr.is-new.is-new>td{animation:none;background:color-mix(in srgb,var(--primary) 12%,transparent)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet__leave,.sheet__lc{animation:none}.tbl tbody tr.is-new.is-new>td{animation:none;background:color-mix(in srgb,var(--primary) 12%,transparent)}}
 
 /* ── читаемость: заголовок карточки отделен от содержимого, шапка таблицы — полосой, строка подсвечивается под указателем ── */
 .card:not(.card--tbl)>.card__h{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border)}
@@ -895,7 +895,7 @@ textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
 .saved.is-dirty{color:var(--warn)}
 .saved.is-dirty .ico{color:var(--warn)}
 .card__f:has(.saved){display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.cm__f{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.cm{margin-top:12px}.cm__f{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
 .cm__k{color:var(--muted);font-size:.8125rem}
 .tl li.is-new{animation:row-new 5s ease-out;border-radius:var(--r-sm)}
 .fgrid>.fld--wide{grid-column:1/-1}
@@ -934,27 +934,26 @@ textarea.inp[rows="5"],textarea.inp[rows="6"]{min-height:calc(5lh + 18px)}
 .cab .u13{font-size:1rem;margin-bottom:12px}
 .cab .u14{margin-top:8px}
 .cab .u15{gap:8px}
-.cab .u16{margin-top:12px}
-.cab .u17{width:16%}
-.cab .u18{margin-top:0}
-.cab .u19{padding:0}
-.cab .u20{padding:16px 16px 0}
-.cab .u21{border:0;margin-top:8px}
-.cab .u22{padding:0 16px 16px}
-.cab .u23{margin-top:16px}
-.cab .u24{width:0%}
-.cab .u25{width:50%}
-.cab .u26{width:71%}
-.cab .u27{width:26%}
-.cab .u28{width:38%}
-.cab .u29{width:34%}
-.cab .u30{width:21%}
-.cab .u31{width:7%}
-.cab .u32{width:9%}
-.cab .u33{width:14%}
-.cab .u34{width:46%}
-.cab .u35{background:var(--warn)}
-.cab .u36{background:var(--accent)}
-.cab .u37{border:0;margin:0}
-.cab .u38{margin-left:auto}
+.cab .u16{width:16%}
+.cab .u17{margin-top:0}
+.cab .u18{padding:0}
+.cab .u19{padding:16px 16px 0}
+.cab .u20{border:0;margin-top:8px}
+.cab .u21{padding:0 16px 16px}
+.cab .u22{margin-top:16px}
+.cab .u23{width:0%}
+.cab .u24{width:50%}
+.cab .u25{width:71%}
+.cab .u26{width:26%}
+.cab .u27{width:38%}
+.cab .u28{width:34%}
+.cab .u29{width:21%}
+.cab .u30{width:7%}
+.cab .u31{width:9%}
+.cab .u32{width:14%}
+.cab .u33{width:46%}
+.cab .u34{background:var(--warn)}
+.cab .u35{background:var(--accent)}
+.cab .u36{border:0;margin:0}
+.cab .u37{margin-left:auto}
 /* конец служебных классов */

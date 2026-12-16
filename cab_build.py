@@ -316,7 +316,7 @@ def mon_row(i, m, sel=False, box=True):
     cb = (f'<span role="cell"><input class="chk" type="checkbox" aria-label="Выбрать {e(name)}, {e(typ)}" data-sel{" checked" if sel else ""}></span>'
           if box else '')
     tg = MON_TAGS.get(i, ()) if box else ()
-    return (f'<div class="mr{" mr--paused" if st == "pz" else ""}{"" if box else " mr--o"}" role="row" data-st="{st}" data-tags="{e(",".join(tg))}">'
+    return (f'<div class="mr{" mr--paused" if st == "pz" else ""}{"" if box else " mr--o"}" role="row" data-st="{st}" data-tags="{e(",".join(tg))}" data-mon="{e(name)} — {e(typ)}">'
             f'{cb}'
             f'<span class="mr__n" role="cell"><a href="{href}" data-go="monitor">{e(name)}</a><span>{e(typ)} · {e(g)}<span class="tags" data-tags-of>{"".join(tag_chip(t) for t in tg)}</span></span></span>'
             f'<span class="mr__s" role="cell"><span class="st {tc}"><span class="dot {dot}"></span>{e(line.split(":")[0])}</span>'
@@ -606,7 +606,7 @@ def v_monitors():
   <div class="seg" role="group" aria-label="Фильтр по состоянию" data-st-filter>{filt}</div>
   {sel(["Все типы", "HTTP", "API", "SSL", "Домен", "DNS", "Ping", "Порт", "Cron"], "Тип монитора")}<select class="sel" aria-label="Тег" data-tag-filter><option value="" selected>Все теги</option><optgroup label="Общие, для всех сайтов"><option>критично</option><option>ночь</option></optgroup><optgroup label="Сайт shop-romashka.ru"><option>магазин</option><option>оплата</option></optgroup></select>{btn("Теги", "btn--sec", "tag", 'data-focus="tags-card"')}
   <div class="seg" role="group" aria-label="Вид списка" data-mview><button type="button" data-m="groups" aria-pressed="true">Группы</button><button type="button" data-m="list" aria-pressed="false">Список</button></div></div>
-<div class="bulk" data-bulk hidden><b><span data-bulk-n>0</span> выбрано</b><button type="button" class="lnk" data-sel-all>Выбрать все</button><button type="button" class="lnk" data-sel-none>Снять</button>{btn("Проверить сейчас", "btn--sec btn--sm", "refresh-cw")}{btn("Пауза", "btn--sec btn--sm", "pause")}{btn("Плановые работы", "btn--sec btn--sm", "calendar")}{btn("Каналы уведомлений", "btn--sec btn--sm", "bell")}{btn("Назначить тег", "btn--sec btn--sm", "tag", 'data-sheet="tagset"')}{btn("Удалить", "btn--danger btn--sm", "x", 'data-confirm="bulk"')}</div>
+<div class="bulk" data-bulk hidden><b><span data-bulk-n>0</span> выбрано</b><button type="button" class="lnk" data-sel-none>Снять выбор</button>{btn("Проверить сейчас", "btn--sec btn--sm", "refresh-cw")}{btn("Пауза", "btn--sec btn--sm", "pause")}{btn("Плановые работы", "btn--sec btn--sm", "calendar")}{btn("Каналы уведомлений", "btn--sec btn--sm", "bell")}{btn("Назначить тег", "btn--sec btn--sm", "tag", 'data-sheet="tagset"')}{btn("Удалить", "btn--danger btn--sm", "x", 'data-confirm="bulk"')}</div>
 {hint("mon-bulk", "Несколько мониторов сразу.", "Отметьте строки, чтобы поставить на паузу, включить плановые работы или сменить каналы. Shift+клик отмечает подряд. Меню «…» в строке — действия с одним монитором.")}
 <div class="mrs">{mr_head()}{groups_html()}</div>
 {tags_card}
@@ -722,7 +722,7 @@ def v_incidents():
                 btn("Комментарий", "btn--sec", "message-circle", 'data-focus="cm"') + btn("Эскалировать", "btn--sec", "users", 'data-min="pro" data-why="Эскалация по цепочке: Telegram, через 10 минут почта и звонок дежурному"') + btn("Закрыть", "btn--primary", "check"), crumb=go("incidents", "Инциденты", "") + " / открытые 1")}
 {tabs_open("inc", "Инциденты", inc_tabs())}<div class="istat"><span class="mut">Статус для команды и статус-страницы:</span><div class="seg" role="group" aria-label="Статус инцидента">{''.join(f'<button type="button" aria-pressed="{str(i == 1).lower()}">{t}</button>' for i, t in enumerate(["Принял", "Разбираюсь", "Причина ясна", "Наблюдаю"]))}</div></div>
 <div class="grid g-main"><div class="card"><div class="card__h"><h2>Хронология</h2>{new()}</div><ol class="tl">{items}</ol>
-  <form class="fld cm" style="margin-top:12px" data-demo-comment novalidate><label class="sr-only" for="cm">Комментарий к инциденту</label><textarea class="inp" id="cm" rows="2" aria-describedby="cm-e cm-k" placeholder="Комментарий для команды, появится в хронологии"></textarea><p class="fld__e" id="cm-e"><span></span></p><div class="cm__f"><button type="submit" class="btn btn--sec btn--sm">{ico("send")}Добавить в хронологию</button><span class="cm__k" id="cm-k"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — отправить</span></div></form></div>
+  <form class="fld cm" data-demo-comment novalidate><label class="sr-only" for="cm">Комментарий к инциденту</label><textarea class="inp" id="cm" rows="2" aria-describedby="cm-e cm-k" placeholder="Комментарий для команды, появится в хронологии"></textarea><p class="fld__e" id="cm-e" aria-live="polite"><span></span></p><div class="cm__f"><button type="submit" class="btn btn--sec btn--sm">{ico("send")}Добавить в хронологию</button><span class="cm__k" id="cm-k"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — отправить</span></div></form></div>
 <div class="stack">
   <div class="card"><div class="card__h"><h2>Кто реагирует</h2>{new()}</div>
     <ul class="att"><li><span class="av">А</span><span class="att__t"><b>Анна</b><span>подтвердила в 14:09, в Telegram</span></span></li>

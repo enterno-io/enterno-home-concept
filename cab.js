@@ -155,7 +155,7 @@
   }
   function sheetOpen(id, from) {
     var d = document.getElementById('sh-' + id); if (!d) return;
-    var f = $('form', d); f.reset(); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
+    var f = $('form', d); f.reset(); $$('textarea', f).forEach(function (t) { t.style.height = ''; }); $$('[data-f]', f).forEach(function (w) { sheetErr(w, ''); }); sheetWhen(f);
     leaveHide($('[data-sheet-leave]', d)); sheetSum(f); pickInit(f); $$('fieldset', f).forEach(pickSync); $('.sheet__b', d).scrollTop = 0;
     sheetFrom = from; sheetSnap = sheetVals(f);
     dlgOpen(d, from);
@@ -163,7 +163,7 @@
   /* окно вопроса: форма под ним приглушена и выключена (inert), фокус на «Остаться» */
   function leaveShow(lv) {
     var f = lv.closest('form'); $$('.sheet__h,.sheet__b,.sheet__ft', f).forEach(function (x) { x.inert = true; });
-    lv.hidden = false; var c = $('.sheet__lc', lv); c.classList.remove('is-shake'); $('[data-sheet-stay]', lv).focus();
+    lv.hidden = false; $('[data-sheet-stay]', lv).focus();
   }
   function leaveHide(lv) { lv.hidden = true; $$('.sheet__h,.sheet__b,.sheet__ft', lv.closest('form')).forEach(function (x) { x.inert = false; }); }
   /* итог неудачной отправки над полями: сколько исправить */
@@ -194,6 +194,11 @@
       n = lines(ctl.value).length;
       if (n < +m[1]) return 'Нужно минимум ' + m[1] + ', сейчас ' + n + '. Добавьте еще ' + (m[1] - n);
       if (n > +m[2]) return 'Не больше ' + m[2] + ', сейчас ' + n + '. Уберите лишние ' + (n - m[2]);
+    }
+    if (rule === 'tagname') {
+      if (/,/.test(v)) return 'Без запятых: запятая разделяет теги у монитора';
+      if (v.length > 24) return 'Не длиннее 24 символов, сейчас ' + v.length;
+      if ($$('[data-tag-filter] option').some(function (o) { return o.value && o.textContent.trim().toLowerCase() === v.toLowerCase(); })) return 'Тег «' + v + '» уже есть: поставьте его через «Назначить тег» или назовите новый иначе';
     }
     if ((rule === 'inn' || rule === 'kpp') && /\D/.test(v)) return 'Только цифры, без пробелов и букв';
     if (rule === 'inn' && !/^\d{10}(\d{2})?$/.test(v)) return 'ИНН — 10 цифр у организации или 12 у ИП, сейчас ' + v.replace(/\D/g, '').length + ' ' + plural(v.replace(/\D/g, '').length, ['цифра', 'цифры', 'цифр']);
@@ -1054,7 +1059,8 @@
       var ol = $('ol.tl', f.closest('.card')), li = document.createElement('li');
       li.className = 'is-new'; li.innerHTML = '<span class="tl__tm">' + hhmm() + '</span><div class="tl__b"><b>Вы: «' + esc(v) + '»</b><small>Комментарий, видно команде</small></div>';
       if (ol) { ol.appendChild(li); li.scrollIntoView({ block: 'nearest' }); setTimeout(function () { li.classList.remove('is-new'); }, 5200); }
-      ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); toast('Комментарий добавлен в хронологию');
+      if (ta.value.trim() === v) { ta.value = ''; ta.style.height = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      ta.focus(); toast('Комментарий добавлен в хронологию');
     }, 600);
   }
   document.addEventListener('keydown', function (e) {
@@ -1066,12 +1072,14 @@
     var sb = $('[type="submit"]', f), st = $('.saved', f); if (!sb) return;
     if (!st) { st = document.createElement('span'); st.className = 'saved'; st.setAttribute('role', 'status'); sb.parentNode.appendChild(st); }
     st.classList.toggle('is-dirty', dirty); f.classList.toggle('is-dirty', dirty);
-    st.innerHTML = dirty ? svg('alert-triangle') + 'Есть несохраненные изменения' : svg('circle-check') + 'Сохранено в ' + hhmm();
+    var at = f.getAttribute('data-saved-at');
+    if (!dirty && !at) { st.remove(); return; } /* правку откатили, а сохранений еще не было: отмечать нечего */
+    st.innerHTML = dirty ? svg('alert-triangle') + 'Есть несохраненные изменения' : svg('circle-check') + 'Сохранено в ' + at;
   }
   function saveSubmit(f) {
     var sb = $('[type="submit"]', f); if (!sb || sb.getAttribute('aria-busy')) return;
     busy(sb, true);
-    setTimeout(function () { busy(sb, false); toast(f.getAttribute('data-demo-save') || 'Сохранено'); f.setAttribute('data-snap', sheetVals(f)); saveMark(f, false); }, 900);
+    setTimeout(function () { busy(sb, false); toast(f.getAttribute('data-demo-save') || 'Сохранено'); f.setAttribute('data-snap', sheetVals(f)); f.setAttribute('data-saved-at', hhmm()); saveMark(f, false); }, 900);
   }
   document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('form[data-demo-save]'); if (f) saveMark(f, sheetVals(f) !== f.getAttribute('data-snap')); });
   document.addEventListener('change', function (e) { var f = e.target.closest && e.target.closest('form[data-demo-save]'); if (f) saveMark(f, sheetVals(f) !== f.getAttribute('data-snap')); });
@@ -1158,25 +1166,57 @@
   if (flt) flt.addEventListener('input', monFilter);
   if ($('[data-tag-filter]')) $('[data-tag-filter]').addEventListener('change', monFilter);
   /* теги: новый тег попадает в фильтр и в «Назначить тег», назначение меняет ярлыки у отмеченных мониторов */
+  var TAGC = Object.create(null), TSITE = Object.create(null);
+  TAGC['критично'] = 'dn'; TAGC['ночь'] = 'ac'; TAGC['магазин'] = 'pr'; TAGC['оплата'] = 'wr';
+  TSITE['магазин'] = TSITE['оплата'] = 'shop-romashka.ru';
+  /* тег сайта ставится только мониторам этого сайта: адрес монитора — сам сайт или его поддомен */
+  function tagFits(r, t) {
+    var s = TSITE[t]; if (!s) return true;
+    var h = (r.getAttribute('data-mon') || '').split(' — ')[0].split(':')[0].toLowerCase();
+    return h === s || h.slice(-(s.length + 1)) === '.' + s;
+  }
+  function tagRow(r, t, on) {
+    var tg = (r.getAttribute('data-tags') || '').split(',').filter(Boolean), at = tg.indexOf(t);
+    if (!on && at >= 0) tg.splice(at, 1); else if (on && at < 0) tg.push(t); else return;
+    r.setAttribute('data-tags', tg.join(','));
+    $('[data-tags-of]', r).innerHTML = tg.map(function (x) { return '<span class="tagc tagc--' + (TAGC[x] || 'pr') + '" data-tag="' + esc(x) + '">' + esc(x) + '</span>'; }).join('');
+    r.classList.add('is-new'); setTimeout(function () { r.classList.remove('is-new'); }, 2600);
+  }
+  /* «Мониторов» в карточке «Теги» — по фактическим ярлыкам в списке */
+  function tagCounts() {
+    var rows = $$('.view[data-v="monitors"] .mr[data-tags]');
+    $$('#tags-card tbody tr').forEach(function (tr) {
+      var c = $('.tagc', tr), td = tr.children[2]; if (!c || !td) return;
+      var t = c.textContent.trim();
+      td.textContent = rows.filter(function (r) { return (',' + r.getAttribute('data-tags') + ',').indexOf(',' + t + ',') >= 0; }).length;
+    });
+  }
+  function tagSkipped(t, n) { if (n) toast('«' + t + '» — тег сайта ' + TSITE[t] + ': ' + n + ' ' + plural(n, ['монитору', 'мониторам', 'мониторам']) + ' других сайтов не поставлен'); }
+  /* теги: новый тег попадает в фильтр и в «Назначить тег», назначение меняет ярлыки у мониторов */
   function tagAfter(id, o) {
+    var skip = 0, t;
     if (id === 'sh-tag' && o.name) {
+      t = o.name;
       var tf = $('[data-tag-filter]'), lab = o.site ? 'Сайт ' + o.site : 'Общие, для всех сайтов', g = $$('optgroup', tf).filter(function (x) { return x.label === lab; })[0];
       if (!g) { g = document.createElement('optgroup'); g.label = lab; tf.appendChild(g); }
-      var op = document.createElement('option'); op.textContent = o.name; g.appendChild(op);
-      var ts = $('#sh-tagset select'); if (ts) { var o2 = document.createElement('option'); o2.textContent = o.name; ts.appendChild(o2); }
-      TAGC[o.name] = TR.tagc(o.color);
-    }
-    if (id === 'sh-tagset' && o.tag) {
-      $$('.view[data-v="monitors"] .mr [data-sel]:checked').forEach(function (c) {
-        var r = c.closest('.mr'), tg = (r.getAttribute('data-tags') || '').split(',').filter(Boolean), at = tg.indexOf(o.tag);
-        if (o.act === 'Снять' && at >= 0) tg.splice(at, 1); else if (o.act !== 'Снять' && at < 0) tg.push(o.tag);
-        r.setAttribute('data-tags', tg.join(','));
-        $('[data-tags-of]', r).innerHTML = tg.map(function (t) { return '<span class="tagc tagc--' + (TAGC[t] || 'pr') + '" data-tag="' + esc(t) + '">' + esc(t) + '</span>'; }).join('');
-        r.classList.add('is-new'); setTimeout(function () { r.classList.remove('is-new'); }, 2600);
+      var op = document.createElement('option'); op.textContent = t; g.appendChild(op);
+      var ts = $('#sh-tagset select'); if (ts) { var o2 = document.createElement('option'); o2.textContent = t; ts.appendChild(o2); }
+      TAGC[t] = TR.tagc(o.color); if (o.site) TSITE[t] = o.site;
+      (o.mons || []).forEach(function (m) {
+        var r = $$('.view[data-v="monitors"] .mr[data-mon]').filter(function (x) { return x.getAttribute('data-mon') === m; })[0];
+        if (!r) return; if (tagFits(r, t)) tagRow(r, t, true); else skip++;
       });
     }
+    if (id === 'sh-tagset' && o.tag) {
+      t = o.tag;
+      $$('.view[data-v="monitors"] .mr [data-sel]:checked').forEach(function (c) {
+        var r = c.closest('.mr');
+        if (o.act === 'Снять') tagRow(r, t, false); else if (tagFits(r, t)) tagRow(r, t, true); else skip++;
+      });
+      monFilter(); /* при фильтре по этому тегу строки, где его сняли, уходят из списка */
+    }
+    if (t) { tagCounts(); tagSkipped(t, skip); }
   }
-  var TAGC = { 'критично': 'dn', 'ночь': 'ac', 'магазин': 'pr', 'оплата': 'wr' };
   document.addEventListener('submit', function (e) {
     var f = e.target; e.preventDefault();
     if (f.matches('[data-sheet-form]')) { sheetSubmit(f); return; }
