@@ -1,10 +1,12 @@
-/* Концепт /ssl: переключатель состояний (кто смотрит × экран) и демо-действия без запросов к enterno.io. */
+/* Концепт /ssl и остальных инструментов: переключатель состояний (кто смотрит × экран) и демо-действия без запросов к enterno.io. */
 (function () {
   'use strict';
   var body = document.body;
   var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'progress', 'result', 'error'];
   var planBtn = document.querySelector('.stw [data-st="plan"]');
   var input = document.getElementById('chk-url');
+  /* data-tool и data-mon — какой инструмент на странице; без них это /ssl */
+  var tool = body.getAttribute('data-tool') || 'ssl', mon = body.getAttribute('data-mon') || tool;
   var host = (document.documentElement.lang === 'ru') ? 'example.ru' : 'example.com';
   var lastView = null;
 
@@ -55,7 +57,7 @@
     return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(hn) && hn.length <= 253 ? hn : '';
   }
   /* register.php проверяет m через validateUrl(), ей нужна схема — поэтому https://домен; метки как в _tool-result-cta.php */
-  var UTM = [['utm_source', 'tool_ssl'], ['utm_medium', 'internal'], ['utm_campaign', 'save_track']];
+  var UTM = [['utm_source', 'tool_' + tool], ['utm_medium', 'internal'], ['utm_campaign', 'save_track']];
   var hint = document.querySelector('#chk-hint a');
   var hintHref = hint ? hint.getAttribute('href') : '';
   function syncDomain() {
@@ -73,7 +75,7 @@
     if (!guest) {
       u2.pathname = u2.pathname.replace(/\/register$/, '/monitors');
       u2.search = '';
-      u2.searchParams.set('add', '1'); u2.searchParams.set('type', 'ssl');
+      u2.searchParams.set('add', '1'); u2.searchParams.set('type', mon);
       if (h) u2.searchParams.set('url', h);
     } else if (h) { u2.searchParams.set('m', 'https://' + h); }
     if (h || !guest) UTM.forEach(function (kv) { u2.searchParams.set(kv[0], kv[1]); });

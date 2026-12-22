@@ -304,6 +304,49 @@ def fin_block(lang):
     return m.group(0)
 
 
+def chans_html(lang):
+    ru = lang == 'ru'
+    chans = ''
+    for key, n_ru, n_en in build.CHANNELS:
+        m = f'<span class="ch__sp">{ico(key[7:], "ico")}</span>' if key.startswith('sprite:') else build.logo(key)
+        chans += f'<li class="ch">{m}<span>{e(n_ru if ru else n_en)}</span></li>'
+    return chans
+
+
+def plan_rows(lang, t, extra=None):
+    """Строки таблицы тарифов: (шапка, тело, кнопки). extra = (название, [4 значения]) — лимит самого инструмента."""
+    H = build.T[lang]
+    L = lambda p: e(H['base'] + p)
+    plans = H['plans']
+    pl_head = '<td></td>' + ''.join(f'<th scope="col"{" class=\"me\"" if k == 2 else ""}>{e(p[0])}' + (f'<span class="sr">, </span><span class="plan__badge">{e(t["pl_pop"])}</span>' if k == 2 else '') + (f'<span class="sr">, </span><span class="plan__mine a-{"free" if k == 0 else "paid"}">{e(ssl_states.S[lang]["mine"])}</span>' if k in (0, 2) else '') + '</th>' for k, p in enumerate(plans))
+    every = [5, 3, 1, 1]
+    hist = [14, 60, 90, 730]
+    rows = [[p[2] for p in plans], [str(p[1]) for p in plans], [t['pl_every'].format(m=m) for m in every],
+            t['pl_vals'][0], [t['pl_hist'].format(d=f'{d:,}'.replace(',', ' ')) for d in hist]] + t['pl_vals'][1:]
+    names = list(t['pl_rows'])
+    if extra:  # строка про сам инструмент — сразу после цены
+        rows.insert(1, extra[1])
+        names.insert(1, extra[0])
+    pl_body = ''
+    for name, vals in zip(names, rows):
+        pl_body += f'<tr><th scope="row">{e(name)}</th>' + ''.join(f'<td{" class=\"me\"" if k == 2 else ""} data-l="{e(plans[k][0])}">{e(v)}</td>' for k, v in enumerate(vals)) + '</tr>'
+    pl_cta = '<tr class="plt__cta"><td></td>' + ''.join(
+        f'<td{" class=\"me\"" if k == 2 else ""} data-l="{e(plans[k][0])}"><a class="btn {"btn--primary" if k == 2 else "btn--ghost"}" href="{L("/register" if k in (0, 2) else "/pricing")}">{e(c)}<span class="sr"> {e(plans[k][0])}</span></a></td>'
+        for k, c in enumerate(t['pl_ctas'])) + '</tr>'
+    return pl_head, pl_body, pl_cta
+
+
+def faq_html(t):
+    return ''.join(f'<details class="faq__i"><summary>{e(q)}{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(a)}</p></details>' for q, a in t['faq'])
+
+
+def rel_html(lang, t, link=None):
+    """link(путь) — куда ведет карточка; по умолчанию на enterno.io."""
+    link = link or (lambda p: build.T[lang]['base'] + p)
+    tools = {it['h']: it for g in build.TOOLS[lang]['groups'] for it in g['items']}
+    return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{ico(tools[h]["i"], "ico ico--sm")}</span><span class="cap__h">{e(tools[h]["t"])}</span><span class="cap__p">{e(tools[h]["d"])}</span></a></li>' for h in t['rel'])
+
+
 def main_html(lang):
     t, H = T[lang], build.T[lang]
     ru = lang == 'ru'
@@ -361,23 +404,8 @@ def main_html(lang):
 
     lad = ''.join(f'<li class="ld{" ld--crit" if int(n) <= 3 else ""}{" ld--end" if n == "0" else ""}"><span class="ld__n">{n}<span class="ld__u">{e(u)}</span></span><span class="ld__dot" aria-hidden="true"></span><span class="ld__t">{e(x)}</span></li>' for n, u, x in t['lad'])
     lad_x = ''.join(f'<li class="ft"><span class="ft__ic">{ico(i)}</span><div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for i, h, p in t['lad_x'])
-    chans = ''
-    for key, n_ru, n_en in build.CHANNELS:
-        m = f'<span class="ch__sp">{ico(key[7:], "ico")}</span>' if key.startswith('sprite:') else build.logo(key)
-        chans += f'<li class="ch">{m}<span>{e(n_ru if ru else n_en)}</span></li>'
-
-    plans = H['plans']
-    pl_head = '<td></td>' + ''.join(f'<th scope="col"{" class=\"me\"" if k == 2 else ""}>{e(p[0])}' + (f'<span class="sr">, </span><span class="plan__badge">{e(t["pl_pop"])}</span>' if k == 2 else '') + (f'<span class="sr">, </span><span class="plan__mine a-{"free" if k == 0 else "paid"}">{e(ssl_states.S[lang]["mine"])}</span>' if k in (0, 2) else '') + '</th>' for k, p in enumerate(plans))
-    every = [5, 3, 1, 1]
-    hist = [14, 60, 90, 730]
-    rows = [[p[2] for p in plans], [str(p[1]) for p in plans], [t['pl_every'].format(m=m) for m in every],
-            t['pl_vals'][0], [t['pl_hist'].format(d=f'{d:,}'.replace(',', ' ')) for d in hist]] + t['pl_vals'][1:]
-    pl_body = ''
-    for name, vals in zip(t['pl_rows'], rows):
-        pl_body += f'<tr><th scope="row">{e(name)}</th>' + ''.join(f'<td{" class=\"me\"" if k == 2 else ""} data-l="{e(plans[k][0])}">{e(v)}</td>' for k, v in enumerate(vals)) + '</tr>'
-    pl_cta = '<tr class="plt__cta"><td></td>' + ''.join(
-        f'<td{" class=\"me\"" if k == 2 else ""} data-l="{e(plans[k][0])}"><a class="btn {"btn--primary" if k == 2 else "btn--ghost"}" href="{L("/register" if k in (0, 2) else "/pricing")}">{e(c)}<span class="sr"> {e(plans[k][0])}</span></a></td>'
-        for k, c in enumerate(t['pl_ctas'])) + '</tr>'
+    chans = chans_html(lang)
+    pl_head, pl_body, pl_cta = plan_rows(lang, t)
 
     er = ''.join(f'<li><a class="cap er spot" href="{L(u)}"><span class="er__c">{e(c)}</span><span class="cap__p">{e(d)}</span></a></li>' for c, d, u in t['er'])
     cost = ''.join(f'<li class="cs"><span class="cs__y">{e(y)}</span><div><h3>{e(h)}</h3><p>{e(d)}</p><a class="srcl" href="{e(u)}" target="_blank" rel="noopener">{e(t["src"])} {e(s)}</a></div></li>' for y, h, d, s, u in t['cost'])
@@ -393,9 +421,8 @@ def main_html(lang):
             cells += c.replace('<td', f'<td data-l="{e(t["cmp_cols"][k + 1])}"', 1)
         cbody += f'<tr><th scope="row">{e(name)}</th>{cells}</tr>'
 
-    faq = ''.join(f'<details class="faq__i"><summary>{e(q)}{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(a)}</p></details>' for q, a in t['faq'])
-    tools = {it['h']: it for g in build.TOOLS[lang]['groups'] for it in g['items']}
-    rel = ''.join(f'<li><a class="cap spot" href="{L(h)}"><span class="cap__ic">{ico(tools[h]["i"], "ico ico--sm")}</span><span class="cap__h">{e(tools[h]["t"])}</span><span class="cap__p">{e(tools[h]["d"])}</span></a></li>' for h in t['rel'])
+    faq = faq_html(t)
+    rel = rel_html(lang, t)
 
     url = base + '/ssl'
     ld = json.dumps({'@context': 'https://schema.org', '@graph': [

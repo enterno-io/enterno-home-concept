@@ -159,16 +159,22 @@ def switcher(lang):
 '''
 
 
-def result_head(lang, L, score, bt=''):
-    s = S[lang]
-    host = 'example.ru' if lang == 'ru' else 'example.com'
+def _host(lang):
+    return 'example.ru' if lang == 'ru' else 'example.com'
+
+
+def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443'):
+    """s, tile, icon, dot, port — для остальных инструментов (tool_build.py); по умолчанию страница SSL."""
+    s = s or S[lang]
+    host = _host(lang) + port
+    tile = tile or f'<p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">{e(score)}</span></p>'
     return f'''  <section class="sec v-res rh" aria-label="{e(s['rh_aria'])}">
     <div class="frame rh__card">
       <div class="rh__top">
-        <p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">{e(score)}</span></p>
+        {tile}
         <div>
-          <p class="rh__host">{ico('lock', 'ico ico--sm')}{host}:443</p>
-          <p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>{e(s['rh_st'])}</p>
+          <p class="rh__host">{ico(icon, 'ico ico--sm')}{host}</p>
+          <p class="sx__st"><span class="dot dot--{dot}" aria-hidden="true"></span>{e(s['rh_st'])}</p>
           <p class="sx__by">{e(s['rh_left'])}. {e(s['rh_meta'])}</p>
         </div>
       </div>
@@ -187,8 +193,10 @@ def result_head(lang, L, score, bt=''):
 '''
 
 
-def result_more(lang, L):
-    s = S[lang]
+def result_more(lang, L, s=None):
+    s = s or S[lang]
+    wt_tag = tag(s) if s.get('watch_prop') else ''
+    ai_tag = tag(s) if s.get('ai_prop') else ''
     lis = ''.join(f'<li>{ico("check", "ico ico--sm")}{e(x)}</li>' for x in s['ai_lock_li'])
     summ = ''.join(f'<li><b>{e(h)}</b> {code(p)}</li>' for h, p in s['ai_sum'])
     spec = ''.join(f'<li><span class="sev sev--{k.lower()}">{k}</span> {e(w)}<br><span class="ai__k">{e(s["fix"])}</span> {code(f)}<br>'
@@ -201,7 +209,7 @@ def result_more(lang, L):
     return f'''  <section class="sec v-res rm" aria-labelledby="ai-h">
     <div class="rm__grid">
       <div class="frame sai">
-        <div class="frame__bar"><h2 id="ai-h" class="rp__h">{ico('sparkles', 'ico ico--sm')}{e(s['ai_h'])}</h2><span class="tag a-paid">{e(s['ai_model'])}</span></div>
+        <div class="frame__bar"><h2 id="ai-h" class="rp__h">{ico('sparkles', 'ico ico--sm')}{e(s['ai_h'])}</h2>{ai_tag}<span class="tag a-paid">{e(s['ai_model'])}</span></div>
         <div class="a-nopaid">
           <p class="ai__p">{e(s['ai_lock_p'])}</p>
           <ul class="ai__lock">{lis}</ul>
@@ -219,7 +227,7 @@ def result_more(lang, L):
       </div>
       <div class="frame wt">
         <div class="a-guest">
-          <h2 class="rp__h">{ico('bell', 'ico ico--sm')}{e(s['w_h'])}</h2>
+          {'<div class="wt__top">' if wt_tag else ''}<h2 class="rp__h">{ico('bell', 'ico ico--sm')}{e(s['w_h'])}</h2>{wt_tag + '</div>' if wt_tag else ''}
           <p class="wt__p">{e(s['w_p'])}</p>
           <form class="wt__f" action="#" data-demo-watch novalidate>
             <label class="wt__l" for="wt-mail">{e(s['w_mail'])}</label>
@@ -251,14 +259,14 @@ def result_more(lang, L):
 '''
 
 
-def progress_block(lang):
-    s = S[lang]
-    host = 'example.ru' if lang == 'ru' else 'example.com'
+def progress_block(lang, s=None, port=':443'):
+    s = s or S[lang]
+    host = _host(lang) + port
     inc = ''.join(f'<li>{e(x)}</li>' for x in s['pg_inc'])
     jumps = ''.join(f'<button type="button" class="prg__j" data-prg-jump="{n}">{n} {e(s["pg_sec"])}</button>' for n in (20, 65))
     return f'''  <section class="sec v-prg prg-st" aria-label="{e(s['pg_aria'])}">
     <div class="frame prg" data-prg data-ph="{e('|'.join(s['pg_ph']))}" data-sec="{e(s['pg_sec'])}">
-      <div class="wt__top"><h2 class="prg__h"><span class="prg__spin" aria-hidden="true"></span>{e(s['pg_h'])} <span class="prg__host">{host}:443</span></h2>{tag(s)}</div>
+      <div class="wt__top"><h2 class="prg__h"><span class="prg__spin" aria-hidden="true"></span>{e(s['pg_h'])} <span class="prg__host">{host}</span></h2>{tag(s)}</div>
       <div class="prg__bar" aria-hidden="true"><span></span></div>
       <p class="prg__st"><span class="prg__ph" role="status">{e(s['pg_ph'][0])}</span><span class="prg__t" aria-hidden="true"></span></p>
       <div class="prg__inc"><p class="prg__l">{e(s['pg_inc_h'])}</p><ul>{inc}</ul></div>
@@ -277,9 +285,9 @@ def progress_block(lang):
 '''
 
 
-def error_block(lang, L):
-    s = S[lang]
-    host = 'example.ru' if lang == 'ru' else 'example.com'
+def error_block(lang, L, s=None):
+    s = s or S[lang]
+    host = _host(lang)
     li = ''.join(f'<li>{ico("check", "ico ico--sm")}<span>{e(x)}' + (f' <a href="{L(u + "?url=" + host)}">{e(a)}</a>' if u else '') + '</span></li>'
                  for x, a, u in s['er_li'])
     return f'''  <section class="sec v-err er-st" aria-labelledby="er-st-h">
