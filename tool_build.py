@@ -11,7 +11,8 @@ from html import escape as e
 import build
 import ssl_build as sb
 import ssl_states as st
-from tool_data import CATALOG, FREE, P, TOOLS, WATCH_NOTE, WF_META
+import tool_more as tm
+from tool_data import CATALOG, P, TOOLS, WATCH_NOTE, WF_META
 
 ico = build.ico
 sm = lambda n: ico(n, 'ico ico--sm')
@@ -63,7 +64,7 @@ def bars(rows, unit=''):
 
 
 def checks(rows):
-    return '<ul class="cks">' + ''.join(f'<li class="ck ck--{"no" if r[0] == "bad" else r[0]}">{sm(CK[r[0]])}<span>{e(r[1])}</span>{f"<b>{e(r[2])}</b>" if len(r) > 2 else ""}</li>' for r in rows) + '</ul>'
+    return '<ul class="cks">' + ''.join(f'<li class="ck ck--{"no" if r[0] == "bad" else r[0]}">{sm(CK[r[0]])}<span>{e(r[1])}{f"<small>{e(r[3])}</small>" if len(r) > 3 else ""}</span>{f"<b>{e(r[2])}</b>" if len(r) > 2 else ""}</li>' for r in rows) + '</ul>'
 
 
 def facts(rows):
@@ -86,6 +87,10 @@ def fixbox(t, s):
     return f'''<div class="fx"><h4>{sm('lightbulb')}{e(h)}</h4><p>{e(p)}</p>
           <div class="code"><pre id="fix-code" tabindex="0">{e(code)}</pre><button class="btn btn--ghost btn--sm code__copy" type="button" data-copy="fix-code" data-done="{e(s['copied'])}" data-fail="{e(s['copy_fail'])}">{sm('copy')}<span>{e(s['copy'])}</span></button></div>
           <p class="fx__note">{e(note)}</p></div>'''
+
+
+def newtag(t):
+    return f'<p class="tag tag--new">{e(t["new"])}</p>'
 
 
 def meth(t, link):
@@ -122,8 +127,7 @@ def film_svg(k):
 
 
 def hero_speed(t, s):
-    fr = ''.join(f'<li class="fm{" fm--lcp" if k == 3 else ""}">{film_svg(k)}<span>{e(tm)} {e(t["sec"])}</span>{"<b>LCP</b>" if k == 3 else ""}</li>' for tm, k in t['film'])
-    return f'<div class="life"><p class="life__h"><span>{e(t["film_h"])}</span></p><ol class="fms" aria-hidden="true">{fr}</ol><p class="sr">{e(t["film_sr"])}</p></div>{checks(t["hero_ck"])}'
+    return f'<div class="life"><p class="life__h"><span>{e(t["film_h"])}</span></p>{film(t)}</div>{checks(t["hero_ck"])}'
 
 
 def hero_whois(t, s):
@@ -150,19 +154,47 @@ def hero_seo(t, s):
 
 # ── отчет ──
 def rep_health(t, s, link):
-    ds = ''.join(f'<details class="ct"{" open" if k == 0 else ""}><summary><span>{e(n)}</span><b>{g}/{m}</b>{ico("chevron-down", "ico ico--sm chev")}{bar(g / m * 100, tone(g, m))}</summary>{checks(t["checks"][k])}</details>' for k, (n, g, m) in enumerate(t['cats']))
+    ds = ''.join(f'<details class="ct"{" open" if k == 0 else ""}><summary><span>{e(n)}</span><b>{g}/{m}</b>{ico("chevron-down", "ico ico--sm chev")}{bar(g / m * 100, tone(g, m))}</summary>{checks(t["checks"][k])}{f'<a class="ct__a" href="{e(link(t["cat_l"][k][0]))}">{e(t["cat_l"][k][1])}</a>' if t["cat_l"][k] else ""}</details>' for k, (n, g, m) in enumerate(t['cats']))
     return f'<div class="frame">{ds}{meth(t, link)}</div>', frame(t['side_h'], facts(t['facts'])) + fixbox(t, s)
 
 
 def rep_security(t, s, link):
     rows = [(f'<code>{e(a)}</code>', e(b)) for a, b in t['att']]
-    return f'<div class="frame">{bars(t["cats"], "%")}{fixbox(t, s)}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>'
+    return f'<div class="frame">{bars(t["cats"], "%")}{fixbox(t, s)}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>', expo_html(t)
+
+
+def expo_html(t):
+    c = t['expo']
+    seg = ''.join(f'<label class="tseg"><input type="radio" name="xf" value="{k}"{" checked" if not k else ""}><span>{e(x[0])}</span></label>' for k, x in enumerate(c['items']))
+    pan = ''.join(f'<div class="xf__p xf--{k}"{" hidden" if n else ""}>{sm(CK[k])}<div><h4>{e(h)}</h4><p>{e(p)}</p></div></div>' for n, (_, h, p, k) in enumerate(c['items']))
+    return f'''<div class="frame xf" data-expo><div class="xf__h"><div><h3 class="rp__h">{e(c['h'])}</h3><p class="rp__conn">{e(c['p'])}</p></div><button class="btn btn--primary" type="button" aria-expanded="false" aria-controls="xf-r" data-xf>{sm('file-code')}<span>{e(c['btn'])}</span></button></div>
+      <div id="xf-r" hidden><fieldset class="segs"><legend>{e(c['l'])}</legend>{seg}</fieldset><div aria-live="polite">{pan}</div></div></div>'''
 
 
 def rep_dns(t, s, link):
     rows = [(f'<b class="zt">{e(a)}</b>', f'<code>{e(v)}</code>', f'<span title="{e(n)}">{e(h)}</span>', e(w)) for a, v, n, h, w in t['recs']]
     chain = ''.join(f'<li class="cn{" cn--leaf" if k else ""}"><span class="cn__n">{e(n)}</span><span class="cn__d">{e(d)}</span></li>' for n, d, k in t['chain'])
-    return table(t['rep_h'], t['cols'], rows, 'zn') + fixbox(t, s), frame(t['chain_h'], f'<ol class="cns">{chain}</ol>') + frame(t['side_h'], facts(t['facts']))
+    return table(t['rep_h'], t['cols'], rows, 'zn'), frame(t['chain_h'], f'<ol class="cns">{chain}</ol>') + frame(t['side_h'], facts(t['facts'])), f'<div class="fxw">{fixbox(t, s)}</div>' + seen_html(t)
+
+
+def seen_html(t):
+    c = t['seen']
+    now = ''.join(f'<div><dt>{e(a)}</dt><dd><code>{e(v)}</code><span>{e(n)}</span></dd></div>' for a, v, n in c['now'])
+    li = ''.join(f'<li{" class=is-on" if on else ""}>{sm("arrow-right" if on else "minus")}<p><b>{e(h)}</b> {e(p)}</p></li>' for h, p, on in c['li'])
+    return f'<div class="frame seen"><div>{newtag(t)}<h3 class="rp__h">{e(c["h"])}</h3><p class="rp__conn">{e(c["p"])}</p><dl>{now}</dl></div><ul>{li}</ul></div>'
+
+
+def film(t, cls=''):
+    fr = ''.join(f'<li class="fm{" fm--lcp" if k == 3 else ""}">{film_svg(k)}<span>{e(tm)} {e(t["sec"])}</span>{"<b>LCP</b>" if k == 3 else ""}</li>' for tm, k in t['film'])
+    return f'<ol class="fms {cls}" aria-hidden="true">{fr}</ol><p class="sr">{e(t["film_sr"])}</p>'
+
+
+def fall_html(t):
+    c, mx = t['fall'], 4.5
+    n = lambda v: f'{v:.1f}'.replace('.', ',') if t['ru'] else f'{v:.1f}'
+    rows = [(f'<code>{e(f)}</code>', f'<svg class="wf wf--{k}" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="wf__t" width="100" height="8"/><rect class="wf__b" x="{a / mx * 100:.1f}" width="{(z - a) / mx * 100:.1f}" height="8"/></svg><span class="sr">{n(a)}–{n(z)} {e(t["sec"])}</span>', f'{n(a)}–{n(z)} {e(t["sec"])}', e(d)) for f, a, z, k, d in c['rows']]
+    fl = ''.join(f'<li>{e(a)} <b>{v}</b></li>' for a, v in c['flt'])
+    return f'<div class="frame wfl"><h3 class="rp__h">{e(c["h"])}</h3><p class="rp__conn">{e(c["p"])}</p><ul class="wfl__f">{fl}</ul>{table(c["h"], c["cols"], rows, "wft")}<p class="fair">{sm("lightbulb")}<span>{e(c["end"])}</span></p></div>'
 
 
 def rep_speed(t, s, link):
@@ -174,12 +206,20 @@ def rep_speed(t, s, link):
         out += f'<li class="sc"><p><b>{e(n)}</b> <span>{e(d)}</span></p><p class="sc__v sc__v--{z}">{e(v)} <span>{e(word)}</span></p><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="z-ok" width="39.5" height="6"/><rect class="z-warn" x="40.5" width="34" height="6"/><rect class="z-bad" x="75.5" width="24.5" height="6"/><rect class="z-now" x="{pos - .5:.1f}" width="1" height="6"/></svg></li>'
     f = ''.join(f'<li class="fd fd--{k}"><b>{e(v)}</b><span>{e(n)}</span></li>' for n, v, k in t['field'])
     w = '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, "info")}</li>' for n, p, v in t['weight']) + '</ul>'
-    return f'<div class="frame"><ul class="scs">{out}</ul>{fixbox(t, s)}</div>', frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>') + frame(t['weight_h'], w)
+    return f'<div class="frame"><ul class="scs">{out}</ul>{fixbox(t, s)}</div>', frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>') + frame(t['weight_h'], w), fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
 
 
 def rep_whois(t, s, link):
     stt = '<ul class="at">' + ''.join(f'<li><code>{e(a)}</code><p>{e(b)}</p></li>' for a, b in t['stat']) + '</ul>'
-    return f'<div class="frame">{facts(t["facts"])}</div>', frame(t['stat_h'], stt) + f'<details class="frame ct raw"><summary><span>{e(t["raw_h"])}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div class="code"><pre tabindex="0">{e(t["raw"])}</pre></div></details>'
+    return f'<div class="frame">{facts(t["facts"])}<p class="rp__conn">{e(t["facts_p"])}</p></div>', frame(t['stat_h'], stt) + f'<details class="frame ct raw"><summary><span>{e(t["raw_h"])}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div class="code"><pre tabindex="0">{e(t["raw"])}</pre></div></details>', deps_html(t, s, link)
+
+
+def deps_html(t, s, link):
+    c = t['deps']
+    rows = [(f'<code>{e(a)}</code>', e(w), f'<span class="dp dp--{k}">{sm(CK[k])}{e(d)}</span>', e(p)) for a, w, d, p, k in c['rows']]
+    return f'''<div class="frame deps">{newtag(t)}<h3 class="rp__h">{e(c['h'])}</h3><p class="rp__conn">{e(c['p'])}</p><p class="deps__s">{e(c['sum'])}</p>{table(c['h'], c['cols'], rows, 'dpt')}
+      <div class="deps__m"><h4>{e(c['msg_h'])}</h4><div class="code"><pre id="dp-msg" tabindex="0">{e(c['msg'])}</pre></div><p class="ctas">{copybtn('dp-msg', s, 'btn--ghost btn--sm')}<a class="tw__a" href="{e(link('/dns'))}?url={t['host']}">{e(c['link'])}</a></p></div>
+      <p class="pl__note">{e(c['ex'])} {e(c['note'])}</p></div>'''
 
 
 def uses(t, ok, live=False):
@@ -189,7 +229,7 @@ def uses(t, ok, live=False):
 def rep_ping(t, s, link):
     ss = '<dl class="sts">' + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in t['stats']) + '</dl>'
     pt = '<ul class="pls">' + ''.join(f'<li class="pl pl--{"on" if o else "shut"}">{sm("check" if o else "lock")}{n} {e(d)}<span class="sr">: {e(t["open"] if o else t["closed"])}</span></li>' for n, d, o in t['ports']) + '</ul>'
-    return f'<div class="frame">{ss}</div>' + frame(t['port_h'], pt + f'<p class="rp__conn">{e(t["port_p"])}</p>'), frame(t['use_h'], uses(t, ('voip', 'video', 'game', 'web')))
+    return f'<div class="frame">{hero_ping(t, s)}{ss}</div>' + frame(t['port_h'], pt + f'<p class="rp__conn">{e(t["port_p"])}</p>'), frame(t['use_h'], uses(t, ('voip', 'video', 'game', 'web')))
 
 
 def rep_seo(t, s, link):
@@ -198,30 +238,48 @@ def rep_seo(t, s, link):
 
 
 # ── главный раздел: у каждого инструмента свой ──
+def copybtn(i, s, cls='btn--primary', dis=False):
+    return f'<button class="btn {cls}" type="button" data-copy="{i}" data-done="{e(s["copied"])}" data-fail="{e(s["copy_fail"])}"{" disabled" if dis else ""}>{sm("copy")}<span>{e(s["copy"])}</span></button>'
+
+
+def brief(c, s, i, h, p, empty, data=''):
+    """Готовый текст с кнопкой копирования. Собирает toolx.js, пока ничего не отмечено — подсказка."""
+    return f'<div class="frame tbr" data-brief{data} data-empty="{e(empty)}"><div class="tbr__h"><div><h3>{e(h)}</h3><p>{e(p)}</p></div>{copybtn(i, s, dis=True)}</div><div class="code"><pre id="{i}" tabindex="0">{e(empty)}</pre></div></div>'
+
+
 def sig_health(t, s):
     c = t['calc_l']
-    li = ''.join(f'<li><label class="tk"><input type="checkbox" value="{n}"><span><b>{e(h)}</b><small>{e(d)}</small></span><i>+{n}</i></label></li>' for n, h, d in t['calc'])
+    li = ''.join(f'<li><label class="tk"><input type="checkbox" value="{n}" data-w="{w}" data-n="{e(h)}"><span><b>{e(h)}</b><small>{e(d)}</small></span><i>+{n}</i></label></li>' for (n, h, d), w in zip(t['calc'], t['task']['who']))
     g = ''.join(f'<li data-g="{a}"><b>{a}</b><span>{b}</span></li>' for a, b in t['grades'])
-    return f'''<div class="tcalc" data-calc data-base="85" data-max="120" data-pts="{e(c['pts'])}" data-of="{e(c['of'])}">
-      <fieldset class="frame"><legend class="sr">{e(c['group'])}</legend><ul class="tks">{li}</ul></fieldset>
+    return f'''<div class="tcalc" data-calc data-base="85" data-max="120" data-pts="{e(c['pts'])}" data-of="{e(c['of'])}" data-gap="{e(c['gap'])}" data-unit="{e(c['unit'])}">
+      <fieldset class="frame"><legend class="sr">{e(c['group'])}</legend><ul class="tks">{li}</ul><p class="tbar" data-bar aria-hidden="true"></p></fieldset>
       <div class="frame tcalc__r"><div class="tcalc__two"><div><p>{e(c['before'])}</p>{tile(t['tile'])}</div>{ico('arrow-right')}<div><p>{e(c['after'])}</p><p class="gr gr--mid" data-tile><span class="gr__l">B</span><span class="gr__s">{e(c['of'].format(n=71))}</span></p></div></div>
-        <p class="tcalc__p" role="status">{e(c['pts'].format(n=85))}</p><h3 class="sr">{e(t['grades_h'])}</h3><ul class="gs">{g}</ul><button type="button" class="btn btn--ghost btn--sm" data-reset>{e(c['reset'])}</button></div></div>'''
+        <p class="tcalc__p" role="status">{e(c['pts'].format(n=85))}</p><h3 class="sr">{e(t['grades_h'])}</h3><ul class="gs">{g}</ul><button type="button" class="btn btn--ghost btn--sm" data-reset>{e(c['reset'])}</button></div></div>
+      {brief(t['task'], s, 'hs-task', t['task']['h'], t['task']['p'], t['task']['empty'], ''.join(f' data-{k}="{e(t["task"][k])}"' for k in ('top', 'a', 'd')))}'''
 
 
 def sig_dns(t, s):
-    c = t['ttl']
+    c, m = t['ttl'], t['move']
     o = ''.join(f'<label class="tseg"><input type="radio" name="ttl" value="{v}" data-t="{e(n)}"{" checked" if v == "3600" else ""}><span>{e(n)}</span></label>' for v, n in c['opts'])
     now = c['opts'][0][1]
-    li = ''.join(f'<li><h3{f" data-tpl=\"{e(h)}\"" if "{t}" in h else ""}>{e(h.replace("{t}", now))}</h3><p>{e(p)}</p></li>' for h, p in c['steps'])
-    return f'''<div class="ttl" data-ttl><fieldset class="segs"><legend>{e(c['l'])}</legend>{o}</fieldset><ol class="stp">{li}</ol>
+    li = ''.join(f'<li><h3{f" data-tpl=\"{e(h)}\"" if "{t}" in h else ""}>{e(h.replace("{t}", now))}</h3><p class="stp__d" hidden></p><p>{e(p)}</p></li>' for h, p in c['steps'])
+    return f'''<div class="ttl" data-ttl><div class="mv"><fieldset class="segs"><legend>{e(c['l'])}</legend>{o}</fieldset>
+      <p class="tin"><label for="mv-ttl">{e(m['own'])}</label><input id="mv-ttl" type="number" min="60" max="604800" step="60" inputmode="numeric" value="3600" aria-describedby="mv-e" data-err="{e(m['err'])}"></p><p class="tin__e" id="mv-e" role="status"></p>
+      <p class="tin"><label for="mv-at">{e(m['at'])}</label><input id="mv-at" type="datetime-local"></p></div><ol class="stp" data-by="{e(m['by'])}" data-late="{e(m['late'])}">{li}</ol><p class="fair mv__late" role="status" hidden>{sm('clock')}<span>{e(m['late'])}</span></p>
       <p class="fair">{sm('alert-triangle')}<span data-tpl="{e(c['no'])}" role="status">{e(c['no'].replace('{t}', now))}</span></p><p class="pl__note">{e(c['note'])}</p>
       <a class="btn btn--ghost" href="{e(s['L'](c['link'][1]))}">{e(c['link'][0])}</a></div>'''
 
 
 def sig_speed(t, s):
-    col = ''.join(f'<div class="frame ef"><h3>{e(h)}</h3><ol>' + ''.join(f'<li><span>{e(n)}</span><b>{e(v)}</b></li>' for n, v in xs) + '</ol></div>' for h, xs in t['effort'])
+    c, hrs, col, k = t['brief'], (1, 8, 40), '', 0
+    for (h, xs), n in zip(t['effort'], hrs):
+        li = ''.join(f'<li><label class="tk"><input type="checkbox" data-h="{n}" data-g="{e(re.sub(r"[^0-9.,]", "", v).replace(",", "."))}" data-n="{e(x)}"{" checked" if n == 1 and j < 2 else ""}><span><b>{e(x)}</b></span><i>{e(v)}</i></label></li>' for j, (x, v) in enumerate(xs))
+        col += f'<fieldset class="frame ef"><legend class="sr">{e(h)}</legend><h3 aria-hidden="true">{e(h)}</h3><ul class="tks">{li}</ul></fieldset>'
     vs = ''.join(f'<div><h4>{e(h)}</h4><p>{e(p)}</p></div>' for h, p in t['vs'])
-    return f'<div class="efs">{col}</div><p class="pl__note">{e(t["effort_note"])}</p><div class="vs"><h3>{e(t["vs_h"])}</h3>{vs}</div>'
+    tot = f'<dl class="tot" aria-live="polite"><div><dt>{e(c["hrs"])}</dt><dd data-hrs="{e(c["hrs_v"])}"></dd></div><div><dt>{e(c["gain"])}</dt><dd data-gain="{e(c["gain_v"])}"></dd></div></dl>'
+    return f'''<div data-spd data-top="{e(c['top'])}" data-end="{e(c['end'])}"><div class="efs">{col}</div>
+      <div class="frame tbr" data-brief data-empty="{e(c['empty'])}"><div class="tbr__h"><div><h3>{e(c['h'])}</h3>{tot}</div>{copybtn('sp-task', s)}</div><div class="code"><pre id="sp-task" tabindex="0">{e(c['empty'])}</pre></div></div>
+      <p class="pl__note">{e(c['note'])}</p></div><div class="vs"><h3>{e(t["vs_h"])}</h3>{vs}</div>'''
 
 
 def sig_whois(t, s):
@@ -230,7 +288,13 @@ def sig_whois(t, s):
         track = ''.join(f'<span class="lc__{a}"></span>' for a, *_ in steps)
         li = ''.join(f'<li><span class="lc__d lc__{a}" aria-hidden="true"></span><div><p class="lc__w">{e(w)}</p><h4>{e(h)}</h4><p>{e(p)}</p></div></li>' for a, w, h, p in steps)
         out += f'<div class="frame lc"><h3>{e(name)}</h3><div class="lc__t lc__t--{k}" aria-hidden="true">{track}</div><ol>{li}</ol><a class="srcl" href="{e(su)}" target="_blank" rel="noopener">{e(t["src"])} {e(sn)}</a></div>'
-    return f'<div class="lcs">{out}</div>'
+    c, g = t['ics'], t['gos']
+    gl = ''.join(f'<li>{sm("circle-check")}<div><h4>{e(h)}</h4><p>{e(p)}</p></div></li>' for h, p in g['li'])
+    return f'''<div class="lcs">{out}</div>
+      <div class="frame gos"><div><h3>{e(g['h'])}</h3><p>{e(g['p'])}</p></div><ul>{gl}</ul><p class="gos__e">{sm('alert-triangle')}<span>{e(g['end'])} <a class="srcl" href="{e(g['src'][1])}" target="_blank" rel="noopener">{e(t['src'])} {e(g['src'][0])}</a></span></p></div>
+      <form class="frame ics" data-ics data-sum="{e(c['sum'])}" data-desc="{e(c['desc'])}" data-ok="{e(c['ok'])}" data-err="{e(c['err'])}" novalidate><div><h3>{e(c['h'])}</h3><p>{e(c['p'])}</p></div>
+      <p class="tin"><label for="ics-d">{e(c['dom'])}</label><input id="ics-d" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="{e(t['host'])}"></p><p class="tin"><label for="ics-t">{e(c['date'])}</label><input id="ics-t" type="date" value="2027-03-14"></p>
+      <button class="btn btn--primary" type="submit">{sm('download')}<span>{e(c['btn'])}</span></button><p class="ics__m" role="status"></p></form>'''
 
 
 def sig_ping(t, s):
@@ -240,7 +304,7 @@ def sig_ping(t, s):
     pre = ''.join(f'<li><button type="button" class="ex" data-pre="{a},{b},{d}">{e(n)}</button></li>' for n, a, b, d in c['pre'])
     return f'''<div class="tcalc" data-sim data-bands="{e(json.dumps(c['bands'], ensure_ascii=False))}">
       <div class="frame"><div class="chips"><span>{e(c['pre_l'])}</span><ul>{pre}</ul></div>{r}<p class="rp__conn">{e(c['hint'])}</p></div>
-      <div class="frame"><p class="mos__l">{e(c['mos'])}</p><p class="mos" role="status"><b data-mos>{'4,39' if t['ms'] == 'мс' else '4.39'}</b> <span data-band>{e(c['bands'][0][1])}</span></p>{uses(t, ('voip', 'video', 'game', 'web'), True)}</div></div>'''
+      <div class="frame"><p class="mos__l">{e(c['mos'])}</p><p class="mos" role="status"><b data-mos>{'4,39' if t['ms'] == 'мс' else '4.39'}</b> <span data-band>{e(c['bands'][0][1])}</span></p>{uses(t, ('voip', 'video', 'game', 'web'), True)}<p class="fair" data-far role="status" hidden>{sm('alert-triangle')}<span>{e(c['late'])}</span></p></div></div>'''
 
 
 def sig_seo(t, s):
@@ -257,12 +321,97 @@ def conf(srv, heads):
     return 'header {\n' + body + '\n}' if srv == 'Caddy' else body
 
 
+# баллы за заголовки, которых в примере нет (из 110); CSP дает 15 только без Report-Only
+PTS = {'perm': 8, 'coop': 7}
+
+
 def sig_security(t, s):
     g = t['gen']
     seg = ''.join(f'<label class="tseg"><input type="radio" name="srv" value="{n}"{" checked" if n == "nginx" else ""}><span>{n}</span></label>' for n in ('nginx', 'Apache', 'Caddy'))
-    hs = ''.join(f'<li><label class="tk"><input type="checkbox" checked data-h="{e(h)}" data-v="{e(v)}"><span><b>{e(h)}</b><small>{e(v)}</small></span></label></li>' for _, h, v in t['heads'])
-    return f'''<div class="tcalc" data-gen data-empty="{e(g['empty'])}"><div class="frame"><fieldset class="segs"><legend>{e(g['srv'])}</legend>{seg}</fieldset><fieldset class="tfs"><legend>{e(g['hd'])}</legend><ul class="tks">{hs}</ul></fieldset></div>
-      <div class="frame gen__o"><h3 class="rp__h">{e(g['out'])}</h3><div class="code"><pre id="gen-code" tabindex="0">{e(conf('nginx', t['heads']))}</pre></div><button class="btn btn--primary" type="button" data-copy="gen-code" data-done="{e(s['copied'])}" data-fail="{e(s['copy_fail'])}">{sm('copy')}<span>{e(s['copy'])}</span></button><p class="fair">{sm('alert-triangle')}<span>{e(g['warn'])}</span></p></div></div>'''
+    hs = ''.join(f'<li><label class="tk"><input type="checkbox" checked{f' data-p="{PTS[k]}"' if k in PTS else ''} data-h="{e(h)}" data-v="{e(v)}"><span><b>{e(h)}</b><small>{e(v)}</small></span></label></li>' for k, h, v in t['heads'])
+    return f'''<div class="tcalc" data-gen data-empty="{e(g['empty'])}"><div class="frame"><fieldset class="segs"><legend>{e(g['srv'])}</legend>{seg}</fieldset><fieldset class="tfs"><legend>{e(g['hd'])}</legend><ul class="tks">{hs}</ul></fieldset><p class="tbar" data-bar aria-hidden="true"></p></div>
+      <div class="frame gen__o"><p class="mos__l">{e(t['score']['l'])}</p><p class="mos" role="status"><b data-score>74</b> <span>{e(t['score']['of'])}</span></p><p class="gen__c" data-csp="{e(t['score']['csp'])}"></p><h3 class="rp__h">{e(g['out'])}</h3><div class="code"><pre id="gen-code" tabindex="0">{e(conf('nginx', t['heads']))}</pre></div><button class="btn btn--primary" type="button" data-copy="gen-code" data-done="{e(s['copied'])}" data-fail="{e(s['copy_fail'])}">{sm('copy')}<span>{e(s['copy'])}</span></button><p class="fair">{sm('alert-triangle')}<span>{e(g['warn'])}</span></p></div></div>'''
+
+
+# ── второй раздел инструмента ──
+def pick(t, s, c, L):
+    """Выбор случая → что значит, что делать, к кому, готовый текст."""
+    seg, pan = '', ''
+    for k, (n, mean, do, who, msg) in enumerate(c['items']):
+        seg += f'<label class="tseg"><input type="radio" name="pk" value="{k}"{" checked" if not k else ""}><span>{e(n)}</span></label>'
+        m = f'<div class="pk__m"><h4>{e(L["msg"])}</h4><div class="code"><pre id="pk-{k}" tabindex="0">{e(msg)}</pre></div>{copybtn(f"pk-{k}", s, "btn--ghost btn--sm")}</div>' if msg else ''
+        pan += f'<div class="pk__p{"" if msg else " pk__p--one"}"{" hidden" if k else ""}><div><h3>{e(n)}</h3><dl><dt>{e(L["mean"])}</dt><dd>{e(mean)}</dd><dt>{e(L["do"])}</dt><dd>{e(do)}</dd><dt>{e(L["who"])}</dt><dd>{e(who)}</dd></dl></div>{m}</div>'
+    return f'<div class="pk" data-pick><fieldset class="segs"><legend>{e(c["l"])}</legend>{seg}</fieldset><div class="frame" aria-live="polite">{pan}</div></div>'
+
+
+def ace_seo(t, s, i):
+    c = loc(tm.BOTS, i, '')
+    li = ''.join(f'<li><label class="tk"><input type="checkbox" data-b="{b}"{" checked" if on else ""}><span><b>{e(h)}</b><small>{e(p)}</small></span></label></li>' for on, b, h, p in c['rows'])
+    return f'<div class="tcalc" data-bots data-empty="{e(c["empty"])}"><fieldset class="frame"><legend class="rp__h">{e(c["l"])}</legend><ul class="tks">{li}</ul></fieldset><div class="frame"><h3 class="rp__h">{c["out"]}</h3><p class="sr" role="status" data-bn="{"Закрыто роботов: {n}" if not i else "Bots blocked: {n}"}"></p><div class="code"><pre id="bots-t" tabindex="0"></pre></div><p class="gen__b">{copybtn("bots-t", s)}</p><p class="pl__note">{e(c["note"])}</p></div></div>'
+
+
+def ace_security(t, s, i):
+    c = loc(tm.FILES, i, '')
+    li = ''.join(f'<li class="fl fl--{k}"><span class="ft__ic">{ico(a)}</span><div><h3>{e(h)}</h3><p class="fl__a">{"".join(f"<code>{e(x)}</code>" for x in f.split(" · "))}</p></div><p>{e(p)}</p></li>' for a, h, f, p, k in c['rows'])
+    return f'<ul class="frame fls">{li}</ul><div class="fl__n"><p>{sm("circle-check")}<span>{e(c["guard"])}</span></p><p>{sm("alert-triangle")}<span>{e(c["own"])}</span></p></div>'
+
+
+def ace_html(key, t, s, i, host, new):
+    if key not in tm.ACE:
+        return ''
+    c = loc(tm.ACE[key], i, host)
+    body = {'seo-audit': ace_seo, 'security': ace_security}[key](t, s, i) if 'items' not in c else pick(t, s, c, loc(tm.PICK_L, i, host))
+    tag = f'<p class="tag tag--new">{e(new)}</p>' if c['prop'] else ''
+    return f'<section class="sec" id="ace" aria-labelledby="ace-h"><div class="sec__head">{tag}<h2 id="ace-h">{e(c["h"])}</h2><p class="sec__p">{e(c["p"])}</p></div>{body}</section>'
+
+
+def tasks_html(key, i, host):
+    li = ''.join(f'<li class="tj"><span class="ft__ic">{ico(a)}</span><h3>{e(h)}</h3><p>{e(p)}</p></li>' for a, h, p in loc(tm.TASKS[key], i, host))
+    return f'<section class="sec" id="tasks" aria-labelledby="tj-h"><div class="sec__head"><h2 id="tj-h">{e(tm.TASKS_H[key][i])}</h2></div><ul class="tjs">{li}</ul></section>'
+
+
+def caps_html(key, i, host, s, L):
+    li = ''.join(f'<li>{ico(a)}<div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for a, h, p in loc(tm.CAPS[key], i, host))
+    path, arg, val, ask = loc(tm.API[key], i, host)
+    a = loc(tm.API_T, i, host)
+    code = f'curl -H "X-API-Key: $ENTERNO_KEY" \\\n  "https://enterno.io/api/v4/{path}?{arg}={val}"'
+    return f'''<section class="sec" id="caps" aria-labelledby="cp-h"><div class="sec__head"><h2 id="cp-h">{e(tm.CAPS_H[i])}</h2></div><ul class="tcp">{li}</ul>
+    <div class="frame tapi" id="api"><div><h3>{e(tm.API_H[key][i])}</h3><p>{e(a['p'])}</p><p class="tapi__q">{sm('bot')}<span>{e(a['ask'])}: {"«" if not i else "“"}{e(ask)}{"»" if not i else "”"}</span></p><p class="tapi__l"><a href="{L('/mcp-setup')}">{e(a['mcp'])}</a><a href="{L('/api-docs')}">{e(a['docs'])}</a></p></div>
+      <div><div class="code"><pre id="api-code" tabindex="0">{e(code)}</pre></div>{copybtn('api-code', s, 'btn--ghost btn--sm')}</div></div></section>'''
+
+
+def mon_html(key, t, i, host, L, toast_h):
+    h, p, cta, note = loc(tm.MON[key], i, host)
+    if 'plan_row' in t:
+        n, vs = t['plan_row']
+        names = [x[0] for x in build.T[('ru', 'en')[i]]['plans']]
+        side = f'<div class="tw__pl"><h3>{e(n)}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(v)}</dd></div>' for a, v in zip(names, vs)) + '</dl></div>'
+    else:
+        side = f'<div class="toast sl__toast"><span class="toast__ic">{sm("bell")}</span><div><p class="toast__h">{e(toast_h)}</p><p>{e(t["toast"])}</p></div></div>'
+    return f'''<section class="sec" id="mon" aria-labelledby="mon-h"><div class="frame tw"><div><h2 id="mon-h">{e(h)}</h2><p>{e(p)}</p><div class="ctas"><a class="btn btn--ghost" href="{L(tm.MON_URL.get(key, '/register'))}">{e(cta)}</a><a class="tw__a" href="{L('/pricing')}">{e(tm.MON_ALL[i])}</a></div><p class="tw__n">{e(note)}</p></div>{side}</div></section>'''
+
+
+def fin_html(c, i, href, icon):
+    h, p, b = (x[i] for x in c)
+    return f'<section class="fin tfin" aria-labelledby="fin-h"><div class="fin__txt"><h2 id="fin-h">{e(h)}</h2><p>{e(p)}</p></div><a class="btn btn--primary btn--lg" href="{e(href)}">{sm(icon)}<span>{e(b)}</span></a></section>'
+
+
+def nav_html(key, i):
+    it = [('report', tm.NAV_L['report']), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'caps', 'api', 'limits', 'faq')]
+    return f'<nav class="tnav" aria-label="{e(tm.NAV[i])}"><ul>' + ''.join(f'<li><a href="#{a}">{e(n[i])}</a></li>' for a, n in it) + '</ul></nav>'
+
+
+def item(it, i):
+    """Пункт каталога с уточненными названием и подписью."""
+    n, d = tm.OVR.get(it['h'], (None, None))
+    return it | {'t': n[i] if n else it['t'], 'd': d[i] if d else it['d']}
+
+
+def rel_html(key, i, t, link, host):
+    """«Что дальше»: на экране результата первая карточка говорит о находке, а домен уходит в ссылку (toolx.js)."""
+    by = {x['h']: item(x, i) for g in build.TOOLS[('ru', 'en')[i]]['groups'] for x in g['items']}
+    res = loc(tm.NEXT[key], i, host)
+    return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
 R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS}
@@ -272,11 +421,20 @@ def main_html(key, lang):
     i = 0 if lang == 'ru' else 1
     ru, host = lang == 'ru', 'example.ru' if lang == 'ru' else 'example.com'
     t = loc(TOOLS[key], i, host)
+    t |= {'host': host, 'task': loc(tm.TASK, i, host), 'move': loc(tm.MOVE, i, host), 'brief': loc(tm.BRIEF, i, host), 'ics': loc(tm.ICS, i, host), 'gos': loc(tm.GOS, i, host), 'score': loc(tm.SCORE, i, host), 'ru': ru, 'new': sb.T[lang]['bw_new'],
+          'seen': loc(tm.SEEN, i, host), 'deps': loc(tm.DEPS, i, host), 'fall': loc(tm.FALL, i, host), 'frames': loc(tm.FRAMES, i, host), 'expo': loc(tm.EXPO, i, host), 'cat_l': loc(tm.CAT_L, i, host)}
+    if key == 'speed':
+        t['sig_h'], t['sig_p'] = t['brief']['sig_h'], t['brief']['sig_p']
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
     L = lambda p: e(link(p) if '?' not in p else base + p)
     s = dict(st.S[lang], rh_st=t['st'], rh_meta=('Проверено 22.12.2026 в 14:32' if ru else 'Checked on 22 Dec 2026 at 14:32'), wf_meta=WF_META[i], wp_note='', **{})
+    s.update(loc(tm.AI_T, i, host))
+    if key in tm.WATCH:
+        s |= {'w_h': loc(tm.WATCH[key], i, host), 'w_btn': tm.WATCH_BTN[i]}
+    if not ru:
+        s['w_hint'] = tm.WATCH_HINT_EN
     s.update(t['s'])
     s['copy'], s['L'] = tt['copy'], link
     s['watch_prop'] = key != 'ping'  # форма «Следить» без регистрации в продукте есть только на /ssl и /ping
@@ -288,9 +446,8 @@ def main_html(key, lang):
     crumbs = ''.join(f'<li><a href="{L(u)}">{e(n)}</a></li>' for n, u in tt['crumbs']) + f'<li aria-current="page">{e(t["crumb"])}</li>'
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{d}" aria-label="{e(tt["ex_aria"].format(d=d))}">{d}</button></li>' for d in tt['ex'])
     trust = ''.join(f'<li>{sm(a)}{e(b)}</li>' for a, b in t['trust'])
-    left, right = rep(t, s, link)
-    monx = ''.join(f'<li class="ft"><span class="ft__ic">{ico(a)}</span><div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for a, h, p in t['mon_x'])
-    ph, pb, pc = sb.plan_rows(lang, tt, t.get('plan_row'))
+    left, right, *wide = rep(t, s, link)
+    err = st.error_block(lang, L, s).replace('#i-check"', '#i-arrow-right"')
     lim = ''.join(f'<li>{sm("minus")}<p>{e(x)}' + (f' <a href="{L(u)}">{e(a)}</a>' if u else '') + '</p></li>' for x, a, u in t['lim'])
     head = tiles(t)
     url = base + t['path']
@@ -319,7 +476,7 @@ def main_html(key, lang):
           <button class="btn btn--primary btn--lg" type="submit">{sm(t['icon'])}<span>{e(t['btn'])}</span></button></div>
         <p class="chk__err" id="chk-err" role="alert" data-msg="{e(tt['f_err'])}"></p>
         <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
-        <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))} <a href="{L('/register')}">{e(t['mon_cta'])}</a></p>
+        <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
       </form>
       <ul class="trust">{trust}</ul>
     </div>
@@ -330,39 +487,35 @@ def main_html(key, lang):
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>
   </section>
-{st.error_block(lang, L, s)}{st.progress_block(lang, s, '')}{st.result_head(lang, L, '', '', s, head, 'globe', t['dot'], '')}
+{err}{st.progress_block(lang, s, '')}{st.result_head(lang, L, '', '', s, head, 'globe', t['dot'], '')}
+  {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
-    <div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>
+    <div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}</div>
   </section>
 {st.result_more(lang, L, s)}
   <section class="sec band" id="more" aria-labelledby="sg-h">
-    <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping') else ''}<h2 id="sg-h">{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
+    <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
     {sig(t, s)}
   </section>
 
-  <section class="sec" id="mon" aria-labelledby="mon-h">
-    <div class="sec__head"><h2 id="mon-h">{e(t['mon_h'])}</h2><p class="sec__p">{e(t['mon_p'])}</p></div>
-    <div class="mt"><ul class="fts mw__x">{monx}</ul><div class="toast sl__toast"><span class="toast__ic">{sm('bell')}</span><div><p class="toast__h">{e(tt['toast_h'])}</p><p>{e(t['toast'])}</p></div></div></div>
-    <div class="chans sl__chans"><div class="chans__head"><p>{e(tt['ch_p'])}</p></div><ul class="chs">{sb.chans_html(lang)}</ul></div>
-    <div class="ctas"><a class="btn btn--primary btn--lg" href="{L('/register')}">{e(t['mon_cta'])}</a><a class="btn btn--ghost btn--lg" href="{L('/monitoring')}">{e(tt['mon_cta2'])}</a></div>
-  </section>
+  {ace_html(key, t, s, i, host, tt['bw_new'])}
 
-  <section class="sec" id="plans" aria-labelledby="pl-h">
-    <div class="sec__head"><h2 id="pl-h">{e(FREE[i])}</h2><p class="sec__p">{e(t.get('plan_p') or ('Разовые проверки доступны на любом тарифе. Платные добавляют AI-разбор, частые проверки из 12 точек, вебхуки и отчеты для клиентов.' if ru else 'One-off checks come with every plan. Paid plans add AI reviews, more frequent checks from 12 locations, webhooks and client reports.'))}</p></div>
-    <div class="cmp plt"><table><caption class="sr">{e(FREE[i])}</caption><thead><tr>{ph}</tr></thead><tbody>{pb}{pc}</tbody></table></div>
-    <p class="pl__note">{e(tt['pl_note'])}</p>
-    <p class="cmpl"><a href="{L('/pricing')}">{e(tt['pl_all'])}</a></p>
-  </section>
+  {tasks_html(key, i, host)}
+
+  {caps_html(key, i, host, s, L)}
 
   <section class="sec lim" id="limits" aria-labelledby="lm-h"><h2 id="lm-h">{e(limh)}</h2><ul>{lim}</ul></section>
 
+  {mon_html(key, t, i, host, L, tt['toast_h'])}
+
   <section class="sec faq" id="faq" aria-labelledby="faq-h"><div><h2 id="faq-h">{e(faqh)}</h2><p class="faq__ask">{e(tt['faq_ask'])} <a href="mailto:support@enterno.io">support@enterno.io</a></p></div><div class="faq__l">{sb.faq_html(t)}</div></section>
 
-  <section class="sec" id="related" aria-labelledby="rel-h"><div class="sec__head"><h2 id="rel-h">{e(tt['rel_h'])}</h2></div><ul class="caps">{sb.rel_html(lang, t, link)}</ul></section>
+  <section class="sec" id="related" aria-labelledby="rel-h"><div class="sec__head"><h2 id="rel-h" data-res="{e(loc(tm.NEXT_H, i, host))}">{e(tt['rel_h'])}</h2></div><ul class="caps">{rel_html(key, i, t, link, host)}</ul></section>
   <script type="application/ld+json">{ld}</script>
 
-{sb.fin_block(lang)}</main>'''
+  {fin_html(tm.FIN[key], i, '#check', t['icon'])}
+</main>'''
 
 
 # слова, которыми люди ищут, но которых нет в названиях из меню продукта
@@ -377,29 +530,34 @@ SYN = {
 def tools_html(lang):
     i = 0 if lang == 'ru' else 1
     c, tt, link = loc(CATALOG, i, ''), sb.T[lang], linker(lang)
-    gs = build.TOOLS[lang]['groups']
+    gs = [g | {'items': [item(it, i) for it in g['items']]} for g in build.TOOLS[lang]['groups']]
     by = {it['h']: it for g in gs for it in g['items']}
     n = len(by)
     assert set(SYN) <= set(by), set(SYN) - set(by)
     assert n == 69, n
     seg = f'<label class="tseg"><input type="radio" name="sec" value="" checked><span>{e(c["all"])} <small>{n}</small></span></label>' + ''.join(f'<label class="tseg"><input type="radio" name="sec" value="{g["a"].split("#")[1]}"><span>{e(g["name"])} <small>{len(g["items"])}</small></span></label>' for g in gs)
-    tasks = ''.join(f'<li class="frame"><h3>{sm(ic)}{e(h)}</h3><ol>' + ''.join(f'<li><a href="{e(link(p))}">{e(by[p]["t"])}</a></li>' for p in ps) + '</ol></li>' for ic, h, ps in c['tasks'])
-    card = lambda it: f'<li data-q="{e((it["t"] + " " + it["d"] + " " + it["h"] + " " + SYN.get(it["h"], "")).lower())}"><a class="tc" href="{e(link(it["h"]))}">{ico(it["i"])}<span><b>{e(it["t"])}</b>{f"<em>{e(c["new"])}</em>" if it["h"] in LOCAL else ""}<small>{e(it["d"])}</small></span></a></li>'
+    tasks = ''.join(f'<li class="frame"><details open><summary>{sm(ic)}<h3>{e(h)}</h3>{ico("chevron-down", "ico ico--sm chev")}</summary><ol>' + ''.join(f'<li><a href="{e(link(p))}">{e(by[p]["t"])}</a></li>' for p in ps) + '</ol></details></li>' for ic, h, ps in c['tasks'])
+    card = lambda it: f'<li data-q="{e((it["t"] + " " + it["d"] + " " + it["h"] + " " + SYN.get(it["h"], "")).lower())}"><a class="tc" href="{e(link(it["h"]))}">{ico(it["i"])}<span><b>{e(it["t"])}</b><small>{e(it["d"])}</small></span></a></li>'
     secs = ''.join(f'<section class="tcs" id="{g["a"].split("#")[1]}" aria-labelledby="t-{k}"><h2 id="t-{k}">{e(g["name"])} <small>{len(g["items"])}</small></h2><ul>{"".join(map(card, g["items"]))}</ul></section>' for k, g in enumerate(gs))
+    m = loc(tm.CAT, i, '')
+    go = ''.join(f'<li><a class="btn btn--ghost btn--sm" href="{e(link(p))}">{sm(by[p]["i"])}{e(by[p]["t"])}</a></li>' for p in ('/health', '/ssl', '/dns', '/ping', '/speed', '/security', '/whois'))
     crumbs = f'<li><a href="{e(link("/"))}">{e(tt["crumbs"][0][0])}</a></li><li aria-current="page">{e(c["crumb"])}</li>'
     return f'''<main id="main" class="hm sl tx tx--tools" tabindex="-1">
   <div class="proto" role="note"><span class="proto__l">{e('Концепт каталога инструментов enterno.io' if lang == 'ru' else 'Concept of the enterno.io tool catalogue')}</span><span>{e(c['proto_r'])}</span></div>
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
   <section class="hero tcat" aria-labelledby="h1"><div class="hero__txt"><h1 id="h1">{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
-    <div class="chk"><label class="chk__l" for="t-q">{e(c['s_l'])}</label><div class="chk__row"><div class="chk__f">{ico('search', 'ico chk__ic')}<input class="chk__in" id="t-q" type="search" autocomplete="off" placeholder="{e(c['s_ph'])}"></div></div></div></div></section>
+    <div class="chk"><label class="chk__l" for="t-q">{e(m['s_l'])}</label><div class="chk__row"><div class="chk__f">{ico('search', 'ico chk__ic')}<input class="chk__in" id="t-q" type="search" autocomplete="off" placeholder="{e(m['s_ph'])}"></div></div>
+      <div class="tgo" data-tgo="{e(m['go'])}" hidden><p role="status"></p><ul>{go}</ul><p class="tgo__p">{e(m['carry'])}</p></div>
+      <div class="trec" data-rec hidden><h2>{e(m['rec'])}</h2><ul></ul></div></div></div></section>
   <div data-cat data-found="{e(c['found'])}">
-    <fieldset class="segs"><legend class="sr">{e(c['sec'])}</legend>{seg}</fieldset>
+    <fieldset class="segs tcs__s"><legend class="sr">{e(c['sec'])}</legend>{seg}</fieldset>
     <p class="tcs__n" role="status"></p>
     <div class="tcs__none" hidden><p>{e(c['none'])}</p><button type="button" class="btn btn--ghost" data-reset>{e(c['reset'])}</button></div>
     <section class="sec tsk" aria-labelledby="tk-h" data-tasks><div class="sec__head"><h2 id="tk-h">{e(c['task_h'])}</h2><p class="sec__p">{e(c['task_p'])}</p></div><ul>{tasks}</ul></section>
     {secs}
   </div>
-{sb.fin_block(lang).replace('href="#check"', 'href="' + link('/health') + '#check"')}</main>'''
+  {fin_html(tm.FIN_TOOLS, i, link('/health'), 'heart-pulse')}
+</main>'''
 
 
 def page(key, lang):
