@@ -596,5 +596,5 @@ def page(lang):
 
 if __name__ == '__main__':
     for lang in T:
-        (build.D / T[lang]['file']).write_text(page(lang), encoding='utf-8')
+        (build.D / T[lang]['file']).write_text(tool_deep.glue(page(lang)), encoding='utf-8')
         print('ok', T[lang]['file'])

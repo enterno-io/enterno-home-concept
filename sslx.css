@@ -243,7 +243,7 @@
 .rh__acts li{display:inline-flex;align-items:center;gap:8px}
 
 .rm{padding-top:40px}
-.rm__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.rm__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
 .rm .frame{padding:24px}
 .sai .frame__bar,.wt__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .rm .rp__h{display:flex;align-items:flex-start;gap:8px}

@@ -32,6 +32,7 @@ T = dict(
 
 def clean(x):
     """Из блока страницы убирает все, что не работает на бумаге: кнопки, поля, ссылки, метки концепта."""
+    x = re.sub(r'<p class="sv__p">[^<]*</p>(?=<form)', '', x)  # подсказка к форме без формы не нужна
     for tag in ('button', 'form', 'nav', 'textarea', 'select', 'script'):
         x = re.sub(rf'<{tag}\b.*?</{tag}>', '', x, flags=re.S)
     x = re.sub(r'<p class="tag[^>]*>.*?</p>|<a class="(?:sx__more|ct__a|tw__a)".*?</a>|<input[^>]*>', '', x, flags=re.S)
@@ -124,7 +125,7 @@ def build_one(key, i, pages):
     if i:
         bad = set(re.findall(r'[А-Яа-я]+', re.sub(r'<[^>]+>', ' ', out)))
         assert not bad, (key, bad)
-    (OUT / f'{key}-{lang}.html').write_text(out, encoding='utf-8')
+    (OUT / f'{key}-{lang}.html').write_text(td.glue(out), encoding='utf-8')
     with open(OUT / f'{key}-{lang}.csv', 'w', encoding='utf-8-sig', newline='') as f:
         c = csv.writer(f, delimiter=';' if not i else ',')
         c.writerow([t['chk'], t['stat'], t['found'], t['mean']])

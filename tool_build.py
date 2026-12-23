@@ -162,7 +162,7 @@ def rep_health(t, s, link):
 
 def rep_security(t, s, link):
     rows = [(f'<code>{e(a)}</code>', e(b)) for a, b in t['att']]
-    return f'<div class="frame">{bars(t["cats"], "%")}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>', expo_html(t)
+    return f'<div class="frame">{hdr(t["cats_h"])}{bars(t["cats"], "%")}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>', expo_html(t)
 
 
 def expo_html(t):
@@ -208,7 +208,7 @@ def rep_speed(t, s, link):
         out += f'<li class="sc"><p><b>{e(n)}</b> <span>{e(d)}</span></p><p class="sc__v sc__v--{z}">{e(v)} <span>{e(word)}</span></p><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="z-ok" width="39.5" height="6"/><rect class="z-warn" x="40.5" width="34" height="6"/><rect class="z-bad" x="75.5" width="24.5" height="6"/><rect class="z-now" x="{pos - .5:.1f}" width="1" height="6"/></svg></li>'
     f = ''.join(f'<li class="fd fd--{k}"><b>{e(v)}</b><span>{e(n)}</span></li>' for n, v, k in t['field'])
     w = '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, "info")}</li>' for n, p, v in t['weight']) + '</ul>'
-    return f'<div class="frame"><ul class="scs">{out}</ul></div>' + frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>'), frame(t['weight_h'], w) + frame(t['lcp_h'], '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, k)}</li>' for n, p, v, k in t['lcp']) + f'</ul><p class="rp__conn">{e(t["lcp_p"])}</p>'), fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
+    return frame(t['scales_h'], f'<ul class="scs">{out}</ul>') + frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>'), frame(t['weight_h'], w) + frame(t['lcp_h'], '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, k)}</li>' for n, p, v, k in t['lcp']) + f'</ul><p class="rp__conn">{e(t["lcp_p"])}</p>'), fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
 
 
 def rep_whois(t, s, link):
@@ -262,7 +262,7 @@ def rep_seo(t, s, link):
             more = f'<div class="code"><pre id="{cid}" tabindex="0">{e(code)}</pre></div>{copybtn(cid, s, "btn--ghost btn--sm")}' if code else ''
             more += f'<h5>{e(x["p_chk"])}</h5><div class="code"><pre tabindex="0">{e(chk)}</pre></div>' if chk else ''
             text = f'<p>{e(why)}</p>'
-            det = f'<details class="spl__d"><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
+            det = f'<details class="spl__d" open><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
             d = ''.join(f' data-{k}="{gain(ids, k)}"' for k, _n in names)
             tag = f'<span class="sv sv--c">{e(x["p_crit"].format(n=", ".join(crit)))}</span>' if crit else ''
             body += f'<li class="spl__i"><label class="tk"><input type="checkbox" data-o="{gain(ids)}"{d}{" checked" if ph == "now" else ""}><span><b>{e(h)}</b>{tag}</span><i>+{worth(ids)}</i></label><div class="spl__b">{text}{det}</div></li>'
@@ -272,7 +272,7 @@ def rep_seo(t, s, link):
     li = ''.join(f'<li data-e="{k}" data-got="{sr.score(k)[0]}" data-max="{sr.score(k)[1]}"><span>{e(n)}</span>{bar(sr.pct(sr.score(k, first)), "ok")}<b><small>{sr.ENG[k]}</small> <span data-v>{sr.pct(sr.score(k, first))}</span></b></li>' for k, n in names)
     fore = f'''<div class="frame spl__r" data-got="{sr.score()[0]}" data-max="{sr.score()[1]}">{newtag(t)}<div class="tcalc__two"><div><p>{e(x['p_now'])}</p>{tile((sr.grade(sr.OVERALL), f"{sr.OVERALL} {x['p_of']}", "mid"))}</div>{ico('arrow-right')}<div><p>{e(x['p_then'])}</p><p class="gr gr--{"ok" if after >= 85 else "mid"}" data-tile><span class="gr__l">{sr.grade(after)}</span><span class="gr__s"><span data-n>{after}</span> {e(x['p_of'])}</span></p></div></div>
       <p class="sr" role="status" data-say="{e(x['p_then'])}: "></p><ul class="spl__e">{li}</ul><p class="spl__a"><button type="button" class="btn btn--ghost btn--sm" data-all="1">{e(x['p_all'])}</button><button type="button" class="btn btn--ghost btn--sm" data-all="">{e(x['p_none'])}</button></p>{note(x['p_note'])}</div>'''
-    plan = f'<div class="spl" id="seo-plan" data-splan><div class="frame"><h3 class="rp__h">{e(x["p_h"])}</h3><p class="sv__p">{e(x["p_p"])}</p>{lis}<p class="spl__m" aria-hidden="true"><span>{e(x["p_then"])}</span><b><span data-mini>{after}</span> {e(x["p_of"])}</b></p></div>{fore}</div>'
+    plan = f'<div class="spl" id="seo-plan" data-splan>{fore}<div class="frame"><h3 class="rp__h">{e(x["p_h"])}</h3><p class="sv__p">{e(x["p_p"])}</p>{lis}<p class="spl__m" aria-hidden="true"><span>{e(x["p_then"])}</span><b><span data-mini>{after}</span> {e(x["p_of"])}</b></p></div></div>'
     # сниппет
     lim = lambda k, lo, hi: f' data-lo="{lo}" data-hi="{hi}" data-out="{k}"'
     ser = lambda k, n, url: f'<div class="snp__c snp__c--{k}"><p class="snp__e">{e(n)}</p><div class="snp__r"><p class="snp__u"><span class="snp__f" aria-hidden="true">E</span><span><b>{e(x["s_site"])}</b><span>{e(url)}</span></span></p><p class="snp__t" data-pt>{e(x["title"])}</p><p class="snp__d is-auto" data-pd>{e(x["s_frag"])}</p></div></div>'
@@ -757,5 +757,5 @@ if __name__ == '__main__':
     for lang in ('ru', 'en'):
         for key in [*TOOLS, 'tools']:
             f = f'{key}.html' if lang == 'ru' else f'{key}-en.html'
-            (build.D / f).write_text(page(key, lang), encoding='utf-8')
+            (build.D / f).write_text(td.glue(page(key, lang)), encoding='utf-8')
             print('ok', f)

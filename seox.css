@@ -12,7 +12,7 @@
 @media (max-width:600px){.tx .ck b{flex:none;max-width:55%}}
 
 /* план правок */
-.spl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.spl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .spl__ph{display:flex;justify-content:space-between;margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid var(--border-2);color:var(--text);font-size:.9375rem;font-weight:600}
 .spl__ph b{color:var(--success);font-variant-numeric:tabular-nums}
 .spl__i+.spl__i{border-top:1px solid var(--border)}
@@ -27,7 +27,6 @@
 .spl__d[open] .chev{transform:rotate(180deg)}
 .spl__d .btn{margin-top:8px}
 .spl__d h5{margin:14px 0 0;color:var(--text);font-size:.8125rem;font-weight:600}
-.spl__r{position:sticky;top:calc(var(--hdr-h) + 72px)}
 .spl__e{display:grid;gap:12px;margin-top:24px!important}
 .spl__e li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;color:var(--text-2);font-size:.875rem}
 .spl__e .mb{grid-row:2}
@@ -112,13 +111,11 @@
 .ac small{display:block;color:var(--text-2);font-size:.8125rem;font-weight:400;overflow-wrap:anywhere}
 
 /* балл под рукой, пока отмечают правки: на узком экране прогноз стоит ниже плана */
-.spl__m{display:none}
+.hm .spl__m{position:sticky;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:16px;padding:0 16px;border:1px solid var(--border-3);border-radius:var(--r-sm);background:var(--surface-2);color:var(--text-2);font-size:.875rem}
+.spl__m b{color:var(--text);font-size:1rem;font-variant-numeric:tabular-nums}
 @media (max-width:1100px){.af{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:960px){
-  .spl,.snp{grid-template-columns:minmax(0,1fr)}
-  .spl__r{position:static}
-  .hm .spl__m{position:sticky;bottom:12px;z-index:2;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:16px;padding:0 16px;border:1px solid var(--border-3);border-radius:var(--r-sm);background:var(--surface-2);color:var(--text-2);font-size:.875rem}
-  .spl__m b{color:var(--text);font-size:1rem;font-variant-numeric:tabular-nums}
+  .snp{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
   .sj ul{gap:8px}
@@ -171,3 +168,14 @@
 .set__s+.sv__p+.cks{margin-top:14px}
 .kf input[aria-invalid="true"]{border-color:var(--danger)}
 .rp__conn[hidden]{display:none}
+/* план правок: прогноз полосой над планом, объяснение и код рядом */
+@media (min-width:961px){
+  .spl__r{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 40px;align-items:center}
+  .spl__r>.tag{position:absolute;top:var(--pad);right:var(--pad);margin:0}
+  .spl__r .tcalc__two{grid-area:1/1/4/2;margin:0}
+  .hm .spl__r :is(.spl__e,.spl__a,.rp__conn){margin:0!important}
+  .spl__r .spl__e{grid-area:1/2;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+  .spl__r .spl__a{grid-area:2/2}.spl__r .rp__conn{grid-area:3/2}
+  .spl__b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 40px;padding-bottom:20px}
+  .spl__d{margin-top:-8px}
+}

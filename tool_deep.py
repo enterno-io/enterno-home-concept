@@ -337,3 +337,10 @@ def export_html(key, i, host, pricing):
     <div class="dex__a"><div class="a-paid"><a class="btn btn--primary btn--lg" href="{f}.pdf" download="{name}.pdf">{sm('download')}<span>{e(x['pdf'])}</span></a><p class="dex__b"><a class="btn btn--ghost" href="{f}.csv" download="{name}.csv">{sm('list-checks')}<span>{e(x['csv'])}</span></a><a class="btn btn--ghost" href="{f}.html" target="_blank" rel="noopener">{sm('eye')}<span>{e(x['web'])}</span></a></p><p class="dex__n">{e(x['logo'])}</p></div>
       <div class="a-nopaid"><p class="dex__l">{sm('lock')}<span>{e(x['no_p'])}</span></p><p class="dex__b"><a class="btn btn--primary" href="{pricing}">{e(x['plans'])}</a><a class="btn btn--ghost" href="{f}.pdf" target="_blank" rel="noopener">{sm('file-text')}<span>{e(x['ex'])}</span></a></p></div></div></div></section>
 '''
+
+
+def glue(x):
+    """Число не отрывается от единицы на переносе строки. Код, скрипты и атрибуты не трогает."""
+    parts = re.split(r'(<(?:pre|code|script|style|title|textarea|option)\b.*?</(?:pre|code|script|style|title|textarea|option)>|<[^>]+>)', x, flags=re.S)
+    unit = r'(?<=\d) (?=(?:с|мс|КБ|МБ|ГБ|s|ms|KB|MB|GB)(?![\wА-я]))'
+    return ''.join(p if k % 2 else re.sub(unit, '&nbsp;', p) for k, p in enumerate(parts))

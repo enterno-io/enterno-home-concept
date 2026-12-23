@@ -34,7 +34,7 @@ body.rpt{background:#fff;font-size:.875rem}
 .rpt .dt,.rpt .dtf .dt{margin:12px 0 0;border:1px solid var(--border-2);border-radius:10px}
 .rpt .dt :is(th,td){padding:9px 14px;font-size:.8125rem}
 .rpt .fcts{margin-top:16px}
-.rpt .dpl__i{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 24px;padding:16px 0}
+.rpt .dpl__i{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px 24px;padding:16px 0}
 .rpt :is(.snp__in,.chev,.raw .chev){display:none}
 .rpt .snp{display:block}
 .rpt .snp__c+.snp__c{margin-top:12px}
@@ -43,6 +43,9 @@ body.rpt{background:#fff;font-size:.875rem}
 @media print{
   .rpt .hm{max-width:none;padding:0}
   .rsec{break-before:page}
+  #ai,#hist,#lim{margin-top:32px;break-before:auto}
+  #hist,#lim{break-inside:avoid}
+  .rpt .rsec .frame:not(.dal,.dpw){break-inside:avoid}
   .rpt :is(.dpl__i,tr,.ck,.cv__n,.cv__t,.pt,.sc,.fms,.sog,.snp__c,.cns){break-inside:avoid}
   .rpt :is(h2,h3,h4,.dpl__ph){break-after:avoid}
   .rpt :is(.fms,.scs,.rtts,.fds){-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -50,3 +53,7 @@ body.rpt{background:#fff;font-size:.875rem}
 .rpt .frame:has(>.snp)>.sv__p{display:none}
 .rpt .hm .frame .cmp.dt :is(th,td):first-child{padding-left:14px}
 .rpt .hm .frame .cmp.dt :is(th,td):last-child{padding-right:14px}
+.rpt .dpl__i pre{font-size:.75rem;line-height:1.5}
+.rpt #sum .dt :is(th,td){padding-block:7px}
+.rpt #sum .dt :is(th,td):first-child{width:44%}
+.rpt .sdt thead th{white-space:nowrap}

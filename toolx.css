@@ -400,7 +400,6 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 .hm.tx .er-st__li a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .tx .er-st .rp__h{display:flex;gap:8px}
 [data-view="result"] .tx #mon{display:none}
-.rp__w{display:grid;gap:16px;min-width:0;margin-top:16px}
 .ck small{display:block;color:var(--muted);font:400 .75rem/1.5 var(--mono);overflow-wrap:anywhere}
 .hm a.ct__a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 8px 10px;color:var(--primary);font-size:.875rem;font-weight:600;text-decoration:none}
 .hm a.ct__a:hover{color:var(--primary-hover);text-decoration:underline;text-underline-offset:3px}
@@ -635,21 +634,25 @@ n-b{white-space:nowrap}
   .cpt summary b{display:none}
 }
 
-/* план от ИИ и мониторинг на платном тарифе: карточки во всю ширину, внутри две колонки, снизу нет пустоты */
-[data-acct="paid"] .tx .rm__grid{grid-template-columns:minmax(0,1fr)}
-@media (min-width:961px){
-  [data-acct="paid"] .tx .sai>.a-paid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 40px;align-items:start}
-  .tx .sai>.a-paid>.ai__sum{grid-row:1/7}
-  .tx .sai>.a-paid>:not(.ai__sum){grid-column:2;justify-self:start}
-  .tx .sai .ai__h{margin-top:0!important}
-  [data-acct="paid"] .tx .wt>.a-paid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 40px;align-items:start}
-  .tx .wt>.a-paid>.wt__top{grid-column:1/-1}
-  .tx .wt>.a-paid>.fcts{grid-row:2/6}
-  .tx .wt>.a-paid>:not(.wt__top,.fcts){grid-column:2;justify-self:start}
-  .tx .wt .ai__h{margin-top:0!important}
-}
 .tx .fx h4{align-items:flex-start;line-height:1.4}
 .tx .fx h4 .ico{flex:none;margin-top:calc((1lh - 16px)/2)}
 .tx .sdt table{width:100%}
 /* короткая карточка результата стоит по середине высокой соседней */
 @media (min-width:961px){.tx .tcalc__r{justify-content:center}}
+/* соседние карточки одной высоты: строки списка делят высоту поровну, внизу не остается пустоты */
+@media (min-width:961px){
+  .tx .rp__side>.frame:last-child:has(>:is(.pts,.us,.cks,.at)){display:flex;flex-direction:column}
+  .tx .rp__side>.frame:last-child>:is(.pts,.us,.cks,.at){flex-grow:1;align-content:space-between}
+  .tx .rp__side>.frame:last-child>:is(.sx__more,.ct__a){align-self:flex-start}
+}
+@media (min-width:961px){
+  .tx .rp__side>.frame:last-child:has(>.cmp){display:flex;flex-direction:column}
+  .tx .rp__side>.frame:last-child>.cmp{flex-grow:1}
+  .tx .rp__side>.frame:last-child>.cmp>table{height:100%}
+}
+/* генератор настройки: список заголовков занимает всю высоту карточки */
+@media (min-width:961px){
+  .tcalc[data-gen]>.frame:first-child{display:flex;flex-direction:column}
+  .tcalc[data-gen] .tfs{flex-grow:1;display:flex;flex-direction:column}
+  .tcalc[data-gen] .tfs .tks{flex-grow:1;display:grid;align-content:space-between}
+}
