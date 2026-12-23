@@ -225,7 +225,8 @@ T = dict(
     how=P('Как сделать', 'How to do it'), chk=P('Как проверить', 'How to verify'),
     a_h=P('Все проверки', 'All checks'), a_p=P('Что нашли и что это значит. Строки с замечаниями стоят первыми.', 'What we found and what it means. Rows that need attention come first.'),
     f_l=P('Показать', 'Show'), f_all=P('Все', 'All'), f_iss=P('Замечания', 'Issues'), f_info=P('Советы', 'Tips'), f_ok=P('В порядке', 'Passed'),
-    n=P('Показано: {n}', 'Shown: {n}'),
+    n=P('Показано: {n}', 'Shown: {n}'), all_o=P('Раскрыть все шаги', 'Expand all steps'), all_c=P('Свернуть все шаги', 'Collapse all steps'),
+    a_more=P('Показать все проверки: {n}', 'Show all {n} checks'),
     cols=[P('Проверка', 'Check'), P('Нашли', 'Found'), P('Что это значит', 'What it means')],
     st=dict(ok=P('в порядке', 'passed'), warn=P('замечание', 'needs work'), bad=P('ошибка', 'failed'), info=P('совет', 'tip')))
 
@@ -258,7 +259,7 @@ def loc(x, i, host):
 sm = lambda n: build.ico(n, 'ico ico--sm')
 ICO = dict(ok='circle-check', warn='alert-triangle', bad='x', info='lightbulb')
 ORDER = ('bad', 'warn', 'info', 'ok')
-ICONS = ['copy', 'download', 'file-text', 'lock', 'eye', 'list-checks', *ICO.values()]
+ICONS = ['copy', 'chevron-down', 'download', 'file-text', 'lock', 'eye', 'list-checks', *ICO.values()]
 
 
 def copy(i, s):
@@ -278,6 +279,10 @@ def plan_html(d, t, phase, s=None):
             g = f'<span class="dpl__g">{e(gain)}</span>' if gain else ''
             how = f'<p class="dpl__l">{e(t["how"])}</p><p class="dpl__c">{e(code[1:])}</p>' if code.startswith('~') else f'<p class="dpl__l">{e(t["how"])}</p>' + ''.join(f'<div class="code"><pre id="dp-{n}{"abc"[j] if j else ""}" tabindex="0">{e(part)}</pre></div>{copy(f"dp-{n}" + ("abc"[j] if j else ""), s) if s else ""}' for j, part in enumerate(code.split('\n---\n'))) if code else ''
             ck = f'<p class="dpl__l">{e(t["chk"])}</p><p class="dpl__c">{f"<code>{e(chk)}</code>" if re.match("(curl|dig|openssl|ls|hstspreload) ?|(ss|ufw|nc|tail|https://|SELECT) ?", chk) else e(chk)}</p>' if chk else ''
+            if s:  # страница: шаг сворачивается, в строке видно важность, действие и эффект
+                li += (f'<li class="dpl__s1"><details{" open" if n == 1 else ""}><summary><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span><h4>{n}. {e(h)}</h4>{g}{build.ico("chevron-down", "ico ico--sm chev")}</summary>'
+                       f'<div class="dpl__b"><p>{e(why)}</p><div>{how}{ck}</div></div></details></li>')
+                continue
             li += f'<li class="dpl__i"><div><p class="dpl__m"><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span>{g}</p><h4>{n}. {e(h)}</h4><p>{e(why)}</p></div><div>{how}{ck}</div></li>'
         out += f'<h3 class="dpl__ph">{e(title)}</h3><ol class="dpl">{li}</ol>'
     return out + (f'<p class="dpl__n">{e(d["plan_n"])}</p>' if d.get('plan_n') else '')
@@ -305,7 +310,7 @@ def checks_html(d, t):
         return ''
     cnt = lambda k: sum((('iss' if c[1] in ('bad', 'warn') else c[1]) == k) for c in d['checks'])
     seg = ''.join(f'<label class="tseg"><input type="radio" name="dck" value="{k}"{"" if k else " checked"}><span>{e(n)} <small>{cnt(k) if k else len(d["checks"])}</small></span></label>' for k, n in (('', t['f_all']), ('iss', t['f_iss']), ('info', t['f_info']), ('ok', t['f_ok'])) if not k or cnt(k))
-    return f'<div class="frame dal" id="all" data-dck><h3 class="rp__h">{e(t["a_h"])}: {len(d["checks"])}</h3><p class="dpl__s">{e(t["a_p"])}</p><fieldset class="segs"><legend class="sr">{e(t["f_l"])}</legend>{seg}</fieldset><p class="sr" role="status" data-n="{e(t["n"])}"></p>{rows_html(d, t)}</div>'
+    return f'<div class="frame dal" id="all" data-dck><h3 class="rp__h">{e(t["a_h"])}: {len(d["checks"])}</h3><p class="dpl__s">{e(t["a_p"])}</p><fieldset class="segs"><legend class="sr">{e(t["f_l"])}</legend>{seg}</fieldset><p class="sr" role="status" data-n="{e(t["n"])}"></p>{rows_html(d, t)}<p class="dal__m"><button class="btn btn--ghost" type="button" data-dck-more hidden>{e(t["a_more"].replace("{n}", str(len(d["checks"]))))}</button></p></div>'
 
 
 def words(i):
@@ -315,7 +320,7 @@ def words(i):
 def blocks(key, i, host, phase, s):
     """(план, таблицы и все проверки) для страницы."""
     d, t = loc(DEEP[key], i, host), words(i)
-    plan = f'<div class="frame dpw" id="plan"><h3 class="rp__h">{e(t["h"])}</h3><p class="dpl__s">{e(t["p"])}</p>{plan_html(d, t, phase, s)}</div>'
+    plan = f'<div class="frame dpw" id="plan"><div class="dpl__t"><h3 class="rp__h">{e(t["h"])}</h3><button class="btn btn--ghost btn--sm" type="button" data-dpl-all data-more="{e(t["all_o"])}" data-less="{e(t["all_c"])}" hidden>{e(t["all_o"])}</button></div><p class="dpl__s">{e(t["p"])}</p>{plan_html(d, t, phase, s)}</div>'
     return plan, tables_html(d) + checks_html(d, t)
 
 

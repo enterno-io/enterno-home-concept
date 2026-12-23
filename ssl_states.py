@@ -134,6 +134,9 @@ ICONS = ['link-2', 'copy', 'refresh-cw', 'file-text', 'sparkles', 'lock', 'mail'
          'circle-check', 'alert-triangle', 'arrow-right', 'eye']
 
 
+SEV_RU = {'High': 'Важно', 'Medium': 'Средне', 'Low': 'Желательно'}
+
+
 def code(s):
     """`код` в тексте AI → <code>, остальное экранируется."""
     parts = s.split('`')
@@ -197,9 +200,9 @@ def result_more(lang, L, s=None):
     ai_tag = tag(s) if s.get('ai_prop') else ''
     lis = ''.join(f'<li>{ico("check", "ico ico--sm")}{e(x)}</li>' for x in s['ai_lock_li'])
     summ = ''.join(f'<li><b>{e(h)}</b> {code(p)}</li>' for h, p in s['ai_sum'])
-    spec = ''.join(f'<li><span class="sev sev--{k.lower()}">{k}</span> {e(w)}<br><span class="ai__k">{e(s["fix"])}</span> {code(f)}<br>'
+    spec = ''.join(f'<li><span class="sev sev--{k.lower()}">{SEV_RU[k] if lang == "ru" else k}</span> {e(w)}<br><span class="ai__k">{e(s["fix"])}</span> {code(f)}<br>'
                    f'<span class="ai__k">{e(s["verify"])}</span> {code(v)}</li>' for k, w, f, v in s['ai_spec'])
-    plain = '\n\n'.join(f'{i}. [{k}] {w}\n{s["fix"]} {f.replace("`", "")}\n{s["verify"]} {v.replace("`", "")}'
+    plain = '\n\n'.join(f'{i}. [{SEV_RU[k] if lang == "ru" else k}] {w}\n{s["fix"]} {f.replace("`", "")}\n{s["verify"]} {v.replace("`", "")}'
                           for i, (k, w, f, v) in enumerate(s['ai_spec'], 1))
     host = 'example.ru' if lang == 'ru' else 'example.com'
     tl = ''.join(f'<li><span class="tl__d">{e(d)}</span><span>{e(x)}</span></li>' for d, x in s['wp_tl'])

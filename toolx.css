@@ -256,19 +256,7 @@
 
 /* ── разделы о самом инструменте ── */
 .tx [hidden]{display:none!important}
-/* место под липкую шапку и меню: и для якорей, и для фокуса с клавиатуры */
-html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
-[data-view="progress"] .tnav,[data-view="error"] .tnav{display:none}
-.tnav{position:sticky;top:var(--hdr-h);z-index:5;margin-top:40px}
-/* полоса меню во всю ширину экрана: на цветных разделах не видно заплатки */
-.tnav::before,.tcs__s::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;border-block:1px solid var(--border);background:var(--bg)}
-.tnav ul{display:flex;gap:0 4px;padding:6px 0;margin:0 -12px!important;overflow-x:auto;scrollbar-width:none}
-.tnav ul::-webkit-scrollbar{display:none}
-.hm .tnav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--r-sm);color:var(--text-2);font-size:.875rem;font-weight:500;text-decoration:none;white-space:nowrap}
-.hm .tnav a:hover{background:var(--surface-2);color:var(--text)}
-.hm .tnav a:focus-visible{outline-offset:-2px}
-.hm .tnav a[aria-current]{background:var(--tint);color:var(--text)}
-.tnav+.sec{padding-top:56px}
+.tcs__s::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;border-block:1px solid var(--border);background:var(--bg)}
 
 .tjs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}
 .tj{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 16px}
@@ -378,7 +366,6 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
   .gos ul{grid-template-columns:minmax(0,1fr)}
   .mv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mv .segs{grid-column:1/-1}
   .ics .btn{justify-self:start}
-  .tnav ul{padding-right:40px;-webkit-mask-image:linear-gradient(90deg,var(--text) calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,var(--text) calc(100% - 48px),transparent)}
   .tcs__s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tcs__s .tseg{flex:none}
 }
@@ -494,18 +481,6 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 /* ── третий круг: верстка и справочник (23.12.2026) ── */
 n-b{white-space:nowrap}
 /* плашка концепта: одна строка, экраны внутри */
-.cpt{margin-bottom:36px;border:1px dashed var(--border-2);border-radius:var(--r-base);color:var(--muted);font-size:.8125rem}
-.cpt summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;min-height:44px;padding:6px 14px;cursor:pointer;list-style:none}
-.cpt summary::-webkit-details-marker{display:none}
-.cpt summary b{margin-left:auto;color:var(--text-2);font-weight:500}
-.cpt summary:hover b{color:var(--text)}
-.cpt .chev{transition:transform .15s}.cpt [open] .chev{transform:rotate(180deg)}
-.hm .cpt details>p{padding:0 14px 14px;max-width:90ch;line-height:1.5}
-.cpt .stw{gap:8px 24px;margin:0;padding:10px 14px;border:0;border-bottom:1px dashed var(--border-2);border-radius:0;font-size:.8125rem}
-.cpt .stw__g{gap:6px}
-.cpt .stw .stw__b{min-height:36px;padding:0 12px}
-.cpt :is(.stw__h,.stw__n){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:760px){.cpt .stw__l{width:100%}.cpt .stw .stw__b{min-height:44px}}
 /* свечение первого экрана гаснет к краям, а не обрывается линией */
 .tx .hero::before{-webkit-mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent);mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent)}
 .tx .hero::after{-webkit-mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent);mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent)}
@@ -562,10 +537,6 @@ n-b{white-space:nowrap}
 .hm .trec__h{color:var(--text-2);font-size:.8125rem;font-weight:500}
 @media (min-width:601px){.tsk summary{min-height:56px;align-items:center}}
 @media (max-width:960px){.gd__li{grid-template-columns:minmax(0,1fr);gap:28px}}
-@media (max-width:600px){
-  .cpt summary b{margin-left:0}
-  .hm .tnav a[aria-current]{background:none;color:var(--primary)}
-}
 /* содержимое делит высоту карточки, внизу не остается пустоты */
 .tcalc__r{display:flex;flex-direction:column;justify-content:center}.tcalc__r .btn{align-self:flex-start}
 .tx .sai,.tx .wt{display:flex;flex-direction:column}
@@ -620,18 +591,12 @@ n-b{white-space:nowrap}
 .tx .rp__side>.cmp :is(th,td):last-child{padding-right:var(--pad)}
 .tx .cmp :is(.smk,.dp){display:flex;align-items:flex-start;gap:8px}
 .tx .cmp :is(.smk,.dp) .ico{flex:none;margin-top:calc((1lh - 16px)/2)}
-/* раздел отчета: активный пункт подчеркнут, текст стоит на линии страницы */
-.hm .tnav a,.hm .tnav a:hover{position:relative;background:none}
-.hm .tnav a[aria-current]{background:none;color:var(--text)}
-.hm .tnav a[aria-current]::after{content:"";position:absolute;inset:auto 12px 0;height:2px;border-radius:2px;background:var(--primary)}
 .tx .tapi{align-items:start}
 .tx summary{align-items:center}
-.cpt summary{flex-wrap:nowrap}.cpt summary>span{min-width:0}.cpt summary .chev{flex:none}
 @media (max-width:960px){.tx .rm__grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){
   .tx{--pad:16px}
   .tx .fmr{align-items:start}
-  .cpt summary b{display:none}
 }
 
 .tx .fx h4{align-items:flex-start;line-height:1.4}

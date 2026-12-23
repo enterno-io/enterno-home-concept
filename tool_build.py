@@ -264,7 +264,7 @@ def rep_seo(t, s, link):
             more = f'<div class="code"><pre id="{cid}" tabindex="0">{e(code)}</pre></div>{copybtn(cid, s, "btn--ghost btn--sm")}' if code else ''
             more += f'<h5>{e(x["p_chk"])}</h5><div class="code"><pre tabindex="0">{e(chk)}</pre></div>' if chk else ''
             text = f'<p>{e(why)}</p>'
-            det = f'<details class="spl__d" open><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
+            det = f'<details class="spl__d"{" open" if not lis and not n else ""}><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
             d = ''.join(f' data-{k}="{gain(ids, k)}"' for k, _n in names)
             tag = f'<span class="sv sv--c">{e(x["p_crit"].format(n=", ".join(crit)))}</span>' if crit else ''
             body += f'<li class="spl__i"><label class="tk"><input type="checkbox" data-o="{gain(ids)}"{d}{" checked" if ph == "now" else ""}><span><b>{e(h)}</b>{tag}</span><i>+{worth(ids)}</i></label><div class="spl__b">{text}{det}</div></li>'
@@ -421,9 +421,10 @@ def sig_security(t, s):
 def pick(t, s, c, L):
     """Выбор случая → что значит, что делать, к кому, готовый текст."""
     seg, pan = '', ''
+    kinds = c.get('kinds', '').split()  # что лежит в блоке справа: письмо (по умолчанию), команда, настройка, адрес, запись
     for k, (n, mean, do, who, msg) in enumerate(c['items']):
         seg += f'<label class="tseg"><input type="radio" name="pk" value="{k}"{" checked" if not k else ""}><span>{e(n)}</span></label>'
-        m = f'<div class="pk__m"><h4>{e(L["msg"])}</h4><div class="code"><pre id="pk-{k}" tabindex="0">{e(msg)}</pre></div>{copybtn(f"pk-{k}", s, "btn--ghost btn--sm")}</div>' if msg else ''
+        m = f'<div class="pk__m"><h4>{e(L[kinds[k] if kinds else "msg"])}</h4><div class="code"><pre id="pk-{k}" tabindex="0">{e(msg)}</pre></div>{copybtn(f"pk-{k}", s, "btn--ghost btn--sm")}</div>' if msg else ''
         pan += f'<div class="pk__p{"" if msg else " pk__p--one"}"{" hidden" if k else ""}><div><h3>{e(n)}</h3><dl><dt>{e(L["mean"])}</dt><dd>{e(mean)}</dd><dt>{e(L["do"])}</dt><dd>{e(do)}</dd><dt>{e(L["who"])}</dt><dd>{e(who)}</dd></dl></div>{m}</div>'
     return f'<div class="pk" data-pick><fieldset class="segs"><legend>{e(c["l"])}</legend>{seg}</fieldset><div class="frame" aria-live="polite">{pan}</div></div>'
 
@@ -501,13 +502,6 @@ def guide_html(lang, key, link):
     li = ''.join(f'<li><h3>{e(h)}</h3><p>{e(p)}</p><a class="tw__a" href="{e(link(u))}">{e(a)}</a></li>' for h, p, a, u in g['items'])
     return f'''<section class="sec gd" id="guide" aria-labelledby="gd-h"><div class="sec__head"><h2 id="gd-h">{e(g['h'])}</h2><p class="sec__p">{e(g['p'])}</p></div>
     {table(g['h'], g['cols'], rows, f'gdt gdt--{len(g["cols"])}')}{f'<ul class="gd__li">{li}</ul>' if li else ''}</section>'''
-
-
-def concept(lang, a, b, extra=''):
-    """Служебная плашка концепта: переключатель состояний всегда на виду, пояснение раскрывается."""
-    ru = lang == 'ru'
-    act = 'Подробнее' if ru else 'Details'
-    return f'<div class="cpt">{extra}<details><summary><span>{e(a)}</span><b>{act}</b>{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(b)}</p></details></div>'
 
 
 def demote(x):
@@ -627,7 +621,7 @@ def main_html(key, lang):
     limh, faqh = H['lim'], H['faq']
     stn = ' '.join(filter(None, (t['st'],)))
     return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
-  {concept(lang, *proto, st.switcher(lang))}
+  {sb.concept(lang, *proto, st.switcher(lang))}
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
@@ -717,7 +711,7 @@ def tools_html(lang):
         {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': tt['crumbs'][0][0], 'item': base + '/'}, {'@type': 'ListItem', 'position': 2, 'name': c['crumb'], 'item': url}]},
         faq_ld(x['faq'])]}, ensure_ascii=False).replace('</', '<\\/')
     return f'''<main id="main" class="hm sl tx tx--tools" tabindex="-1">
-  {concept(lang, 'Концепт каталога инструментов enterno.io' if lang == 'ru' else 'Concept of the enterno.io tool catalogue', c['proto_r'])}
+  {sb.concept(lang, 'Концепт каталога инструментов enterno.io' if lang == 'ru' else 'Concept of the enterno.io tool catalogue', c['proto_r'])}
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
   <section class="hero tcat" aria-labelledby="h1"><div class="hero__txt"><h1 id="h1">{e(x['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
     <div class="chk"><label class="chk__l" for="t-q">{e(m['s_l'])}</label><div class="chk__row"><div class="chk__f">{ico('search', 'ico chk__ic')}<input class="chk__in" id="t-q" type="search" autocomplete="off" placeholder="{e(m['s_ph'])}"></div></div>
@@ -745,7 +739,7 @@ def page(key, lang):
     build.ICONS = list(dict.fromkeys(build.ICONS + re.findall(r'href="#i-([a-z0-9-]+)"', main)))
     build.T[lang] = dict(build.T[lang], title=seo.SEO[lang][key]['title'])
     out = build.shell(lang, main)
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="toolx.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="toolx.css">')
     x, path = seo.SEO[lang][key], d['path'] if key != 'tools' else '/tools'
     og = {'type': 'website', 'site_name': 'Enterno.io', 'locale': 'ru_RU' if ru else 'en_US', 'locale:alternate': 'en_US' if ru else 'ru_RU', 'title': x['title'], 'description': x['desc'], 'url': build.T[lang]['base'] + path}
     # canonical намеренно нет: noindex вместе с canonical на боевой адрес — противоречивый сигнал для поисковика

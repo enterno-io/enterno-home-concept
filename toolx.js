@@ -178,28 +178,6 @@
     });
   }
 
-  /* меню разделов: подсвечиваем тот, что сейчас под меню */
-  var nav = $('.tnav');
-  if (nav) {
-    var ls = $$('a', nav), box = $('ul', nav), cur = null, wait = false;
-    var spot = function () {
-      wait = false;
-      var y = nav.getBoundingClientRect().bottom + 40, now = null;
-      ls.forEach(function (a) { var el = document.getElementById(a.hash.slice(1)); if (el && el.getClientRects().length && el.getBoundingClientRect().top <= y) now = a; });
-      /* раздела «Чего не покажет» в меню нет: на нем ничего не подсвечиваем */
-      var lim = $('#limits'), faq = $('#faq');
-      if (lim && lim.getBoundingClientRect().top <= y && !(faq && faq.getBoundingClientRect().top <= y)) now = null;
-      if (now === cur) return;
-      if (cur) cur.removeAttribute('aria-current');
-      cur = now;
-      if (!cur) return;
-      cur.setAttribute('aria-current', 'true');
-      box.scrollLeft = Math.max(0, cur.offsetLeft - box.offsetLeft - 24);
-    };
-    window.addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(spot); } }, { passive: true });
-    spot();
-  }
-
   /* DNSSEC, статусы домена, где сломалось: показываем выбранный случай */
   var pk = $('[data-pick]');
   if (pk) {

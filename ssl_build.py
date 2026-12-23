@@ -342,6 +342,16 @@ def faq_html(t):
     return ''.join(f'<details class="faq__i"><summary>{e(q)}{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(a)}</p></details>' for q, a in t['faq'])
 
 
+NAV = [('report', 'Отчет', 'Report'), ('plan', 'План правок', 'Fix plan'), ('all', 'Все проверки', 'All checks'), ('browsers', 'Браузеры', 'Browsers'), ('life', 'Сроки', 'Lifetimes'),
+       ('mon', 'Предупреждения', 'Alerts'), ('plans', 'Тарифы', 'Plans'), ('errors', 'Ошибки', 'Errors'), ('compare', 'Сравнение', 'Comparison'), ('faq', 'Вопросы', 'FAQ')]
+
+
+def concept(lang, a, b, extra=''):
+    """Служебная плашка концепта: переключатель состояний всегда на виду, пояснение раскрывается."""
+    act = 'Подробнее' if lang == 'ru' else 'Details'
+    return f'<div class="cpt">{extra}<details><summary><span>{e(a)}</span><b>{act}</b>{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(b)}</p></details></div>'
+
+
 def rel_html(lang, t, link=None):
     """link(путь) — куда ведет карточка; по умолчанию на enterno.io."""
     link = link or (lambda p: build.T[lang]['base'] + p)
@@ -426,6 +436,7 @@ def main_html(lang):
     faq = faq_html(t)
     rel = rel_html(lang, t)
 
+    nav = f'<nav class="tnav" aria-label="{"Разделы страницы" if ru else "On this page"}"><ul>' + ''.join(f'<li><a href="#{a}">{e(r if ru else n)}</a></li>' for a, r, n in NAV) + '</ul></nav>'
     url = base + '/ssl'
     ld = json.dumps({'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebApplication', '@id': url + '#software', 'name': t['app_name'], 'url': url, 'applicationCategory': 'SecurityApplication',
@@ -436,8 +447,8 @@ def main_html(lang):
     ]}, ensure_ascii=False)
 
     return f'''<main id="main" class="hm sl" tabindex="-1">
-  <div class="proto" role="note"><span class="proto__l">{e(t['proto'])}</span><span>{e(t['proto_r'])}</span></div>
-{ssl_states.switcher(lang)}  <nav class="crumbs" aria-label="{e(t['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
+  {concept(lang, t['proto'], t['proto_r'], ssl_states.switcher(lang))}
+  <nav class="crumbs" aria-label="{e(t['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
     <div class="hero__txt">
@@ -475,6 +486,7 @@ def main_html(lang):
     </div>
   </section>
 {ssl_states.error_block(lang, L)}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt)}
+  {nav}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     <div class="rp">
@@ -581,7 +593,7 @@ def page(lang):
                                      + [it['i'] for g in build.TOOLS[lang]['groups'] for it in g['items'] if it['h'] in t['rel']]))
     build.T[lang] = dict(build.T[lang], title=t['title'])
     out = build.shell(lang, main_html(lang))
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="deep.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="deep.css">')
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1

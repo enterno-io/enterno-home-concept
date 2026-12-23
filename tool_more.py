@@ -136,7 +136,8 @@ NAV_ACE = {'dns': P('Сбои DNSSEC', 'DNSSEC failures'), 'whois': P('Стат�
 NAV_PLAN = P('План правок', 'Fix plan')
 NAV_L = {'report': P('Отчет', 'Report'), 'tasks': P('Задачи', 'Tasks'), 'caps': P('Возможности', 'Features'), 'api': P('API и AI', 'API and AI'), 'limits': P('Ограничения', 'Limits'), 'faq': P('Вопросы', 'Questions')}
 
-PICK_L = {'mean': P('Что это значит', 'What it means'), 'do': P('Что делать', 'What to do'), 'who': P('К кому обращаться', 'Who to contact'), 'msg': P('Текст обращения', 'Message to send')}
+PICK_L = {'mean': P('Что это значит', 'What it means'), 'do': P('Что делать', 'What to do'), 'who': P('К кому обращаться', 'Who to contact'), 'msg': P('Текст обращения', 'Message to send'),
+          'cmd': P('Команда', 'Command'), 'conf': P('Настройка', 'Configuration'), 'url': P('Откройте в браузере', 'Open in your browser'), 'rec': P('Запись для DNS', 'DNS record')}
 
 # (подпись, что значит, что делать, к кому, текст обращения или '')
 ACE = {

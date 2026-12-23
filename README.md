@@ -741,6 +741,7 @@ EN-версия — после согласования RU.
 Восемь инструментов: ssl, dns, whois, ping, health, speed, security, seo-audit (RU и EN).
 
 - `tool_deep.py`: план правок (зачем, код, как проверить), таблица всех проверок, блок «Весь отчет одним файлом». Стили и фильтр: `deep.css`, `deep.js`.
+- `shell.css`: плашка концепта с переключателем состояний и закрепленное меню разделов, общие для `/ssl` и страниц инструментов.
 - `tool_report.py`: `reports/<инструмент>-<язык>.html` и `.csv`; `report_pdf.js`: PDF из этих страниц; `report.css`: светлая печатная тема.
 - Сборка: `python3 ssl_build.py && python3 tool_build.py`, затем два прохода `python3 tool_report.py`, `node report_pdf.js`, `python3 tool_report.py pages`, `node report_pdf.js`. Второй проход ставит в содержание номера страниц. Нужны переменные `NODE_PATH` (Playwright) и `CHROME`.
 - Кнопка отчета видна на платных тарифах, гость и бесплатный тариф видят образец PDF.
