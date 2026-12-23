@@ -73,8 +73,13 @@ def facts(rows):
     return '<dl class="fcts">' + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + '</dl>'
 
 
+def hdr(h, t=None):
+    """Заголовок карточки. Метка «новое» стоит справа, поэтому заголовки соседних карточек на одной линии."""
+    return f'<div class="fhd"><h3 class="rp__h">{e(h)}</h3>{newtag(t)}</div>' if t else f'<h3 class="rp__h">{e(h)}</h3>'
+
+
 def frame(h, body, cls='', extra=''):
-    return f'<div class="frame {cls}"><h3 class="rp__h">{e(h)}</h3>{extra}{body}</div>'
+    return f'<div class="frame {cls}">{hdr(h)}{extra}{body}</div>'
 
 
 def table(cap, cols, rows, cls=''):
@@ -184,7 +189,7 @@ def seen_html(t):
     c = t['seen']
     now = ''.join(f'<div><dt>{e(a)}</dt><dd><code>{e(v)}</code><span>{e(n)}</span></dd></div>' for a, v, n in c['now'])
     li = ''.join(f'<li{" class=is-on" if on else ""}>{sm("arrow-right" if on else "minus")}<p><b>{e(h)}</b> {e(p)}</p></li>' for h, p, on in c['li'])
-    return f'<div class="frame seen"><div>{newtag(t)}<h3 class="rp__h">{e(c["h"])}</h3><p class="rp__conn">{e(c["p"])}</p><dl>{now}</dl></div><ul>{li}</ul></div>'
+    return f'<div class="frame seen"><div>{hdr(c["h"], t)}<p class="rp__conn">{e(c["p"])}</p><dl>{now}</dl></div><ul>{li}</ul></div>'
 
 
 def film(t, cls=''):
@@ -209,7 +214,7 @@ def rep_speed(t, s, link):
         out += f'<li class="sc"><p><b>{e(n)}</b> <span>{e(d)}</span></p><p class="sc__v sc__v--{z}">{e(v)} <span>{e(word)}</span></p><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="z-ok" width="39.5" height="6"/><rect class="z-warn" x="40.5" width="34" height="6"/><rect class="z-bad" x="75.5" width="24.5" height="6"/><rect class="z-now" x="{pos - .5:.1f}" width="1" height="6"/></svg></li>'
     f = ''.join(f'<li class="fd fd--{k}"><b>{e(v)}</b><span>{e(n)}</span></li>' for n, v, k in t['field'])
     w = '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, "info")}</li>' for n, p, v in t['weight']) + '</ul>'
-    return f'<div class="frame"><ul class="scs">{out}</ul></div>', frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>') + frame(t['weight_h'], w), f'<div class="fxw">{fixbox(t, s)}</div>' + fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
+    return f'<div class="frame"><ul class="scs">{out}</ul></div>' + frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>'), frame(t['weight_h'], w) + frame(t['lcp_h'], '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, k)}</li>' for n, p, v, k in t['lcp']) + f'</ul><p class="rp__conn">{e(t["lcp_p"])}</p>'), f'<div class="fxw">{fixbox(t, s)}</div>' + fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
 
 
 def rep_whois(t, s, link):
@@ -220,7 +225,7 @@ def rep_whois(t, s, link):
 def deps_html(t, s, link):
     c = t['deps']
     rows = [(f'<code>{e(a)}</code>', e(w), f'<span class="dp dp--{k}">{sm(CK[k])}{e(d)}</span>', e(p)) for a, w, d, p, k in c['rows']]
-    return f'''<div class="frame deps">{newtag(t)}<h3 class="rp__h">{e(c['h'])}</h3><p class="rp__conn">{e(c['p'])}</p><p class="deps__s">{e(c['sum'])}</p>{table(c['h'], c['cols'], rows, 'dpt')}
+    return f'''<div class="frame deps">{hdr(c['h'], t)}<p class="rp__conn">{e(c['p'])}</p><p class="deps__s">{e(c['sum'])}</p>{table(c['h'], c['cols'], rows, 'dpt')}
       <div class="deps__m"><h4>{e(c['msg_h'])}</h4><div class="code"><pre id="dp-msg" tabindex="0">{e(c['msg'])}</pre></div><p class="ctas">{copybtn('dp-msg', s, 'btn--ghost btn--sm')}<a class="tw__a" href="{e(link('/dns'))}?url={t['host']}">{e(c['link'])}</a></p></div>
       <p class="pl__note">{e(c['ex'])} {e(c['note'])}</p></div>'''
 
@@ -241,7 +246,7 @@ def rep_seo(t, s, link):
     ru = t['ru']
     go = lambda a: f'<a class="sx__more" href="{e(link(a[1]))}">{e(a[0])}{sm("arrow-right")}</a>'
     note = lambda v: f'<p class="rp__conn">{e(v)}</p>'
-    fr = lambda i, h, body, new=0, cls='': f'<div class="frame {cls}"{f" id=\"{i}\"" if i else ""}>{newtag(t) if new else ""}<h3 class="rp__h">{e(h)}</h3>{body}</div>'
+    fr = lambda i, h, body, new=0, cls='': f'<div class="frame {cls}"{f" id=\"{i}\"" if i else ""}>{hdr(h, t if new else None)}{body}</div>'
     two = lambda l, r: f'<div class="rp"><div class="rp__side">{l}</div><div class="rp__side">{r}</div></div>'
     nums = lambda rows: '<dl class="snm">' + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + '</dl>'
     # можно ли найти
@@ -358,7 +363,7 @@ def sig_whois(t, s):
     for name, k, steps, (sn, su) in t['after']:
         track = ''.join(f'<span class="lc__{a}"></span>' for a, *_ in steps)
         li = ''.join(f'<li><span class="lc__d lc__{a}" aria-hidden="true"></span><div><p class="lc__w">{e(w)}</p><h4>{e(h)}</h4><p>{e(p)}</p></div></li>' for a, w, h, p in steps)
-        out += f'<div class="frame lc"><h3>{e(name)}</h3><div class="lc__t lc__t--{k}" aria-hidden="true">{track}</div><ol>{li}</ol><a class="srcl" href="{e(su)}" target="_blank" rel="noopener">{e(t["src"])} {e(sn)}</a></div>'
+        out += f'<div class="frame lc"><h3>{e(name)}</h3><div class="lc__t lc__t--{k}" aria-hidden="true">{track}</div><ol>{li}</ol>{f'<p class="rp__conn">{e(t["ru_d"])}</p>' if k == 'ru' else ''}<a class="srcl" href="{e(su)}" target="_blank" rel="noopener">{e(t["src"])} {e(sn)}</a></div>'
     c, g = t['ics'], t['gos']
     gl = ''.join(f'<li>{sm("circle-check")}<div><h4>{e(h)}</h4><p>{e(p)}</p></div></li>' for h, p in g['li'])
     return f'''<div class="lcs">{out}</div>

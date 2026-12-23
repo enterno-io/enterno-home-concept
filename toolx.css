@@ -519,7 +519,7 @@ n-b{white-space:nowrap}
 .tx .rp__side>:last-child{flex-grow:1}
 .tx .rp__side>.raw{flex-grow:0}
 .tx .rp__side>:nth-last-child(2):has(+.raw){flex-grow:1}
-.tx .lc{display:flex;flex-direction:column}.tx .lc .srcl{margin-top:auto;padding-top:16px;align-self:flex-start}
+.tx .lc{display:flex;flex-direction:column}.tx .lc .srcl{margin-top:20px;align-self:flex-start}
 
 /* галочки в цветах страницы */
 .tx :is(.tk,.wt__ok) input{-webkit-appearance:none;appearance:none;display:grid;place-content:center;flex:none;width:20px;height:20px;margin:0;border:1px solid var(--muted);border-radius:6px;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
@@ -570,15 +570,7 @@ n-b{white-space:nowrap}
 /* содержимое делит высоту карточки, внизу не остается пустоты */
 .tcalc__r{display:flex;flex-direction:column;justify-content:center}.tcalc__r .btn{align-self:flex-start}
 .tx .sai,.tx .wt{display:flex;flex-direction:column}
-.tx .sai>.a-nopaid,.tx .wt>.a-paid{flex:1;flex-direction:column;align-items:flex-start}
-body:not([data-acct="paid"]) .tx .sai>.a-nopaid,[data-acct="paid"] .tx .wt>.a-paid{display:flex}
-.tx .sai .ai__lock,.tx .wt .tl{flex:1;align-content:space-evenly}
-.tx .wt>.a-paid>:is(dl,ol,.wt__top){width:100%}
-.tx--speed .rp__side:first-child>.frame{display:grid}.tx--speed .scs{align-content:space-between}
-:is(.tx--seo-audit,.tx--security) .rp__side>.frame{display:flex;flex-direction:column}
-:is(.tx--seo-audit,.tx--security) .rp__side>.frame>.pts{flex:1;align-content:space-between}
 .tcalc[data-gen]>.frame:first-child{display:flex;flex-direction:column}.tcalc[data-gen] .tfs{flex:1;display:flex;flex-direction:column}
-.tcalc[data-gen] .tks{flex:1;align-content:space-between}
 .tcalc[data-bots]>.frame:last-child{display:flex;flex-direction:column}.tcalc[data-bots] .code{flex:1}
 .tcalc[data-bots] .gen__b{align-self:flex-start}
 .tcalc__r .btn{align-self:center}
@@ -594,3 +586,70 @@ body:not([data-acct="paid"]) .tx .sai>.a-nopaid,[data-acct="paid"] .tx .wt>.a-pa
   .tcs__s::before{content:none}
 }
 @media (max-width:600px){.tcs__s{margin-inline:-16px;padding-inline:16px}}
+
+/* ── единая сетка карточек (23.12.2026): один отступ, один промежуток, все от верхнего края ── */
+.tx{--pad:24px}
+.tx .sec .frame,.tx .rh .frame{padding:var(--pad)}
+.tx .fxw .fx{padding:var(--pad)}
+.tx .rm__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tx .rm{padding-top:16px}
+.tx .rm .frame__bar{padding-bottom:0;border-bottom:0}
+.tx .tl{align-content:start}
+.tx .rp__h{line-height:1.35}
+.tx .rm .rp__h .ico{margin-top:.23em}
+.tx .tcp .ico{margin-top:1px}
+.fhd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.fhd .rp__h,.tx .fhd .rp__h{margin:0}
+.fhd .tag{flex:none;margin:2px 0 0}
+/* строки с отметкой: от края карточки, отметка по первой строке */
+.tx .ck{align-items:flex-start;padding:8px 0;line-height:1.5}
+.tx .ck .ico{flex:none;margin-top:calc((1.5em - 16px)/2)}
+.tx .ck b{line-height:1.6;overflow-wrap:anywhere;white-space:normal;text-align:right}
+.tx .ck--bad{margin-inline:-10px;padding-inline:10px}
+.tx .frame .cks{margin-block:-8px}
+.tx .frame .cks+*{margin-top:20px}
+.tx .frame *+.cks{margin-top:8px}
+.tx .ct .cks{margin:4px 0 8px}
+.tx .ct:first-child summary{min-height:0;padding-top:0}
+.tx .ct:last-child summary{padding-bottom:0}
+.hm.tx a.ct__a{margin-left:0}
+/* таблица внутри карточки идет от ее края, без второй рамки */
+.tx .frame .cmp{margin-top:16px;border:0;border-radius:0;background:none}
+.tx .frame .cmp :is(th,td):first-child{padding-left:0}
+.tx .frame .cmp :is(th,td):last-child{padding-right:0}
+.tx .rp__side>.cmp :is(th,td):first-child,.tx .mx :is(th,td):first-child,.tx .gdt :is(th,td):first-child{padding-left:var(--pad)}
+.tx .rp__side>.cmp :is(th,td):last-child{padding-right:var(--pad)}
+.tx .cmp :is(.smk,.dp){display:flex;align-items:flex-start;gap:8px}
+.tx .cmp :is(.smk,.dp) .ico{flex:none;margin-top:calc((1lh - 16px)/2)}
+/* раздел отчета: активный пункт подчеркнут, текст стоит на линии страницы */
+.hm .tnav a,.hm .tnav a:hover{position:relative;background:none}
+.hm .tnav a[aria-current]{background:none;color:var(--text)}
+.hm .tnav a[aria-current]::after{content:"";position:absolute;inset:auto 12px 0;height:2px;border-radius:2px;background:var(--primary)}
+.tx .tapi{align-items:start}
+.tx summary{align-items:center}
+.cpt summary{flex-wrap:nowrap}.cpt summary>span{min-width:0}.cpt summary .chev{flex:none}
+@media (max-width:960px){.tx .rm__grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .tx{--pad:16px}
+  .tx .fmr{align-items:start}
+  .cpt summary b{display:none}
+}
+
+/* план от ИИ и мониторинг на платном тарифе: карточки во всю ширину, внутри две колонки, снизу нет пустоты */
+[data-acct="paid"] .tx .rm__grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:961px){
+  [data-acct="paid"] .tx .sai>.a-paid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 40px;align-items:start}
+  .tx .sai>.a-paid>.ai__sum{grid-row:1/7}
+  .tx .sai>.a-paid>:not(.ai__sum){grid-column:2;justify-self:start}
+  .tx .sai .ai__h{margin-top:0!important}
+  [data-acct="paid"] .tx .wt>.a-paid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 40px;align-items:start}
+  .tx .wt>.a-paid>.wt__top{grid-column:1/-1}
+  .tx .wt>.a-paid>.fcts{grid-row:2/6}
+  .tx .wt>.a-paid>:not(.wt__top,.fcts){grid-column:2;justify-self:start}
+  .tx .wt .ai__h{margin-top:0!important}
+}
+.tx .fx h4{align-items:flex-start;line-height:1.4}
+.tx .fx h4 .ico{flex:none;margin-top:calc((1lh - 16px)/2)}
+.tx .sdt table{width:100%}
+/* короткая карточка результата стоит по середине высокой соседней */
+@media (min-width:961px){.tx .tcalc__r{justify-content:center}}
