@@ -52,7 +52,7 @@ def seo_deep(i, host):
         plan.append((ph, 'h' if crit or ph == 'now' else 'm' if ph == 'week' else 'l', h, why, code, chk, P(f'+{g} к оценке', f'+{g} to the score')))
     sev, names = tb.TOOLS['seo-audit']['sev'], ('Google', P('Яндекс', 'Yandex'))
     mean = lambda c: '; '.join(f'{tb.loc(n, i, host)}: {tb.loc(sev[c[3][k]], i, host)}' for k, n in enumerate(names))
-    return td.loc(dict(plan=plan, checks=[(c[1], c[5], c[6], c[7], mean(c)) for c in sr.CHECKS], groups={k: P(*v) for k, v in sr.CATS.items()}, tables=[]), i, host)
+    return td.loc(dict(plan=plan, plan_n=P('Прибавки округлены до целого, поэтому их сумма может отличаться от итога.', 'Gains are rounded to whole points, so their sum can differ from the total.'), checks=[(c[1], c[5], c[6], c[7], mean(c)) for c in sr.CHECKS], groups={k: P(*v) for k, v in sr.CATS.items()}, tables=[]), i, host)
 
 
 def data(key, i, host):

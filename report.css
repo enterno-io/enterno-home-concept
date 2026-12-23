@@ -58,4 +58,4 @@ body.rpt{background:var(--surface);font-size:.875rem}
 .rpt #sum .dt :is(th,td):first-child{width:40%}
 .rpt #sum .dt td{overflow-wrap:normal}
 .rpt #sum .dt td:nth-child(-n+3){white-space:nowrap}
-.rpt .sdt thead th{white-space:nowrap}
+.rpt :is(.sdt,.dt) thead th{white-space:nowrap}
