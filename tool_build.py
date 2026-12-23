@@ -417,10 +417,10 @@ def guide_html(lang, key, link):
 
 
 def concept(lang, a, b, extra=''):
-    """Служебная плашка концепта: одна строка, переключатель экранов внутри."""
+    """Служебная плашка концепта: переключатель состояний всегда на виду, пояснение раскрывается."""
     ru = lang == 'ru'
-    act = ('Показать результат, ошибку или вход' if ru else 'Show the result, error or signed-in view') if extra else ('Подробнее' if ru else 'Details')
-    return f'<details class="cpt"><summary><span>{e(a)}</span><b>{act}</b>{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(b)}</p>{extra}</details>'
+    act = 'Подробнее' if ru else 'Details'
+    return f'<div class="cpt">{extra}<details><summary><span>{e(a)}</span><b>{act}</b>{ico("chevron-down", "ico ico--sm chev")}</summary><p>{e(b)}</p></details></div>'
 
 
 def demote(x):

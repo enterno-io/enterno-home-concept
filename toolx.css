@@ -500,9 +500,13 @@ n-b{white-space:nowrap}
 .cpt summary::-webkit-details-marker{display:none}
 .cpt summary b{margin-left:auto;color:var(--text-2);font-weight:500}
 .cpt summary:hover b{color:var(--text)}
-.cpt .chev{transition:transform .15s}.cpt[open] .chev{transform:rotate(180deg)}
-.hm .cpt>p{padding:0 14px 14px;max-width:90ch;line-height:1.5}
-.cpt .stw{margin:0;padding:14px;border:0;border-top:1px dashed var(--border-2);border-radius:0}
+.cpt .chev{transition:transform .15s}.cpt [open] .chev{transform:rotate(180deg)}
+.hm .cpt details>p{padding:0 14px 14px;max-width:90ch;line-height:1.5}
+.cpt .stw{gap:8px 24px;margin:0;padding:10px 14px;border:0;border-bottom:1px dashed var(--border-2);border-radius:0;font-size:.8125rem}
+.cpt .stw__g{gap:6px}
+.cpt .stw .stw__b{min-height:36px;padding:0 12px}
+.cpt :is(.stw__h,.stw__n){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:760px){.cpt .stw__l{width:100%}.cpt .stw .stw__b{min-height:44px}}
 /* свечение первого экрана гаснет к краям, а не обрывается линией */
 .tx .hero::before{-webkit-mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent);mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent)}
 .tx .hero::after{-webkit-mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent);mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent)}
