@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+Domain on the list,passed,no,No ban by name found
+Parent domain,passed,no,A subdomain is searched with its main name
+Data age,passed,6 hours,We trust data up to 3 days old
+Yandex DNS,passed,203.0.113.10,Correct address
+DNS Google,passed,203.0.113.10,Matches Yandex
+"Rostelecom, MTS, SkyDNS",passed,match,Carriers do not replace the address
+Block page address,passed,none,Not among 15 known ones
+Nodes in Russia,needs work,2 of 3,"One timed out, repeat the check"
+Our server,passed,200,The site works
+Redirect to a ban page,passed,none,The site itself answers
+Server country,tip,Netherlands,Foreign subnets are restricted more often
+CDN address,tip,no,See neighbours with Reverse IP
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Repeat the check in an hour,Medium,Right away,rules out a one-off fault,,Every node returns 200
+Check the firewall,High,Right away,access returns at once,"ipset list | grep Name
+nft list ruleset | grep -iE 'drop|reject' | head",No Russian networks on the deny lists
+Ask the host for another IP,High,This week,opens for everyone,"Ready text: “Ready letters”, tab “Host: another IP”",dig +short A example.com
+Set up monitoring,Medium,This week,you know within minutes,,The test alert arrived
+Prepare a standby server in Russia,Nice to have,This month,a move takes minutes,example.com.  300  IN  A  198.51.100.20   ; standby server address,The site copy opens at the standby address

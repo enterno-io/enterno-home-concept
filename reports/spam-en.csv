@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+Spamhaus ZEN,needs work,no answer,"Check by hand, this list matters"
+SpamCop,passed,clean,No complaints in 24 hours
+Barracuda,passed,clean,Companies with its filter accept mail
+UCEPROTECT-1,failed,listed,Expires after 14 days without spam
+PSBL,passed,clean,No spam traps hit
+NiX Spam,needs work,no answer,"Closed in 2025, ignore it"
+GBUdb,passed,clean,No bad history
+Korea Services,passed,clean,No entries
+Mailspike,passed,clean,Reputation is fine
+DroneBL,passed,clean,Not seen among infected hosts
+SURBL,passed,clean,Links to the site are not flagged
+Spamhaus DBL,needs work,no answer,Check the domain by hand
+URIBL,passed,clean,The domain is not seen in spam
+Mail server,passed,198.51.100.25,Clean on every list that answered
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Find what sends mail from the server,High,Right away,the cause is found,grep -oE 'from=<[^>]*>' /var/log/mail.log | sort | uniq -c | sort -rn | head,You know every sender
+Check Spamhaus by hand,Medium,Right away,,https://check.spamhaus.org,No listings
+Block mail from the web server,Medium,This week,spam cannot leave,ufw deny out 25/tcp,nc -vz -w 5 mx.yandex.net 25
+Wait for removal and check again,Nice to have,This week,a clean address,dig +short 10.113.0.203.dnsbl-1.uceprotect.net,An empty answer
+Send form mail through a mail service,Medium,This month,form mail arrives,"For example, smtp.yandex.ru, port 465, SSL, login and app password",The headers show dkim=pass

@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+See the new record,needs work,16 of 21,The rest update by themselves
+Answered,passed,21 of 22,"Over 80%, the verdict is reliable"
+No answer,tip,114DNS,Does not affect the switch
+Different answers,passed,2,Only the old and the new address
+First to update,tip,12 minutes,Quad9
+Last to update,tip,49 minutes,AliDNS
+Record TTL,needs work,3600 s,300 is easier before a change
+Regional routing,passed,no,The difference is not caused by a CDN
+Russia,passed,3 of 4,SkyDNS is behind
+China,needs work,2 of 5,"Two are behind, one did not answer"
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Check the record at the source,High,Right away,rules out the main mistake,"dig +short NS example.com
+dig +short A example.com @ns1.example.com",The answer is 203.0.113.10
+Flush Google and Cloudflare,Medium,Right away,some visitors switch at once,"https://dns.google/cache
+https://one.one.one.one/purge-cache/",dig +short A example.com @8.8.8.8
+Keep the old server on for a day,High,This week,nobody gets lost,tail -f /var/log/nginx/access.log,Only robots in the log
+Lower the TTL in advance,Medium,This month,12 times faster,example.com.  300  IN  A  203.0.113.10,dig +noall +answer A example.com

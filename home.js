@@ -5,10 +5,12 @@
   /* форма проверки: пустой адрес не отправляем, показываем ошибку под полем */
   var form = document.querySelector('[data-chk]');
   if (form) {
-    var input = form.querySelector('input[name="url"]');
+    var input = form.querySelector('.chk__in');
     var err = form.querySelector('.chk__err');
     form.addEventListener('submit', function (ev) {
-      var v = input.value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      var v = input.value.trim();
+      /* редиректам важны схема и слеш в конце: там адрес уходит как введен */
+      if (!form.hasAttribute('data-raw')) v = v.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
       if (!v || v.indexOf('.') < 1 || /\s/.test(v)) {
         ev.preventDefault();
         err.textContent = err.getAttribute('data-msg');

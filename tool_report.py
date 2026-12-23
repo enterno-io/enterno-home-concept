@@ -20,7 +20,7 @@ import tool_seo_report as sr
 from tool_data import P
 
 OUT = build.D / 'reports'
-KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping']
+KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping', *tb.pack2.KEYS]
 T = dict(
     rep=P('Полный отчет', 'Full report'), toc=P('Содержание', 'Contents'), sum=P('Сводка', 'Summary'), first=P('С чего начать', 'Where to start'),
     plan=P('План правок', 'Fix plan'), data=P('Что показала проверка', 'What the check found'), all=P('Все проверки', 'All checks'),
@@ -115,7 +115,7 @@ def build_one(key, i, pages):
     build.ICONS = list(dict.fromkeys(build.ICONS + ic))
     shell = build.shell(lang, '')
     sprite = ''.join(re.search(rf'<symbol id="i-{re.escape(n)}".*?</symbol>', shell, re.S)[0] for n in ic)
-    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'report'))
+    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', 'report'))
     out = f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{e(title)}</title>{css}</head>
 <body class="rpt"><svg class="sprite-x" aria-hidden="true">{sprite}</svg><main class="hm sl tx tx--{key}">
@@ -133,7 +133,7 @@ def build_one(key, i, pages):
         c.writerows((x[2], w['st'][x[1]], x[3], x[4]) for x in d['checks'])
         c.writerow([])
         c.writerow([t['fix'], t['imp'], t['when'], t['gain'], t['how'], t['ver']])
-        c.writerows((r[2], w['sev'][r[1]], phase[r[0]], r[6].lstrip('+'), r[4], r[5]) for r in d['plan'])
+        c.writerows((r[2], w['sev'][r[1]], phase[r[0]], r[6].lstrip('+'), r[4].lstrip('~').replace('\n---\n', '\n\n'), r[5]) for r in d['plan'])
 
 
 def pdf_pages(f):

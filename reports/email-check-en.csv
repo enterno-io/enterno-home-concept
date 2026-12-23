@@ -1,0 +1,25 @@
+﻿Check,Status,Found,What it means
+SPF,passed,~all,20 of 25. Full marks need -all
+SPF limit,passed,3 of 10,Room to spare
+DKIM,passed,selector mail,Mail is signed
+DMARC,needs work,p=none,Fakes are delivered
+Domain alignment,passed,relaxed,Subdomains count too
+Report address,passed,rua,Reports arrive
+MX,passed,1 server,Mail goes to mx.yandex.net
+Reverse DNS,passed,present,The server name is confirmed
+MTA-STS,failed,none,Mail to you may arrive unencrypted
+TLS-RPT,failed,none,Nobody reports encryption failures
+BIMI,tip,none,"A logo next to the message, optional"
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Turn on encryption reports,Medium,Right away,10 points,"_smtp._tls.example.com.  TXT  ""v=TLSRPTv1; rua=mailto:tls@example.com""",dig +short TXT _smtp._tls.example.com
+Start reading DMARC reports,High,Right away,a safe switch,,SPF or DKIM passes for each of your senders
+Send fakes to spam,High,This week,15 points,"_dmarc.example.com.  TXT  ""v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com
+Reject fakes,High,This month,5 points,"_dmarc.example.com.  TXT  ""v=DMARC1; p=reject; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com
+Require encryption on delivery,Medium,This month,"8 points, +15 with enforce","_mta-sts.example.com.  TXT  ""v=STSv1; id=20261223""
+
+# file https://mta-sts.example.com/.well-known/mta-sts.txt
+version: STSv1
+mode: testing
+mx: mx.yandex.net
+max_age: 86400",curl -s https://mta-sts.example.com/.well-known/mta-sts.txt

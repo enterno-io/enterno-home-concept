@@ -276,8 +276,8 @@ def plan_html(d, t, phase, s=None):
         for _p, sev, h, why, code, chk, gain in rows:
             n += 1
             g = f'<span class="dpl__g">{e(gain)}</span>' if gain else ''
-            how = f'<p class="dpl__l">{e(t["how"])}</p><div class="code"><pre id="dp-{n}" tabindex="0">{e(code)}</pre></div>{copy(f"dp-{n}", s) if s else ""}' if code else ''
-            ck = f'<p class="dpl__l">{e(t["chk"])}</p><p class="dpl__c">{f"<code>{e(chk)}</code>" if re.match("(curl|dig|openssl|ls|hstspreload) ?", chk) else e(chk)}</p>' if chk else ''
+            how = f'<p class="dpl__l">{e(t["how"])}</p><p class="dpl__c">{e(code[1:])}</p>' if code.startswith('~') else f'<p class="dpl__l">{e(t["how"])}</p>' + ''.join(f'<div class="code"><pre id="dp-{n}{"abc"[j] if j else ""}" tabindex="0">{e(part)}</pre></div>{copy(f"dp-{n}" + ("abc"[j] if j else ""), s) if s else ""}' for j, part in enumerate(code.split('\n---\n'))) if code else ''
+            ck = f'<p class="dpl__l">{e(t["chk"])}</p><p class="dpl__c">{f"<code>{e(chk)}</code>" if re.match("(curl|dig|openssl|ls|hstspreload) ?|(ss|ufw|nc|tail|https://|SELECT) ?", chk) else e(chk)}</p>' if chk else ''
             li += f'<li class="dpl__i"><div><p class="dpl__m"><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span>{g}</p><h4>{n}. {e(h)}</h4><p>{e(why)}</p></div><div>{how}{ck}</div></li>'
         out += f'<h3 class="dpl__ph">{e(title)}</h3><ol class="dpl">{li}</ol>'
     return out + (f'<p class="dpl__n">{e(d["plan_n"])}</p>' if d.get('plan_n') else '')

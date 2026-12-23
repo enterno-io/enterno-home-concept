@@ -1,0 +1,33 @@
+﻿Check,Status,Found,What it means
+"3306, MySQL",failed,open,A database should not face the internet
+"5432, PostgreSQL",passed,closed,No answer from outside
+"6379, Redis",passed,filtered,Closed by the firewall
+"27017, MongoDB",passed,filtered,Closed by the firewall
+"22, SSH",needs work,open,Limit addresses and passwords
+"3389, RDP",passed,closed,No remote desktop
+"23, Telnet",passed,closed,The outdated login is off
+"445, SMB",passed,filtered,Windows shares are hidden
+"21, FTP",passed,closed,No plain-text passwords
+"80, HTTP",passed,open,Needed for the redirect to https
+"443, HTTPS",passed,open,Needed by the site
+"8080, 8443",passed,closed,No spare web ports
+"25, SMTP",tip,filtered,Fine if mail lives elsewhere
+"110, 143",passed,closed,No mailboxes here
+"53, DNS",passed,closed,It does not answer strangers’ queries
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Close MySQL to the internet,High,Right away,removes the main risk,"# /etc/mysql/mysql.conf.d/mysqld.cnf
+bind-address = 127.0.0.1
+
+systemctl restart mysql",ss -tlnp | grep 3306
+Check who has been in the database,High,Right away,,"SELECT user, host FROM mysql.user WHERE host = '%';",The list is empty or familiar
+Turn off SSH password login,Medium,This week,guessing passwords becomes useless,"# /etc/ssh/sshd_config
+PasswordAuthentication no
+
+sshd -t && systemctl reload ssh",Login without a key is refused
+Install security updates,Medium,This week,,apt update && apt install --only-upgrade openssh-server,apt says it is the newest version
+Deny everything by default,Nice to have,This month,lasting order,"ufw allow 22/tcp
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw default deny incoming
+ufw enable",ufw status verbose

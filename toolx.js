@@ -16,7 +16,8 @@
       return h.length <= 253 && /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+(xn--[a-z0-9-]+|[a-z]{2,})$/.test(h) ? { host: h, text: v.toLowerCase().replace(/\.$/, '') } : null;
     } catch (er) { return null; /* не адрес */ }
   };
-  var param = domain(new URLSearchParams(location.search).get('url'));
+  var qs = new URLSearchParams(location.search);
+  var param = domain(qs.get('url') || qs.get('domain') || qs.get('q') || qs.get('host'));
   /* готовый текст: пока ничего не выбрано, вместо него подсказка, а кнопка копирования выключена */
   var put = function (id, text, empty) {
     $('#' + id).textContent = text || empty;
@@ -30,7 +31,7 @@
   };
 
   /* домен в ссылке на инструмент: страницы продукта читают разные параметры, часть домен не принимает */
-  var ARG = { traceroute: 'host', propagation: 'domain', 'ai-visibility': 'domain', malware: 'q', 'subdomain-enum': 'q', carbon: 'q', dkim: '', har: '', 'seo-guard': '', 'brand-protect': '', 'reverse-ip': '', 'compare-sites': 'a' };
+  var ARG = { traceroute: 'host', propagation: 'domain', 'email-check': 'domain', 'broken-links': '', 'ai-visibility': 'domain', malware: 'q', 'subdomain-enum': 'q', carbon: 'q', dkim: '', har: '', 'seo-guard': '', 'brand-protect': '', 'reverse-ip': '', 'compare-sites': 'a' };
   var take = function (a, h) {
     var u = new URL(a.href), k = u.pathname.replace(/\.html$/, '').replace(/-en$/, '').split('/').pop();
     k = k in ARG ? ARG[k] : 'url';
@@ -55,7 +56,7 @@
   /* домен из каталога: /dns.html?url=example.ru */
   var chk = $('#chk-url');
   if (chk && param && document.body.getAttribute('data-view') === 'landing') {
-    chk.value = param.text;
+    chk.value = chk.form.hasAttribute('data-raw') ? (qs.get('url') || param.text) : param.text;
     chk.dispatchEvent(new Event('input', { bubbles: true }));
   }
 

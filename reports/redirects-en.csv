@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+Number of hops,needs work,3,One is enough
+Loop,passed,none,No address repeats
+Time on hops,needs work,412 ms,The visitor waits before loading starts
+Final response,passed,200,The page opens
+Codes,needs work,"301, 301, 302",All should be permanent
+Return to http,passed,none,Encryption is kept
+Another domain,passed,no,The visitor stays on your site
+meta refresh,passed,none,No hidden redirects in the page
+canonical,passed,matches,Points to the final address
+Cache-Control,tip,none,The browser decides how long to remember a 301
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Merge https and www into one hop,High,Right away,−152 ms,"server {
+    listen 80;
+    server_name example.com www.example.com;
+    return 301 https://www.example.com$request_uri;
+}",curl -sIL http://example.com/catalog/ | grep -iE '^(HTTP|location)'
+Change 302 to 301,Medium,Right away,one address in search,,curl -sI https://www.example.com/catalog | grep -i '^HTTP'
+Fix internal links,Medium,This week,no hops at all,grep -rn 'http://example.com' templates/ | head,The command finds nothing
+Turn on HSTS,Nice to have,This month,one hop fewer,"add_header Strict-Transport-Security ""max-age=86400"" always;",curl -sI https://www.example.com/ | grep -i strict-transport

@@ -1,0 +1,25 @@
+﻿Проверка;Статус;Нашли;Что это значит
+SPF;в порядке;~all;20 из 25. Полный балл за -all
+Лимит SPF;в порядке;3 из 10;Запас есть
+DKIM;в порядке;селектор mail;Письма подписаны
+DMARC;замечание;p=none;Подделки доставляются
+Совпадение доменов;в порядке;мягкое;Поддомены тоже подходят
+Адрес для отчетов;в порядке;rua;Отчеты приходят
+MX;в порядке;1 сервер;Письма принимает mx.yandex.net
+Обратная запись;в порядке;есть;Имя сервера подтверждено
+MTA-STS;ошибка;нет;Письма к вам могут прийти без шифрования
+TLS-RPT;ошибка;нет;О сбоях шифрования не сообщат
+BIMI;совет;нет;Логотип рядом с письмом, необязательно
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Включите отчеты о шифровании;Средне;Сразу;10 баллов;"_smtp._tls.example.ru.  TXT  ""v=TLSRPTv1; rua=mailto:tls@example.ru""";dig +short TXT _smtp._tls.example.ru
+Начните читать отчеты DMARC;Важно;Сразу;безопасный переход;;Для каждого вашего отправителя SPF или DKIM проходит
+Отправляйте подделки в спам;Важно;На этой неделе;15 баллов;"_dmarc.example.ru.  TXT  ""v=DMARC1; p=quarantine; rua=mailto:dmarc@example.ru""";dig +short TXT _dmarc.example.ru
+Запретите подделки совсем;Важно;В течение месяца;5 баллов;"_dmarc.example.ru.  TXT  ""v=DMARC1; p=reject; rua=mailto:dmarc@example.ru""";dig +short TXT _dmarc.example.ru
+Потребуйте шифрование при приеме;Средне;В течение месяца;8 баллов, с enforce +15;"_mta-sts.example.ru.  TXT  ""v=STSv1; id=20261223""
+
+# файл https://mta-sts.example.ru/.well-known/mta-sts.txt
+version: STSv1
+mode: testing
+mx: mx.yandex.net
+max_age: 86400";curl -s https://mta-sts.example.ru/.well-known/mta-sts.txt

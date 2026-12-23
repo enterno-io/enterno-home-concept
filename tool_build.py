@@ -9,6 +9,8 @@ import re
 from html import escape as e
 
 import build
+import pack2
+import pack2_data  # noqa: F401  добавляет второй пакет в TOOLS, tool_more, tool_seo и tool_deep
 import ssl_build as sb
 import ssl_states as st
 import tool_deep as td
@@ -454,6 +456,8 @@ def tasks_html(key, i, host, h2=None):
 
 def caps_html(key, i, host, s, L, h2=None):
     li = ''.join(f'<li>{ico(a)}<div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for a, h, p in loc(tm.CAPS[key], i, host))
+    if key not in tm.API:  # публичного API у инструмента нет
+        return f'<section class="sec" id="caps" aria-labelledby="cp-h"><div class="sec__head"><h2 id="cp-h">{e(h2 or tm.CAPS_H[i])}</h2></div><ul class="tcp">{li}</ul></section>'
     path, arg, val, ask = loc(tm.API[key], i, host)
     a = loc(tm.API_T, i, host)
     code = f'curl -H "X-API-Key: $ENTERNO_KEY" \\\n  "https://enterno.io/api/v4/{path}?{arg}={val}"'
@@ -481,7 +485,7 @@ def fin_html(c, i, href, icon):
 def nav_html(key, i):
     lang = ('ru', 'en')[i]
     tm.NAV_L['guide'] = (seo.GUIDE_NAME['ru'].get(key), seo.GUIDE_NAME['en'].get(key))
-    it = [('report', tm.NAV_L['report'])] + [('seo-plan' if key == 'seo-audit' else 'plan', tm.NAV_PLAN), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'faq')]
+    it = [('report', tm.NAV_L['report'])] + [('seo-plan' if key == 'seo-audit' else 'plan', tm.NAV_PLAN), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'faq') if k != 'api' or key in tm.API]
     return f'<nav class="tnav" aria-label="{e(tm.NAV[i])}"><ul>' + ''.join(f'<li><a href="#{a}">{e(n[i])}</a></li>' for a, n in it) + '</ul></nav>'
 
 
@@ -490,6 +494,9 @@ def guide_html(lang, key, link):
     g = seo.SEO[lang][key]['guide']
     cell = lambda c: f'<a href="{e(link(c[1]))}">{e(c[0])}</a>' if isinstance(c, tuple) else re.sub(r'(\d) (с|мс|s|ms)(?!\w)', '\\1\u00a0\\2', e(c))
     code = key in ('dns', 'whois', 'security')
+    if g.get('cmd'):  # второй столбец — команда для сервера
+        plain = cell
+        cell = lambda c: f'<code>{e(c)}</code>' if isinstance(c, str) and re.match(r'(find|grep|crontab|mailq) ', c) else plain(c)
     rows = [(f'<code>{e(r[0])}</code>' if code else e(r[0]), *map(cell, r[1:])) for r in g['rows']]
     li = ''.join(f'<li><h3>{e(h)}</h3><p>{e(p)}</p><a class="tw__a" href="{e(link(u))}">{e(a)}</a></li>' for h, p, a, u in g['items'])
     return f'''<section class="sec gd" id="guide" aria-labelledby="gd-h"><div class="sec__head"><h2 id="gd-h">{e(g['h'])}</h2><p class="sec__p">{e(g['p'])}</p></div>
@@ -542,11 +549,23 @@ def rel_html(key, i, t, link, host):
     return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
-R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS}
+R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in pack2.KEYS} | pack2.R
+pack2.setup(globals())
 
 
 def faq_ld(qa):
     return {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
+
+
+def opts_html(t):
+    """Настройки проверки под полем адреса: список или поле ввода."""
+    if 'opt' not in t:
+        return ''
+    out = ''
+    for n, label, v in t['opt']:
+        f = f'<input id="op-{n}" name="{n}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{e(v)}">' if isinstance(v, str) else f'<select id="op-{n}" name="{n}">' + ''.join(f'<option value="{e(a)}">{e(b)}</option>' for a, b in v) + '</select>'
+        out += f'<p class="tin"><label for="op-{n}">{e(label)}</label>{f}</p>'
+    return f'<div class="opts opts--{len(t["opt"])}">{out}</div>'
 
 
 def main_html(key, lang):
@@ -564,11 +583,12 @@ def main_html(key, lang):
     t['h1'] = x.get('h1', t['h1'])
     t['rep_h'], t['sig_h'] = H.get('rep', t['rep_h']), H.get('sig', t['sig_h'])
     t['faq'] = [*t['faq'], *x['faq']]
+    day = 23 if key in pack2.KEYS else 22
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
     L = lambda p: e(link(p) if '?' not in p else base + p)
-    s = dict(st.S[lang], rh_st=t['st'], rh_meta=('Проверено 22.12.2026 в 14:32' if ru else 'Checked on 22 Dec 2026 at 14:32'), wf_meta=WF_META[i], wp_note='', **{})
+    s = dict(st.S[lang], rh_st=t['st'], rh_meta=(f'Проверено {day}.12.2026 в 14:32' if ru else f'Checked on {day} Dec 2026 at 14:32'), wf_meta=WF_META[i], wp_note='', **{})
     s.update(loc(tm.AI_T, i, host))
     if key in tm.WATCH:
         s |= {'w_h': loc(tm.WATCH[key], i, host), 'w_btn': tm.WATCH_BTN[i]}
@@ -596,12 +616,14 @@ def main_html(key, lang):
          'featureList': s['pg_inc'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RUB' if ru else 'USD'}},
         {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': n, 'item': base + u} for k, (n, u) in enumerate(tt['crumbs'] + [(t['crumb'], t['path'])])]},
         faq_ld(t['faq'])]}, ensure_ascii=False).replace('</', '<\\/')
-    note = f' {WATCH_NOTE[i]}' if s['watch_prop'] else ''
+    note = f' {WATCH_NOTE[i]}' if s['watch_prop'] and key not in ('rkn', 'email-check') else ''
+    if key == 'broken-links':  # продукт считает 403 и 429 сломанными
+        note += ' Отдельная группа для ответов 403 и 429 — предложение концепта: сейчас продукт считает их сломанными.' if ru else ' A separate group for 403 and 429 is a concept proposal: today the product counts them as broken.'
     if key == 'seo-audit':
         note += ' ' + sr.CYR[i]
     s['ai_lock_btn'] = 'Сравнить тарифы' if ru else 'Compare plans'
-    proto = (f'Концепт страницы «{t["crumb"]}» enterno.io', f'Все данные отчета и уведомлений — вымышленный пример для {host}. Тарифы и правила подсчета сверены с продуктом 22.12.2026.{note}') if ru else \
-            (f'Concept of the enterno.io “{t["crumb"]}” page', f'All report and alert data is a made-up example for {host}. Plans and scoring rules checked against the product on 22 Dec 2026.{note}')
+    proto = (f'Концепт страницы «{t["crumb"]}» enterno.io', f'Все данные отчета и уведомлений — вымышленный пример для {host}. Тарифы и правила подсчета сверены с продуктом {day}.12.2026.{note}') if ru else \
+            (f'Concept of the enterno.io “{t["crumb"]}” page', f'All report and alert data is a made-up example for {host}. Plans and scoring rules checked against the product on {day} Dec 2026.{note}')
     limh, faqh = H['lim'], H['faq']
     stn = ' '.join(filter(None, (t['st'],)))
     return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
@@ -612,12 +634,12 @@ def main_html(key, lang):
     <div class="hero__txt">
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
-      <form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk>
+      <form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk{" data-raw" if key == "redirects" else ""}>
         <input type="hidden" name="autorun" value="1">
         <label class="chk__l" for="chk-url">{e(t.get('f_l', tt['f_l']))}</label>
-        <div class="chk__row"><div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(tt['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
+        <div class="chk__row"><div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="{t.get('arg', 'url')}" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(tt['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
           <button class="btn btn--primary btn--lg" type="submit">{sm(t['icon'])}<span>{e(t['btn'])}</span></button></div>
-        <p class="chk__err" id="chk-err" role="alert" data-msg="{e(tt['f_err'])}"></p>
+        {opts_html(t)}<p class="chk__err" id="chk-err" role="alert" data-msg="{e(tt['f_err'])}"></p>
         <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
         <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
       </form>
@@ -738,6 +760,8 @@ def page(key, lang):
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
     if key != 'tools':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="deep.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="deep.js"></script>')
+    if key in pack2.KEYS:
+        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">\n<link rel="stylesheet" href="pack2.css">').replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n<script src="pack2.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':

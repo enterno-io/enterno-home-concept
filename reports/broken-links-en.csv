@@ -1,0 +1,18 @@
+﻿Check,Status,Found,What it means
+/files/price.pdf,failed,404,"Price list missing, 48 pages"
+/catalog/okna-2024,failed,404,The section was renamed
+/akcii/leto,failed,410,"The sale ended, the link is not needed"
+partner.example/api,failed,no response,Check again tomorrow
+old-blog.example/post,failed,404,A web archive copy exists
+Redirected links,needs work,8,Replace with final addresses
+Blocked our robot,tip,3,403 and 429: open in a browser
+Working,passed,84,No change needed
+Slowest response,passed,1.8 s,We wait up to 5 s
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Restore the price list at the old address,High,Right away,fixes 48 pages,"# nginx
+location = /files/price.pdf { return 301 /files/price-2027.pdf; }",curl -sIL https://example.com/files/price.pdf | grep -i '^HTTP'
+Redirect the old catalogue,High,Right away,brings visits back,location = /catalog/okna-2024 { return 301 /catalog; },curl -sIL https://example.com/catalog/okna-2024 | grep -i '^HTTP'
+Remove the link to the old sale,Medium,This week,fewer dead ends,,The page has no /akcii/leto link
+Replace two external sources,Nice to have,This week,,,Both links open
+Update 8 redirected links,Nice to have,This month,faster clicks,,New check: 0 redirects
