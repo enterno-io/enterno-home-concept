@@ -154,7 +154,7 @@
 .tks{display:grid}
 .tks li+li{border-top:1px solid var(--border)}
 .tk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:56px;padding:8px 0;cursor:pointer}
-.tk input{width:20px;height:20px;margin:0;accent-color:var(--primary);cursor:pointer}
+
 .tk input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .tk b{display:block;color:var(--text);font-size:.9375rem;font-weight:500;overflow-wrap:anywhere}
 .tk small{color:var(--text-2);font-size:.8125rem;overflow-wrap:anywhere}
@@ -203,6 +203,7 @@
 .tcs__none .btn{margin-top:16px}
 .tsk.sec{padding-top:40px}
 .tsk>ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tsk h3{line-height:1.35}
 .hm .tsk ol{margin-top:4px;counter-reset:s}
 .tsk ol li{counter-increment:s}
 .hm .tsk a{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 -8px;padding:0 8px;border-radius:var(--r-sm);color:var(--text-2);font-size:.9375rem;text-decoration:none}
@@ -217,7 +218,7 @@
 .tsk summary .chev{margin-left:auto;color:var(--muted);transition:transform .15s}
 .tsk details[open] .chev{transform:rotate(180deg)}
 .tsk .frame{padding:12px 20px 16px}
-.tcs{padding-top:56px;scroll-margin-top:72px}
+.tcs{padding-top:56px}
 .hm .tcs h2{font-size:1.375rem}
 .tcs h2 small{color:var(--muted);font-size:.9375rem;font-weight:500}
 .tcs>ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin-top:16px}
@@ -247,7 +248,7 @@
   .tx--speed .sx__top,.tx--speed .rh__top{flex-wrap:wrap}
   .tx--speed .sx__top>div,.tx--speed .rh__top>div{flex-basis:100%}
 }
-.tk input,.trg input{color-scheme:dark}
+.trg input{color-scheme:dark}
 @media (max-width:600px){
   /* на телефоне матрица показывает только выбранный поисковик */
   .mx:has(td.is-on) td:not(.is-on){display:none}
@@ -255,14 +256,18 @@
 
 /* ── разделы о самом инструменте ── */
 .tx [hidden]{display:none!important}
-.tx :is(section,.tapi)[id]{scroll-margin-top:calc(var(--hdr-h) + 72px)}
+/* место под липкую шапку и меню: и для якорей, и для фокуса с клавиатуры */
+html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 [data-view="progress"] .tnav,[data-view="error"] .tnav{display:none}
-.tnav{position:sticky;top:var(--hdr-h);z-index:5;margin-top:40px;border-block:1px solid var(--border);background:var(--bg)}
+.tnav{position:sticky;top:var(--hdr-h);z-index:5;margin-top:40px}
+/* полоса меню во всю ширину экрана: на цветных разделах не видно заплатки */
+.tnav::before,.tcs__s::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;border-block:1px solid var(--border);background:var(--bg)}
 .tnav ul{display:flex;gap:0 4px;padding:6px 0;margin:0 -12px!important;overflow-x:auto;scrollbar-width:none}
 .tnav ul::-webkit-scrollbar{display:none}
 .hm .tnav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--r-sm);color:var(--text-2);font-size:.875rem;font-weight:500;text-decoration:none;white-space:nowrap}
 .hm .tnav a:hover{background:var(--surface-2);color:var(--text)}
 .hm .tnav a:focus-visible{outline-offset:-2px}
+.hm .tnav a[aria-current]{background:var(--tint);color:var(--text)}
 .tnav+.sec{padding-top:56px}
 
 .tjs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}
@@ -362,11 +367,9 @@
 .tgo .btn{height:44px}
 .hm .tgo__p{margin-top:12px;color:var(--text-2);font-size:.8125rem}
 .trec{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
-.hm .trec h2{color:var(--text-2);font-size:.8125rem;font-weight:500;letter-spacing:0}
 .trec ul{display:flex;flex-wrap:wrap;gap:8px}
 .hm .trec a{display:inline-flex;align-items:center;font-family:var(--font);text-decoration:none}
-.tcs__s{position:sticky;top:var(--hdr-h);z-index:5;margin:0 -8px;padding:10px 8px;background:var(--bg)}
-.tcs{scroll-margin-top:140px}
+.tcs__s{position:sticky;top:var(--hdr-h);z-index:5;margin:0;padding:10px 0}
 
 @media (max-width:960px){
   .tapi,.tw,.pk__p,.ics,.fl__n{grid-template-columns:minmax(0,1fr)}
@@ -397,7 +400,7 @@
 .hm.tx .er-st__li a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .tx .er-st .rp__h{display:flex;gap:8px}
 [data-view="result"] .tx #mon{display:none}
-.rp__w{grid-column:1/-1;display:grid;gap:16px;min-width:0}
+.rp__w{display:grid;gap:16px;min-width:0;margin-top:16px}
 .ck small{display:block;color:var(--muted);font:400 .75rem/1.5 var(--mono);overflow-wrap:anywhere}
 .hm a.ct__a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 8px 10px;color:var(--primary);font-size:.875rem;font-weight:600;text-decoration:none}
 .hm a.ct__a:hover{color:var(--primary-hover);text-decoration:underline;text-underline-offset:3px}
@@ -454,9 +457,6 @@
 .xf__p .ico{margin-top:4px}
 .xf--bad .ico{color:var(--danger)}.xf--ok .ico{color:var(--success)}.xf--warn .ico{color:var(--warn)}
 
-@media (min-width:961px){
-  .tx #report .rp__side+.rp__side{position:sticky;top:calc(var(--hdr-h) + 72px);align-self:start}
-}
 @media (max-width:1200px){.tsk>ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){
   .fxw .fx,.seen,.fmr{grid-template-columns:minmax(0,1fr)}
@@ -491,3 +491,102 @@
 }
 .hm .tin__e{margin-top:6px;color:var(--warn);font-size:.8125rem}
 .hm .tin__e:empty{display:none}
+
+/* ── третий круг: верстка и справочник (23.12.2026) ── */
+n-b{white-space:nowrap}
+/* плашка концепта: одна строка, экраны внутри */
+.cpt{margin-bottom:36px;border:1px dashed var(--border-2);border-radius:var(--r-base);color:var(--muted);font-size:.8125rem}
+.cpt summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;min-height:44px;padding:6px 14px;cursor:pointer;list-style:none}
+.cpt summary::-webkit-details-marker{display:none}
+.cpt summary b{margin-left:auto;color:var(--text-2);font-weight:500}
+.cpt summary:hover b{color:var(--text)}
+.cpt .chev{transition:transform .15s}.cpt[open] .chev{transform:rotate(180deg)}
+.hm .cpt>p{padding:0 14px 14px;max-width:90ch;line-height:1.5}
+.cpt .stw{margin:0;padding:14px;border:0;border-top:1px dashed var(--border-2);border-radius:0}
+/* свечение первого экрана гаснет к краям, а не обрывается линией */
+.tx .hero::before{-webkit-mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent);mask:linear-gradient(transparent,var(--bg) 30%,var(--bg) 65%,transparent)}
+.tx .hero::after{-webkit-mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent);mask:radial-gradient(60% 46% at 60% 48%,var(--bg),transparent)}
+.tx .sx__st{align-items:baseline}
+.tx .sx__st .dot{position:relative;top:-1px}
+
+/* колонки одной высоты: последняя карточка дотягивается до соседней */
+.tx .rp,.tx .rm__grid,.tx .tcalc,.tx .lcs,.tx .efs{align-items:stretch}
+.tx .rp__side{display:flex;flex-direction:column}
+.tx .rp__side>:last-child{flex-grow:1}
+.tx .rp__side>.raw{flex-grow:0}
+.tx .rp__side>:nth-last-child(2):has(+.raw){flex-grow:1}
+.tx .lc{display:flex;flex-direction:column}.tx .lc .srcl{margin-top:auto;padding-top:16px;align-self:flex-start}
+
+/* галочки в цветах страницы */
+.tx :is(.tk,.wt__ok) input{-webkit-appearance:none;appearance:none;display:grid;place-content:center;flex:none;width:20px;height:20px;margin:0;border:1px solid var(--muted);border-radius:6px;background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
+.tx :is(.tk,.wt__ok) input::before{content:"";width:12px;height:12px;background:var(--on-primary);clip-path:polygon(14% 47%,4% 58%,38% 90%,97% 22%,86% 12%,37% 68%);opacity:0}
+.tx :is(.tk,.wt__ok) input:checked{border-color:var(--primary);background:var(--primary)}
+.tx :is(.tk,.wt__ok) input:checked::before{opacity:1}
+.tx :is(.tk:hover,.wt__ok:hover) input:not(:checked){border-color:var(--primary)}
+.tx :is(.tk,.wt__ok) input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (forced-colors:active){.tx :is(.tk,.wt__ok) input{-webkit-appearance:auto;appearance:auto}}
+
+/* карточка «Напишите мне» и план от ИИ */
+.tx .rm h3.rp__h{font-size:1.125rem;line-height:1.35}
+.tx .rm h4.ai__h{color:var(--text);font-weight:600}
+.tx .wt__top,.tx .sai .frame__bar{align-items:flex-start;margin-bottom:12px}
+.tx .wt__top .tag,.tx .sai .frame__bar .tag{flex:none;margin-top:3px}
+.tx .wt__f{gap:8px;margin:18px 0 12px}
+.tx .wt__ok{align-items:center;gap:12px}
+.tx .wt__msg:empty{display:none}
+.tx .wt__f .btn{margin-top:4px}
+.hm.tx .wt .wt__p a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.tx .er-st__card .wt__top p{font-size:1.125rem;font-weight:650;color:var(--text)}
+.tx .prg__h{margin:0}
+
+/* код и кнопка копирования не спорят за место */
+.tx .fx .code pre{padding-right:16px}
+.tx .fx .code__copy{position:static;margin:0 12px 12px}
+.tx .fx .code pre{padding-bottom:12px}
+
+/* справочник */
+.gdt td{line-height:1.5}
+.gdt tbody th{width:20%}
+.tx .gdt th code{color:var(--text);font:600 .8125rem/1.5 var(--mono)}
+.hm .gdt td a{color:var(--primary);font-weight:600;text-decoration:none}
+.hm .gdt td a:hover{color:var(--primary-hover);text-decoration:underline;text-underline-offset:3px}
+.gd__li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px;margin-top:40px!important}
+.gd__li li{display:flex;flex-direction:column;align-items:flex-start}
+.hm .gd__li h3{font-size:1.0625rem;line-height:1.35}
+.hm .gd__li p{margin:8px 0 6px;color:var(--text-2);font-size:.9375rem;line-height:1.6}
+.gd__li .tw__a{margin-top:auto}
+.fcol__h{margin:0 0 12px;color:var(--text);font-size:.8125rem;font-weight:600}
+.hm .trec__h{color:var(--text-2);font-size:.8125rem;font-weight:500}
+@media (min-width:601px){.tsk summary{min-height:56px;align-items:center}}
+@media (max-width:960px){.gd__li{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media (max-width:600px){
+  .cpt summary b{margin-left:0}
+  .hm .tnav a[aria-current]{background:none;color:var(--primary)}
+}
+/* содержимое делит высоту карточки, внизу не остается пустоты */
+.tcalc__r{display:flex;flex-direction:column;justify-content:center}.tcalc__r .btn{align-self:flex-start}
+.tx .sai,.tx .wt{display:flex;flex-direction:column}
+.tx .sai>.a-nopaid,.tx .wt>.a-paid{flex:1;flex-direction:column;align-items:flex-start}
+body:not([data-acct="paid"]) .tx .sai>.a-nopaid,[data-acct="paid"] .tx .wt>.a-paid{display:flex}
+.tx .sai .ai__lock,.tx .wt .tl{flex:1;align-content:space-evenly}
+.tx .wt>.a-paid>:is(dl,ol,.wt__top){width:100%}
+.tx--speed .rp__side:first-child>.frame{display:grid}.tx--speed .scs{align-content:space-between}
+:is(.tx--seo-audit,.tx--security) .rp__side>.frame{display:flex;flex-direction:column}
+:is(.tx--seo-audit,.tx--security) .rp__side>.frame>.pts{flex:1;align-content:space-between}
+.tcalc[data-gen]>.frame:first-child{display:flex;flex-direction:column}.tcalc[data-gen] .tfs{flex:1;display:flex;flex-direction:column}
+.tcalc[data-gen] .tks{flex:1;align-content:space-between}
+.tcalc[data-bots]>.frame:last-child{display:flex;flex-direction:column}.tcalc[data-bots] .code{flex:1}
+.tcalc[data-bots] .gen__b{align-self:flex-start}
+.tcalc__r .btn{align-self:center}
+.tcs>ul{margin-inline:-12px}
+/* справочник на телефоне: подпись над текстом, шапка строки на всю ширину */
+@media (max-width:600px){
+  .gdt tbody th{width:auto}
+  .cmp.gdt td{display:block;text-align:left}
+  .cmp.gdt td::before{display:block;margin-bottom:2px;font-size:.8125rem}
+}
+@media (max-width:960px){
+  .tcs__s{margin-inline:-24px;padding-inline:24px;border-block:1px solid var(--border);background:var(--bg)}
+  .tcs__s::before{content:none}
+}
+@media (max-width:600px){.tcs__s{margin-inline:-16px;padding-inline:16px}}

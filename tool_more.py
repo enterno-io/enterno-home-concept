@@ -198,7 +198,7 @@ GOS = dict(h=P('Готовы ли вы продлить домен .ru', 'Do you
 MOVE = dict(err=P('Введите от 60 до 604800 секунд. Пока план рассчитан для 1 часа.', 'Enter 60 to 604800 seconds. The plan below assumes 1 hour for now.'), own=P('Свой TTL, секунд', 'Your TTL, seconds'), at=P('Когда переезжаете', 'When you move'), by=P('не позже {d}', 'no later than {d}'), late=P('Срок уже прошел: сдвиньте переезд или будьте готовы держать старый сервер дольше.', 'That time has passed: move the date or keep the old server longer.'))
 
 # Health: задание по выбранным правкам. who: a = администратор сервера, d = разработчик
-TASK = dict(h=P('Задание готово', 'Your brief is ready'), p=P('Собрано из отмеченных правок. Отправьте его администратору и разработчику.', 'Built from the fixes you ticked. Send it to the admin and the developer.'),
+TASK = dict(h=P('Задание администратору и разработчику', 'Brief for the admin and developer'), p=P('Собрано из отмеченных правок. Отправьте его администратору и разработчику.', 'Built from the fixes you ticked. Send it to the admin and the developer.'),
             a=P('Администратору сервера', 'For the server admin'), d=P('Разработчику', 'For the developer'), empty=P('Отметьте правки, и здесь появится задание.', 'Tick fixes and the brief appears here.'),
             top=P('Сайт @H: Health Score сейчас {a}, после правок {b}.', 'Site @H: Health Score is {a} now, {b} after the fixes.'), who='dadadaa')
 
