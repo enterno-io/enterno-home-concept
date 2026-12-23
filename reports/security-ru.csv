@@ -18,14 +18,14 @@ Secure и HttpOnly у cookie сессии;в порядке;есть;Скрип�
 X-Powered-By;в порядке;заголовка нет;Язык и версия не видны
 
 Правка;Важность;Срок;Что даст;Как сделать;Как проверить
-Включите CSP в режиме отчетов;Важно;Сразу;+8 к оценке;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
-Добавьте SameSite к cookie сессии;Важно;Сразу;+2 к оценке;"# PHP, php.ini
+Включите CSP в режиме отчетов;Важно;Сразу;8 к оценке;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
+Добавьте SameSite к cookie сессии;Важно;Сразу;2 к оценке;"# PHP, php.ini
 session.cookie_samesite = ""Lax""
 
 # nginx перед приложением
 proxy_cookie_flags sid secure httponly samesite=lax;";curl -sI https://example.ru | grep -i 'set-cookie'
-Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;+4 к оценке;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
-Изолируйте окно сайта (COOP);Средне;На этой неделе;+4 к оценке;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
-Запретите чужим сайтам встраивать ваши файлы (CORP);Средне;На этой неделе;+4 к оценке;"add_header Cross-Origin-Resource-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-resource'
+Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;4 к оценке;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
+Изолируйте окно сайта (COOP);Средне;На этой неделе;4 к оценке;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
+Запретите чужим сайтам встраивать ваши файлы (CORP);Средне;На этой неделе;4 к оценке;"add_header Cross-Origin-Resource-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-resource'
 Продлите HSTS на поддомены;Желательно;В течение месяца;;"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains"" always;";curl -sI https://example.ru | grep -i 'strict-transport'
-Выключите предзагрузку DNS;Желательно;В течение месяца;+1 к оценке;"add_header X-DNS-Prefetch-Control ""off"" always;";curl -sI https://example.ru | grep -i 'dns-prefetch'
+Выключите предзагрузку DNS;Желательно;В течение месяца;1 к оценке;"add_header X-DNS-Prefetch-Control ""off"" always;";curl -sI https://example.ru | grep -i 'dns-prefetch'

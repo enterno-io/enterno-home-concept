@@ -17,7 +17,7 @@ font-display;в порядке;swap;Текст виден до загрузки 
 Элементов на странице;в порядке;940;Хорошо до 1400
 
 Правка;Важность;Срок;Что даст;Как сделать;Как проверить
-Дайте приоритет главной картинке;Важно;Сразу;−0,9 с;"<img src=""hero.webp"" width=""1200"" height=""640""
+Дайте приоритет главной картинке;Важно;Сразу;−0,9 с;"<img src=""hero.jpg"" width=""1200"" height=""640""
      fetchpriority=""high"" alt=""…"">";Повторный замер: ожидание LCP меньше 0,8 с
 Включите Brotli для CSS и JS;Средне;Сразу;−0,3 с;"brotli on;
 brotli_comp_level 5;
@@ -32,8 +32,19 @@ brotli_types text/css application/javascript application/json image/svg+xml;";cu
 Уберите лишний CSS;Желательно;На этой неделе;−0,2 с;"npx purgecss --css app.css --content ""templates/**/*.html"" --output dist/";Chrome DevTools, вкладка Coverage: лишнего меньше 30%
 Разделите общий файл скриптов;Средне;В течение месяца;−0,5 с;"document.querySelector('.gallery')?.addEventListener('pointerenter',
   () => import('/js/gallery.js'), { once: true });";vendor.js меньше 200 КБ
-Отдавайте страницу из кеша;Средне;В течение месяца;−0,3 с;"fastcgi_cache pages;
+Отдавайте страницу из кеша;Средне;В течение месяца;−0,3 с;"# блок http
+fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;
+
+# блок server: подставьте имя своей cookie и адреса
+set $skip 0;
+if ($request_method = POST) { set $skip 1; }
+if ($http_cookie ~* ""sess|sid|auth|cart"") { set $skip 1; }
+if ($request_uri ~* ""^/(cart|order|account|admin)"") { set $skip 1; }
+
+# location, где работает PHP
+fastcgi_cache pages;
+fastcgi_cache_key ""$scheme$request_method$host$request_uri"";
 fastcgi_cache_valid 200 10m;
-fastcgi_cache_bypass $cookie_session;
-fastcgi_no_cache $cookie_session;";curl -so /dev/null -w '%{time_starttransfer}\n' https://example.ru
+fastcgi_cache_bypass $skip;
+fastcgi_no_cache $skip;";curl -so /dev/null -w '%{time_starttransfer}\n' https://example.ru
 Раздавайте файлы через CDN;Желательно;В течение месяца;−0,2 с;В панели CDN: источник https://example.ru, срок хранения /img/ и /fonts/ — 1 год;curl -sI https://cdn.example.ru/img/logo.svg | grep -i age

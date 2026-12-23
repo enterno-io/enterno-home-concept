@@ -19,5 +19,5 @@ Raise HSTS to one year,Medium,Right away,"to A+, 97 of 100","add_header Strict-T
 Make sure renewal runs on its own,Medium,Right away,no outage,"systemctl list-timers | grep certbot
 certbot renew --dry-run",The dry run finishes without errors
 Reload nginx after renewal,Medium,This week,,"certbot reconfigure --cert-name example.com --deploy-hook ""systemctl reload nginx""",openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates
-Extend HSTS to subdomains,Nice to have,This month,,"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains; preload"" always;",hstspreload.org shows the domain status
+Extend HSTS to subdomains,Nice to have,This month,,"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains"" always;",curl -sI https://example.com | grep -i 'strict-transport'
 Watch for certificates you did not order,Nice to have,This month,,"example.com. 3600 IN CAA 0 iodef ""mailto:admin@example.com""",dig +short CAA example.com

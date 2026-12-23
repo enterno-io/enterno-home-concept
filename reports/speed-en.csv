@@ -17,7 +17,7 @@ font-display,passed,swap,Text shows before the font loads
 Elements on the page,passed,940,"Good is under 1,400"
 
 Fix,Severity,When,Benefit,How to do it,How to verify
-Prioritise the main image,High,Right away,−0.9 s,"<img src=""hero.webp"" width=""1200"" height=""640""
+Prioritise the main image,High,Right away,−0.9 s,"<img src=""hero.jpg"" width=""1200"" height=""640""
      fetchpriority=""high"" alt=""…"">",Test again: LCP wait under 0.8 s
 Turn on Brotli for CSS and JS,Medium,Right away,−0.3 s,"brotli on;
 brotli_comp_level 5;
@@ -32,8 +32,19 @@ Load chat and analytics after the page,High,This week,−0.4 s,"addEventListener
 Remove unused CSS,Nice to have,This week,−0.2 s,"npx purgecss --css app.css --content ""templates/**/*.html"" --output dist/","Chrome DevTools, Coverage tab: under 30% unused"
 Split the script bundle,Medium,This month,−0.5 s,"document.querySelector('.gallery')?.addEventListener('pointerenter',
   () => import('/js/gallery.js'), { once: true });",vendor.js is under 200 KB
-Serve the page from cache,Medium,This month,−0.3 s,"fastcgi_cache pages;
+Serve the page from cache,Medium,This month,−0.3 s,"# http block
+fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;
+
+# server block: use your own cookie name and addresses
+set $skip 0;
+if ($request_method = POST) { set $skip 1; }
+if ($http_cookie ~* ""sess|sid|auth|cart"") { set $skip 1; }
+if ($request_uri ~* ""^/(cart|order|account|admin)"") { set $skip 1; }
+
+# location that runs PHP
+fastcgi_cache pages;
+fastcgi_cache_key ""$scheme$request_method$host$request_uri"";
 fastcgi_cache_valid 200 10m;
-fastcgi_cache_bypass $cookie_session;
-fastcgi_no_cache $cookie_session;",curl -so /dev/null -w '%{time_starttransfer}\n' https://example.com
+fastcgi_cache_bypass $skip;
+fastcgi_no_cache $skip;",curl -so /dev/null -w '%{time_starttransfer}\n' https://example.com
 Serve files from a CDN,Nice to have,This month,−0.2 s,"In the CDN panel: origin https://example.com, keep /img/ and /fonts/ for 1 year",curl -sI https://cdn.example.com/img/logo.svg | grep -i age

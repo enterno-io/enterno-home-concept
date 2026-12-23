@@ -26,14 +26,14 @@ SameSite,failed,failed,0/2
 No policy to grade,failed,failed,0/10
 
 Fix,Severity,When,Benefit,How to do it,How to verify
-Add Cache-Control,High,Right away,+5 of 120,"add_header Cache-Control ""no-cache"" always;",curl -sI https://example.com | grep -i 'cache-control'
-"Restrict camera, microphone and location",Medium,Right away,+3 of 120,"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;",curl -sI https://example.com | grep -i 'permissions-policy'
-Add SameSite to cookies,Medium,Right away,+2 of 120,"; php.ini
+Add Cache-Control,High,Right away,5 of 120,"add_header Cache-Control ""no-cache"" always;",curl -sI https://example.com | grep -i 'cache-control'
+"Restrict camera, microphone and location",Medium,Right away,3 of 120,"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;",curl -sI https://example.com | grep -i 'permissions-policy'
+Add SameSite to cookies,Medium,Right away,2 of 120,"; php.ini
 session.cookie_samesite = ""Lax""",curl -sI https://example.com | grep -i 'set-cookie'
-Start CSP in report-only mode,High,This week,+16 of 120,"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;",curl -sI https://example.com | grep -i 'content-security-policy'
-Cut the response from 640 to 500 ms,Medium,This week,+3 of 120,"; php.ini
+Start CSP in report-only mode,High,This week,16 of 120,"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;",curl -sI https://example.com | grep -i 'content-security-policy'
+Cut the response from 640 to 500 ms,Medium,This week,3 of 120,"; php.ini
 opcache.enable = 1
 opcache.memory_consumption = 192
 opcache.max_accelerated_files = 20000",curl -so /dev/null -w '%{time_total}\n' https://example.com
-Isolate the site window (COOP),Nice to have,This month,+2 of 120,"add_header Cross-Origin-Opener-Policy ""same-origin"" always;",curl -sI https://example.com | grep -i 'cross-origin-opener'
-Remove the server name,Nice to have,This month,+2 of 120,more_clear_headers Server;,curl -sI https://example.com | grep -i '^server'
+Isolate the site window (COOP),Nice to have,This month,2 of 120,"add_header Cross-Origin-Opener-Policy ""same-origin"" always;",curl -sI https://example.com | grep -i 'cross-origin-opener'
+Remove the server name,Nice to have,This month,2 of 120,more_clear_headers Server;,curl -sI https://example.com | grep -i '^server'

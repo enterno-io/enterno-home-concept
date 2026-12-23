@@ -13,5 +13,5 @@ Fix,Severity,When,Benefit,How to do it,How to verify
 Repeat with 100 packets at peak time,Medium,Right away,,"ping -c 100 example.com        # Linux, macOS
 ping -n 100 example.com        # Windows","Loss under 1%, spread under 10 ms"
 Look at the route hop by hop,Medium,This week,,mtr -rwc 100 example.com,0% loss at the last hop. Loss only in the middle is harmless
-Check that the site itself answers,Nice to have,This week,,curl -so /dev/null -w 'tcp %{time_connect}  ttfb %{time_starttransfer}\n' https://example.com,"tcp about 0.024 s, ttfb under 0.6 s"
+Check that the site itself answers,Nice to have,This week,,curl -so /dev/null -w 'dns %{time_namelookup}  tcp %{time_connect}  ttfb %{time_starttransfer}\n' https://example.com,"tcp minus dns is about 0.024 s, ttfb under 0.6 s"
 Set up a loss alert,Nice to have,This month,,Threshold: loss above 5% in two checks in a row,The test alert arrived

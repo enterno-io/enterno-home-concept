@@ -100,3 +100,5 @@
   .sl .wt .ai__h{margin-top:0!important}
 }
 .sl:not(.tx) :is(.sai .frame__bar,.wt__top)>.rp__h{margin:0}
+/* у поля даты фокус может стоять на внутренней кнопке календаря: рамка нужна и тогда */
+.hm input:is([type="date"],[type="datetime-local"]):focus{outline:2px solid var(--primary);outline-offset:2px}

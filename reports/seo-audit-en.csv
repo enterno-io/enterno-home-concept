@@ -42,14 +42,14 @@ agents.json file,needs work,Not found,Google: no effect; Yandex: no effect
 Text structure,needs work,"3 headings, 1 list, 0 tables",Google: important; Yandex: important
 
 Fix,Severity,When,Benefit,How to do it,How to verify
-Write a meta description,High,Right away,+5 to the score,"<meta name=""description"" content=""Example catalog: 240 home goods in stock. Lamps, chairs, tables and shelves with prices and photos. Delivery from 2 days, pay on delivery."">","curl -s https://example.com/catalog/ | grep 'name=""description""'"
-Speed up the server response,High,Right away,+4 to the score,"# nginx + PHP-FPM, http block
+Write a meta description,High,Right away,5 to the score,"<meta name=""description"" content=""Example catalog: 240 home goods in stock. Lamps, chairs, tables and shelves with prices and photos. Delivery from 2 days, pay on delivery."">","curl -s https://example.com/catalog/ | grep 'name=""description""'"
+Speed up the server response,High,Right away,4 to the score,"# nginx + PHP-FPM, http block
 fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;
 
 # server block: use your own cookies and addresses
 set $skip 0;
 if ($request_method = POST) { set $skip 1; }
-if ($http_cookie ~* ""session|auth|cart"") { set $skip 1; }
+if ($http_cookie ~* ""sess|sid|auth|cart"") { set $skip 1; }
 if ($request_uri ~* ""^/(cart|order|account|admin)"") { set $skip 1; }
 
 # the location that runs PHP
@@ -58,35 +58,35 @@ fastcgi_cache_key ""$scheme$request_method$host$request_uri"";
 fastcgi_cache_valid 200 10m;
 fastcgi_cache_bypass $skip;
 fastcgi_no_cache $skip;",curl -so /dev/null -w '%{time_starttransfer}\n' https://example.com/catalog/
-Set the canonical address,High,This week,+2 to the score,"<link rel=""canonical"" href=""https://example.com/catalog/"">",curl -s https://example.com/catalog/ | grep canonical
-Add JSON-LD markup,Medium,This week,+2 to the score,"<script type=""application/ld+json"">
+Set the canonical address,High,This week,2 to the score,"<link rel=""canonical"" href=""https://example.com/catalog/"">",curl -s https://example.com/catalog/ | grep canonical
+Add JSON-LD markup,Medium,This week,2 to the score,"<script type=""application/ld+json"">
 {""@context"":""https://schema.org"",""@type"":""BreadcrumbList"",""itemListElement"":[
  {""@type"":""ListItem"",""position"":1,""name"":""Home"",""item"":""https://example.com/""},
  {""@type"":""ListItem"",""position"":2,""name"":""Catalog""}]}
 </script>",curl -s https://example.com/catalog/ | grep -c ld+json
-Change H3 to H2,Medium,This week,+1 to the score,"<h2>Delivery</h2>
+Change H3 to H2,Medium,This week,1 to the score,"<h2>Delivery</h2>
 <h2>Payment</h2>",curl -s https://example.com/catalog/ | grep -oE '<h[1-6]'
-Describe 6 images,Nice to have,This month,+1 to the score,"<img src=""/img/lamp.webp"" alt=""Table lamp with a white shade"">",curl -s https://example.com/catalog/ | grep -oE '<img[^>]*>' | grep -vc 'alt='
-Add more text,Nice to have,This month,+1 to the score,"<h2>How to choose a lamp</h2>
+Describe 6 images,Nice to have,This month,1 to the score,"<img src=""/img/lamp.webp"" alt=""Table lamp with a white shade"">",curl -s https://example.com/catalog/ | grep -oE '<img[^>]*>' | grep -vc 'alt='
+Add more text,Nice to have,This month,1 to the score,"<h2>How to choose a lamp</h2>
 <p>For reading pick 400–600 lumens…</p>
 <h2>How long delivery takes</h2>
 <p>From 2 days…</p>
 <h2>How to return an item</h2>",Run the audit again: “Amount of text” shows 300 words or more
-Decide what AI bots may do,Nice to have,This month,+1 to the score,"# Allow AI search
+Decide what AI bots may do,Nice to have,This month,1 to the score,"# Allow AI search
 User-agent: OAI-SearchBot
 Allow: /
 
 # If you do not want your texts used for training
 User-agent: GPTBot
 Disallow: /",curl -s https://example.com/robots.txt | grep -A1 GPTBot
-Break the text into parts,Nice to have,This month,+1 to the score,"<table>
+Break the text into parts,Nice to have,This month,1 to the score,"<table>
  <tr><th>Item</th><th>Price</th><th>Delivery</th></tr>
  <tr><td>Table lamp</td><td>$29</td><td>2 days</td></tr>
 </table>",curl -s https://example.com/catalog/ | grep -c '<table'
-Create llms.txt,Nice to have,This month,+1 to the score,"# Example
+Create llms.txt,Nice to have,This month,1 to the score,"# Example
 > Online home goods store
 - [Catalog](https://example.com/catalog/)",curl -sI https://example.com/llms.txt | head -1
-Describe the site in agents.json,Nice to have,This month,+1 to the score,"{
+Describe the site in agents.json,Nice to have,This month,1 to the score,"{
   ""name"": ""Example"",
   ""description"": ""Online home goods store"",
   ""url"": ""https://example.com"",

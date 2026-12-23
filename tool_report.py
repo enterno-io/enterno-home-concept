@@ -64,7 +64,8 @@ def data(key, i, host):
         ch = [(n, d) for n, d, _ in t['chain']]
         body = [tb.frame(t['pts_h'], tb.bars(t['pts'])), tb.frame(t['chain_h'], tb.facts(ch)),
                 tb.frame(t['facts_h'], tb.facts([(t['prot_h'], ', '.join(n for n, v in t['prot'] if v)), *t['facts']]) + f'<p class="rp__conn">{e(t["conn"])}</p>')]
-        return t['crumb'], tb.tile(('A', t['score'].format(n=tot), 'ok')), s['rh_st'], f'{s["rh_left"]}. {s["rh_meta"]}', body, [], s
+        lim = [('Проверяет один адрес и порт 443. Поддомены нужно проверять отдельно.', 'Показывает ответ с нашего сервера: другой узел CDN может отдать другой сертификат.', 'Не ищет уязвимости в самом сайте и не проверяет, где хранится закрытый ключ.'), ('It checks one host on port 443. Check subdomains separately.', 'It shows the answer our server gets: another CDN node may serve a different certificate.', 'It does not look for flaws in the site itself or check where the private key is stored.')][i]
+        return t['crumb'], tb.tile(('A', t['score'].format(n=tot), 'ok')), s['rh_st'], f'{s["rh_left"]}. {s["rh_meta"]}', body, lim, s
     seen = {}
     old, tb.R[key] = tb.R[key], None
     orig = old[1]
@@ -110,7 +111,7 @@ def build_one(key, i, pages):
     toc = ''.join(f'<li><a href="#{a}"><span>{n}. {e(h)}</span><b>{pg.get(a, "")}</b></a></li>' for n, (a, h, _) in enumerate(secs, 1))
     main = ''.join(f'<section class="rsec" id="{a}"><h2>{n}. {e(h)}</h2>{x}</section>' for n, (a, h, x) in enumerate(secs, 1))
     title = f'{t["rep"]}: {name}, {host}'
-    ic = sorted(set(re.findall(r'href="#i-([a-z0-9-]+)"', main)))
+    ic = sorted(set(re.findall(r'href="#i-([a-z0-9-]+)"', tile + main)))
     build.ICONS = list(dict.fromkeys(build.ICONS + ic))
     shell = build.shell(lang, '')
     sprite = ''.join(re.search(rf'<symbol id="i-{re.escape(n)}".*?</symbol>', shell, re.S)[0] for n in ic)
@@ -132,7 +133,7 @@ def build_one(key, i, pages):
         c.writerows((x[2], w['st'][x[1]], x[3], x[4]) for x in d['checks'])
         c.writerow([])
         c.writerow([t['fix'], t['imp'], t['when'], t['gain'], t['how'], t['ver']])
-        c.writerows((r[2], w['sev'][r[1]], phase[r[0]], r[6], r[4], r[5]) for r in d['plan'])
+        c.writerows((r[2], w['sev'][r[1]], phase[r[0]], r[6].lstrip('+'), r[4], r[5]) for r in d['plan'])
 
 
 def pdf_pages(f):

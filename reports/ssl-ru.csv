@@ -19,5 +19,5 @@ CAA;в порядке;letsencrypt.org;Другой центр сертифика
 Убедитесь, что продление работает само;Средне;Сразу;сайт не отключится;"systemctl list-timers | grep certbot
 certbot renew --dry-run";Пробное продление прошло без ошибок
 Перезагружайте nginx после продления;Средне;На этой неделе;;"certbot reconfigure --cert-name example.ru --deploy-hook ""systemctl reload nginx""";openssl s_client -connect example.ru:443 -servername example.ru </dev/null 2>/dev/null | openssl x509 -noout -dates
-Продлите HSTS на поддомены;Желательно;В течение месяца;;"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains; preload"" always;";hstspreload.org показывает статус домена
+Продлите HSTS на поддомены;Желательно;В течение месяца;;"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains"" always;";curl -sI https://example.ru | grep -i 'strict-transport'
 Следите за выпуском чужих сертификатов;Желательно;В течение месяца;;"example.ru. 3600 IN CAA 0 iodef ""mailto:admin@example.ru""";dig +short CAA example.ru

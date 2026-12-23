@@ -26,14 +26,14 @@ SameSite;ошибка;ошибка;0/2
 Политики нет, оценивать нечего;ошибка;ошибка;0/10
 
 Правка;Важность;Срок;Что даст;Как сделать;Как проверить
-Добавьте Cache-Control;Важно;Сразу;+5 из 120;"add_header Cache-Control ""no-cache"" always;";curl -sI https://example.ru | grep -i 'cache-control'
-Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;+3 из 120;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
-Добавьте SameSite к cookies;Средне;Сразу;+2 из 120;"; php.ini
+Добавьте Cache-Control;Важно;Сразу;5 из 120;"add_header Cache-Control ""no-cache"" always;";curl -sI https://example.ru | grep -i 'cache-control'
+Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;3 из 120;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
+Добавьте SameSite к cookies;Средне;Сразу;2 из 120;"; php.ini
 session.cookie_samesite = ""Lax""";curl -sI https://example.ru | grep -i 'set-cookie'
-Запустите CSP в режиме отчетов;Важно;На этой неделе;+16 из 120;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
-Ускорьте ответ с 640 до 500 мс;Средне;На этой неделе;+3 из 120;"; php.ini
+Запустите CSP в режиме отчетов;Важно;На этой неделе;16 из 120;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
+Ускорьте ответ с 640 до 500 мс;Средне;На этой неделе;3 из 120;"; php.ini
 opcache.enable = 1
 opcache.memory_consumption = 192
 opcache.max_accelerated_files = 20000";curl -so /dev/null -w '%{time_total}\n' https://example.ru
-Изолируйте окно сайта (COOP);Желательно;В течение месяца;+2 из 120;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
-Уберите имя сервера;Желательно;В течение месяца;+2 из 120;"more_clear_headers Server;";curl -sI https://example.ru | grep -i '^server'
+Изолируйте окно сайта (COOP);Желательно;В течение месяца;2 из 120;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
+Уберите имя сервера;Желательно;В течение месяца;2 из 120;"more_clear_headers Server;";curl -sI https://example.ru | grep -i '^server'

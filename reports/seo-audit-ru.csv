@@ -42,14 +42,14 @@ AI-роботы в robots.txt;замечание;Правил нет;"Google: ж
 Структура текста;замечание;3 заголовка, 1 список, 0 таблиц;"Google: важно; Яндекс: важно"
 
 Правка;Важность;Срок;Что даст;Как сделать;Как проверить
-Напишите описание страницы;Важно;Сразу;+5 к оценке;"<meta name=""description"" content=""Каталог Example: 240 товаров для дома в наличии. Лампы, стулья, столы и полки с ценами и фото. Доставка по России от 2 дней, оплата при получении."">";"curl -s https://example.ru/catalog/ | grep 'name=""description""'"
-Ускорьте ответ сервера;Важно;Сразу;+4 к оценке;"# nginx + PHP-FPM, блок http
+Напишите описание страницы;Важно;Сразу;5 к оценке;"<meta name=""description"" content=""Каталог Example: 240 товаров для дома в наличии. Лампы, стулья, столы и полки с ценами и фото. Доставка по России от 2 дней, оплата при получении."">";"curl -s https://example.ru/catalog/ | grep 'name=""description""'"
+Ускорьте ответ сервера;Важно;Сразу;4 к оценке;"# nginx + PHP-FPM, блок http
 fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;
 
 # блок server: подставьте cookie и адреса своего сайта
 set $skip 0;
 if ($request_method = POST) { set $skip 1; }
-if ($http_cookie ~* ""session|auth|cart"") { set $skip 1; }
+if ($http_cookie ~* ""sess|sid|auth|cart"") { set $skip 1; }
 if ($request_uri ~* ""^/(cart|order|account|admin)"") { set $skip 1; }
 
 # location, где работает PHP
@@ -58,35 +58,35 @@ fastcgi_cache_key ""$scheme$request_method$host$request_uri"";
 fastcgi_cache_valid 200 10m;
 fastcgi_cache_bypass $skip;
 fastcgi_no_cache $skip;";curl -so /dev/null -w '%{time_starttransfer}\n' https://example.ru/catalog/
-Укажите canonical;Важно;На этой неделе;+2 к оценке;"<link rel=""canonical"" href=""https://example.ru/catalog/"">";curl -s https://example.ru/catalog/ | grep canonical
-Добавьте разметку JSON-LD;Средне;На этой неделе;+2 к оценке;"<script type=""application/ld+json"">
+Укажите canonical;Важно;На этой неделе;2 к оценке;"<link rel=""canonical"" href=""https://example.ru/catalog/"">";curl -s https://example.ru/catalog/ | grep canonical
+Добавьте разметку JSON-LD;Средне;На этой неделе;2 к оценке;"<script type=""application/ld+json"">
 {""@context"":""https://schema.org"",""@type"":""BreadcrumbList"",""itemListElement"":[
  {""@type"":""ListItem"",""position"":1,""name"":""Главная"",""item"":""https://example.ru/""},
  {""@type"":""ListItem"",""position"":2,""name"":""Каталог""}]}
 </script>";curl -s https://example.ru/catalog/ | grep -c ld+json
-Замените H3 на H2;Средне;На этой неделе;+1 к оценке;"<h2>Доставка</h2>
+Замените H3 на H2;Средне;На этой неделе;1 к оценке;"<h2>Доставка</h2>
 <h2>Оплата</h2>";curl -s https://example.ru/catalog/ | grep -oE '<h[1-6]'
-Подпишите 6 картинок;Желательно;В течение месяца;+1 к оценке;"<img src=""/img/lamp.webp"" alt=""Настольная лампа с белым абажуром"">";curl -s https://example.ru/catalog/ | grep -oE '<img[^>]*>' | grep -vc 'alt='
-Допишите текст;Желательно;В течение месяца;+1 к оценке;"<h2>Как выбрать лампу</h2>
+Подпишите 6 картинок;Желательно;В течение месяца;1 к оценке;"<img src=""/img/lamp.webp"" alt=""Настольная лампа с белым абажуром"">";curl -s https://example.ru/catalog/ | grep -oE '<img[^>]*>' | grep -vc 'alt='
+Допишите текст;Желательно;В течение месяца;1 к оценке;"<h2>Как выбрать лампу</h2>
 <p>Для чтения берите 400–600 люмен…</p>
 <h2>Сколько ждать доставку</h2>
 <p>По Москве 2 дня, по России до 7…</p>
 <h2>Как вернуть товар</h2>";Повторный аудит: в строке «Объем текста» не меньше 300 слов
-Решите, что можно AI-роботам;Желательно;В течение месяца;+1 к оценке;"# Разрешить AI-поиск
+Решите, что можно AI-роботам;Желательно;В течение месяца;1 к оценке;"# Разрешить AI-поиск
 User-agent: OAI-SearchBot
 Allow: /
 
 # Если не хотите отдавать тексты для обучения
 User-agent: GPTBot
 Disallow: /";curl -s https://example.ru/robots.txt | grep -A1 GPTBot
-Разбейте текст на части;Желательно;В течение месяца;+1 к оценке;"<table>
+Разбейте текст на части;Желательно;В течение месяца;1 к оценке;"<table>
  <tr><th>Товар</th><th>Цена</th><th>Доставка</th></tr>
  <tr><td>Настольная лампа</td><td>2 490 ₽</td><td>2 дня</td></tr>
 </table>";curl -s https://example.ru/catalog/ | grep -c '<table'
-Создайте llms.txt;Желательно;В течение месяца;+1 к оценке;"# Example
+Создайте llms.txt;Желательно;В течение месяца;1 к оценке;"# Example
 > Интернет-магазин товаров для дома
 - [Каталог](https://example.ru/catalog/)";curl -sI https://example.ru/llms.txt | head -1
-Опишите сайт в agents.json;Желательно;В течение месяца;+1 к оценке;"{
+Опишите сайт в agents.json;Желательно;В течение месяца;1 к оценке;"{
   ""name"": ""Example"",
   ""description"": ""Интернет-магазин товаров для дома"",
   ""url"": ""https://example.ru"",

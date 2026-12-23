@@ -5,7 +5,7 @@
   --text:#121722;--text-2:#3d4757;--muted:#5b6472;--primary:#0b5fc0;--secondary:#0a7268;--accent:#5b3fd0;--success:#137a45;--danger:#b8261f;--warn:#8a5a00;
   --border:#e4e9f0;--border-2:#d3dae4;--border-3:#aeb8c6;--on-primary:#fff;--tint:#eaf2fc;--tint-line:#9cc0ea;--ok-bg:#e8f5ee;--warn-bg:#fdf5e2;--warn-line:#dcb865;--danger-bg:#fdeceb;--danger-line:#e3a29e;--card:var(--surface);
 }
-body.rpt{background:#fff;font-size:.875rem}
+body.rpt{background:var(--surface);font-size:.875rem}
 .rpt .hm{max-width:860px;padding:32px 24px}
 .rpt .frame{padding:18px;border-radius:10px;box-shadow:none;margin-top:12px}
 .rpt :is(.rp,.rp__side,.fxw){display:block;margin:0}
@@ -43,7 +43,7 @@ body.rpt{background:#fff;font-size:.875rem}
 @media print{
   .rpt .hm{max-width:none;padding:0}
   .rsec{break-before:page}
-  #ai,#hist,#lim{margin-top:32px;break-before:auto}
+  #data,#ai,#hist,#lim{margin-top:32px;break-before:auto}
   #hist,#lim{break-inside:avoid}
   .rpt .rsec .frame:not(.dal,.dpw){break-inside:avoid}
   .rpt :is(.dpl__i,tr,.ck,.cv__n,.cv__t,.pt,.sc,.fms,.sog,.snp__c,.cns){break-inside:avoid}
@@ -55,5 +55,7 @@ body.rpt{background:#fff;font-size:.875rem}
 .rpt .hm .frame .cmp.dt :is(th,td):last-child{padding-right:14px}
 .rpt .dpl__i pre{font-size:.75rem;line-height:1.5}
 .rpt #sum .dt :is(th,td){padding-block:7px}
-.rpt #sum .dt :is(th,td):first-child{width:44%}
+.rpt #sum .dt :is(th,td):first-child{width:40%}
+.rpt #sum .dt td{overflow-wrap:normal}
+.rpt #sum .dt td:nth-child(-n+3){white-space:nowrap}
 .rpt .sdt thead th{white-space:nowrap}

@@ -76,7 +76,7 @@ CATN = [(k, sum(c[5] == 'ok' for c in CHECKS if c[1] == k), sum(c[1] == k for c 
 
 # План: срок (как в продукте: ошибки сразу, затем по цене), какие проверки закрывает, что сделать, почему, код, как проверить
 NGX = ('fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;',
-       'set $skip 0;\nif ($request_method = POST) { set $skip 1; }\nif ($http_cookie ~* "session|auth|cart") { set $skip 1; }\nif ($request_uri ~* "^/(cart|order|account|admin)") { set $skip 1; }',
+       'set $skip 0;\nif ($request_method = POST) { set $skip 1; }\nif ($http_cookie ~* "sess|sid|auth|cart") { set $skip 1; }\nif ($request_uri ~* "^/(cart|order|account|admin)") { set $skip 1; }',
        'fastcgi_cache pages;\nfastcgi_cache_key "$scheme$request_method$host$request_uri";\nfastcgi_cache_valid 200 10m;\nfastcgi_cache_bypass $skip;\nfastcgi_no_cache $skip;')
 PLAN = [
     ('now', ('meta_desc', 'meta_desc_length'), P('Напишите описание страницы', 'Write a meta description'), P('Без описания поисковик сам выберет кусок текста, и он может оказаться неудачным. Опишите в 120–160 символах, что человек найдет на странице.', 'Without a description, engines pick a piece of text themselves, and it may be a poor one. Say in 120–160 characters what a visitor finds here.'),
@@ -118,7 +118,7 @@ T = dict(
     # 2. план
     p_h=P('План правок: что вернет баллы', 'Fix plan: what brings points back'), p_p=P('Отметьте, что готовы исправить, и балл пересчитается для каждого поисковика.', 'Tick what you are ready to fix and the score updates for each engine.'),
     p_now=P('Сейчас', 'Now'), p_then=P('После правок', 'After fixes'), p_of=P('из 100', 'of 100'), p_all=P('Отметить все', 'Tick all'), p_none=P('Снять все', 'Clear all'), p_how=P('Как исправить', 'How to fix'), p_chk=P('Как проверить', 'How to verify'), p_step=P('с {a} до {b}', '{a} to {b}'), p_crit=P('критично: {n}', 'critical: {n}'),
-    p_note=P('Балл считаем мы, а не поисковики. Он показывает, сколько технических помех убрано, и не обещает место в выдаче. Прибавки округлены.', 'This is our score, not one from the search engines. It shows how many technical obstacles are gone and does not promise a ranking. Gains are rounded.'),
+    p_note=P('Балл считаем мы, а не поисковики. Он показывает, сколько технических помех убрано, и не обещает место в выдаче. Прибавки округлены до целого, поэтому их сумма может отличаться от итога.', 'This is our score, not one from the search engines. It shows how many technical obstacles are gone and does not promise a ranking. Gains are rounded to whole points, so their sum can differ from the total.'),
     # 3. сниппет
     s_h=P('Как страница выглядит в поиске', 'How the page looks in search'), s_p=P('Поправьте тексты прямо здесь: вид и длина обновятся сразу.', 'Edit the text right here: the preview and length update at once.'),
     s_t=P('Title', 'Title'), s_d=P('Описание', 'Description'), s_dph=P('На странице описания нет. Напишите свое', 'The page has no description. Write one'), s_frag=P('Доставка по России от 2 дней. Подробнее. Оплата картой или при получении. Подробнее', 'Delivery from 2 days. Learn more. Pay by card or on delivery. Learn more'),
