@@ -1,0 +1,31 @@
+﻿Check,Status,Found,What it means
+Strict-Transport-Security,needs work,max-age=31536000,15 of 15 points. Subdomains are not covered
+Content-Security-Policy,failed,no header,0 of 15. An injected script runs freely
+X-Frame-Options,passed,SAMEORIGIN,10 of 10. Other sites cannot frame yours
+X-Content-Type-Options,passed,nosniff,10 of 10. The browser does not guess file types
+Referrer-Policy,passed,strict-origin-when-cross-origin,8 of 8. Full page addresses do not leak
+Permissions-Policy,failed,no header,0 of 8. Widgets may ask for the camera
+Cross-Origin-Opener-Policy,failed,no header,0 of 7. Tabs keep a link to your window
+Cross-Origin-Resource-Policy,failed,no header,0 of 7. Other sites can embed your files
+Cross-Origin-Embedder-Policy,tip,no header,0 of 6. Rarely needed and breaks third-party widgets
+X-XSS-Protection,tip,no header,"0 of 5. Obsolete, CSP replaces it"
+X-DNS-Prefetch-Control,tip,no header,"2 of 4. A privacy matter, not security"
+Server,passed,nginx,15 of 15. No version number
+The site opens over HTTPS,passed,yes,Data in transit is encrypted
+HTTP redirects to HTTPS,passed,301,Old links do not leave visitors exposed
+SameSite on the session cookie,failed,missing on sid,Cross-site requests are possible
+Secure and HttpOnly on the session cookie,passed,yes,Page scripts cannot read it
+X-Powered-By,passed,no header,Language and version are hidden
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Turn on CSP in report-only mode,High,Right away,+8 to the score,"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;",curl -sI https://example.com | grep -i 'content-security-policy'
+Add SameSite to the session cookie,High,Right away,+2 to the score,"# PHP, php.ini
+session.cookie_samesite = ""Lax""
+
+# nginx in front of the app
+proxy_cookie_flags sid secure httponly samesite=lax;",curl -sI https://example.com | grep -i 'set-cookie'
+"Restrict camera, microphone and location",Medium,Right away,+4 to the score,"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;",curl -sI https://example.com | grep -i 'permissions-policy'
+Isolate the site window (COOP),Medium,This week,+4 to the score,"add_header Cross-Origin-Opener-Policy ""same-origin"" always;",curl -sI https://example.com | grep -i 'cross-origin-opener'
+Stop other sites embedding your files (CORP),Medium,This week,+4 to the score,"add_header Cross-Origin-Resource-Policy ""same-origin"" always;",curl -sI https://example.com | grep -i 'cross-origin-resource'
+Extend HSTS to subdomains,Nice to have,This month,,"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains"" always;",curl -sI https://example.com | grep -i 'strict-transport'
+Turn off DNS prefetching,Nice to have,This month,+1 to the score,"add_header X-DNS-Prefetch-Control ""off"" always;",curl -sI https://example.com | grep -i 'dns-prefetch'

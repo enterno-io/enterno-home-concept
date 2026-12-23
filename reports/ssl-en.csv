@@ -1,0 +1,23 @@
+﻿Check,Status,Found,What it means
+Validity,passed,"46 days, until 30 Jan 2027",30 of 30. Renew by 31 Dec 2026
+Name matches,passed,"example.com, www.example.com",10 of 10. Both names are covered
+Key,passed,EC 256-bit,15 of 15. Equal to RSA 3072-bit
+Signature,passed,ECDSA-SHA384,"Strong, no SHA-1"
+Type,tip,DV,"The domain is validated, not the company"
+Chain,passed,"complete, 3 certificates",5 of 5. Older phones do not complain
+Root authority,passed,ISRG Root X2,Present in browser stores
+Revocation,passed,"not revoked, CRL","No OCSP, normal for Let’s Encrypt"
+Protocols,passed,"TLS 1.3, TLS 1.2",20 of 20. Legacy versions are off
+Cipher,tip,TLS_AES_128_GCM_SHA256,"7 of 10. This is fine, no change needed"
+Forward secrecy,passed,yes,Past traffic stays private if the key leaks
+HSTS,needs work,max-age=86400,"5 of 10. One day, a year is needed"
+CAA,passed,letsencrypt.org,No other authority can issue
+CT logs,passed,"7 this year, 1 issuer",No unexpected certificates
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Raise HSTS to one year,Medium,Right away,"to A+, 97 of 100","add_header Strict-Transport-Security ""max-age=31536000"" always;",curl -sI https://example.com | grep -i 'strict-transport'
+Make sure renewal runs on its own,Medium,Right away,no outage,"systemctl list-timers | grep certbot
+certbot renew --dry-run",The dry run finishes without errors
+Reload nginx after renewal,Medium,This week,,"certbot reconfigure --cert-name example.com --deploy-hook ""systemctl reload nginx""",openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates
+Extend HSTS to subdomains,Nice to have,This month,,"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains; preload"" always;",hstspreload.org shows the domain status
+Watch for certificates you did not order,Nice to have,This month,,"example.com. 3600 IN CAA 0 iodef ""mailto:admin@example.com""",dig +short CAA example.com

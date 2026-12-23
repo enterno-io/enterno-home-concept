@@ -1,0 +1,94 @@
+﻿Check,Status,Found,What it means
+Title,passed,Product catalog — Example online store,Google: critical; Yandex: important
+Title length,passed,"38 characters, aim for 30–65",Google: nice to have; Yandex: nice to have
+Meta description,failed,Not found,Google: important; Yandex: important
+Description length,failed,"No description, aim for 120–160",Google: nice to have; Yandex: nice to have
+H1 heading,passed,Product catalog,Google: nice to have; Yandex: important
+Only one H1,passed,1 H1 heading,Google: nice to have; Yandex: nice to have
+Heading order,needs work,"H1: 1, H3: 2. H2 is skipped",Google: nice to have; Yandex: nice to have
+Canonical,needs work,Not set,Google: important; Yandex: critical
+robots.txt file,passed,"Found, 14 lines, 312 bytes",Google: important; Yandex: important
+Block in robots meta,passed,No block,Google: critical; Yandex: critical
+Sitemap,passed,/sitemap.xml found,Google: important; Yandex: important
+Page language,passed,"lang=""en""",Google: nice to have; Yandex: nice to have
+Language versions,passed,"Not set, single-language site",Google: important; Yandex: important
+Redirect chain,passed,No redirects,Google: important; Yandex: important
+Internal links,passed,31 links,Google: important; Yandex: important
+External links,passed,3 links,Google: nice to have; Yandex: nice to have
+Links without text,passed,"2 of 34, up to 10 is fine",Google: important; Yandex: nice to have
+Image alt text,needs work,Missing on 6 of 9,Google: important; Yandex: important
+Image formats,passed,"7 webp, 2 jpg",Google: nice to have; Yandex: nice to have
+Open Graph,passed,"og:title, og:type, og:url, og:image",Google: nice to have; Yandex: nice to have
+Social image,passed,/img/og-catalog.jpg,Google: nice to have; Yandex: nice to have
+X (Twitter) card,passed,summary_large_image,Google: nice to have; Yandex: no effect
+JSON-LD markup,needs work,Not found,Google: important; Yandex: nice to have
+HTTPS,passed,Works,Google: important; Yandex: critical
+Status code,passed,HTTP 200,Google: critical; Yandex: critical
+Server response time,failed,"1,100 ms, good is under 400",Google: important; Yandex: critical
+HTML size,passed,"48 KB, limit is 200",Google: nice to have; Yandex: nice to have
+Compression,passed,gzip,Google: nice to have; Yandex: nice to have
+Mobile viewport,passed,width=device-width,Google: important; Yandex: important
+Amount of text,needs work,"220 words, aim for 300 or more",Google: nice to have; Yandex: important
+DOCTYPE,passed,HTML5,Google: nice to have; Yandex: nice to have
+Favicon,passed,Found,Google: nice to have; Yandex: important
+Files over HTTP,passed,None,Google: important; Yandex: important
+HSTS header,passed,max-age=31536000,Google: nice to have; Yandex: nice to have
+CSP header,passed,"Set, 64 characters",Google: nice to have; Yandex: nice to have
+Framing protection,passed,SAMEORIGIN,Google: nice to have; Yandex: nice to have
+Server version,passed,"nginx, version hidden",Google: nice to have; Yandex: nice to have
+llms.txt file,needs work,Not found,Google: no effect; Yandex: no effect
+AI bots in robots.txt,needs work,No rules,Google: nice to have; Yandex: no effect
+agents.json file,needs work,Not found,Google: no effect; Yandex: no effect
+Text structure,needs work,"3 headings, 1 list, 0 tables",Google: important; Yandex: important
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Write a meta description,High,Right away,+5 to the score,"<meta name=""description"" content=""Example catalog: 240 home goods in stock. Lamps, chairs, tables and shelves with prices and photos. Delivery from 2 days, pay on delivery."">","curl -s https://example.com/catalog/ | grep 'name=""description""'"
+Speed up the server response,High,Right away,+4 to the score,"# nginx + PHP-FPM, http block
+fastcgi_cache_path /var/cache/nginx/pages levels=1:2 keys_zone=pages:20m inactive=30m;
+
+# server block: use your own cookies and addresses
+set $skip 0;
+if ($request_method = POST) { set $skip 1; }
+if ($http_cookie ~* ""session|auth|cart"") { set $skip 1; }
+if ($request_uri ~* ""^/(cart|order|account|admin)"") { set $skip 1; }
+
+# the location that runs PHP
+fastcgi_cache pages;
+fastcgi_cache_key ""$scheme$request_method$host$request_uri"";
+fastcgi_cache_valid 200 10m;
+fastcgi_cache_bypass $skip;
+fastcgi_no_cache $skip;",curl -so /dev/null -w '%{time_starttransfer}\n' https://example.com/catalog/
+Set the canonical address,High,This week,+2 to the score,"<link rel=""canonical"" href=""https://example.com/catalog/"">",curl -s https://example.com/catalog/ | grep canonical
+Add JSON-LD markup,Medium,This week,+2 to the score,"<script type=""application/ld+json"">
+{""@context"":""https://schema.org"",""@type"":""BreadcrumbList"",""itemListElement"":[
+ {""@type"":""ListItem"",""position"":1,""name"":""Home"",""item"":""https://example.com/""},
+ {""@type"":""ListItem"",""position"":2,""name"":""Catalog""}]}
+</script>",curl -s https://example.com/catalog/ | grep -c ld+json
+Change H3 to H2,Medium,This week,+1 to the score,"<h2>Delivery</h2>
+<h2>Payment</h2>",curl -s https://example.com/catalog/ | grep -oE '<h[1-6]'
+Describe 6 images,Nice to have,This month,+1 to the score,"<img src=""/img/lamp.webp"" alt=""Table lamp with a white shade"">",curl -s https://example.com/catalog/ | grep -oE '<img[^>]*>' | grep -vc 'alt='
+Add more text,Nice to have,This month,+1 to the score,"<h2>How to choose a lamp</h2>
+<p>For reading pick 400–600 lumens…</p>
+<h2>How long delivery takes</h2>
+<p>From 2 days…</p>
+<h2>How to return an item</h2>",Run the audit again: “Amount of text” shows 300 words or more
+Decide what AI bots may do,Nice to have,This month,+1 to the score,"# Allow AI search
+User-agent: OAI-SearchBot
+Allow: /
+
+# If you do not want your texts used for training
+User-agent: GPTBot
+Disallow: /",curl -s https://example.com/robots.txt | grep -A1 GPTBot
+Break the text into parts,Nice to have,This month,+1 to the score,"<table>
+ <tr><th>Item</th><th>Price</th><th>Delivery</th></tr>
+ <tr><td>Table lamp</td><td>$29</td><td>2 days</td></tr>
+</table>",curl -s https://example.com/catalog/ | grep -c '<table'
+Create llms.txt,Nice to have,This month,+1 to the score,"# Example
+> Online home goods store
+- [Catalog](https://example.com/catalog/)",curl -sI https://example.com/llms.txt | head -1
+Describe the site in agents.json,Nice to have,This month,+1 to the score,"{
+  ""name"": ""Example"",
+  ""description"": ""Online home goods store"",
+  ""url"": ""https://example.com"",
+  ""api"": ""https://example.com/api/openapi.json""
+}",curl -sI https://example.com/agents.json | head -1

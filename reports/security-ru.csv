@@ -1,0 +1,31 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Strict-Transport-Security;замечание;max-age=31536000;15 из 15 баллов. Поддомены не защищены
+Content-Security-Policy;ошибка;заголовка нет;0 из 15. Чужой скрипт выполнится без ограничений
+X-Frame-Options;в порядке;SAMEORIGIN;10 из 10. Сайт не покажут в чужом окне
+X-Content-Type-Options;в порядке;nosniff;10 из 10. Браузер не угадывает тип файла
+Referrer-Policy;в порядке;strict-origin-when-cross-origin;8 из 8. Полный адрес страницы наружу не уходит
+Permissions-Policy;ошибка;заголовка нет;0 из 8. Виджеты могут просить камеру
+Cross-Origin-Opener-Policy;ошибка;заголовка нет;0 из 7. Вкладки сохраняют связь с окном
+Cross-Origin-Resource-Policy;ошибка;заголовка нет;0 из 7. Файлы можно встраивать на чужих сайтах
+Cross-Origin-Embedder-Policy;совет;заголовка нет;0 из 6. Нужен редко и ломает чужие виджеты
+X-XSS-Protection;совет;заголовка нет;0 из 5. Устарел, его заменяет CSP
+X-DNS-Prefetch-Control;совет;заголовка нет;2 из 4. Вопрос приватности, не защиты
+Server;в порядке;nginx;15 из 15. Номера версии нет
+Сайт открывается по HTTPS;в порядке;да;Данные в пути зашифрованы
+HTTP ведет на HTTPS;в порядке;301;Старые ссылки не оставляют без защиты
+SameSite у cookie сессии;ошибка;нет у sid;Возможен запрос от чужого имени
+Secure и HttpOnly у cookie сессии;в порядке;есть;Скрипт страницы ее не прочитает
+X-Powered-By;в порядке;заголовка нет;Язык и версия не видны
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Включите CSP в режиме отчетов;Важно;Сразу;+8 к оценке;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
+Добавьте SameSite к cookie сессии;Важно;Сразу;+2 к оценке;"# PHP, php.ini
+session.cookie_samesite = ""Lax""
+
+# nginx перед приложением
+proxy_cookie_flags sid secure httponly samesite=lax;";curl -sI https://example.ru | grep -i 'set-cookie'
+Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;+4 к оценке;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
+Изолируйте окно сайта (COOP);Средне;На этой неделе;+4 к оценке;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
+Запретите чужим сайтам встраивать ваши файлы (CORP);Средне;На этой неделе;+4 к оценке;"add_header Cross-Origin-Resource-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-resource'
+Продлите HSTS на поддомены;Желательно;В течение месяца;;"add_header Strict-Transport-Security ""max-age=31536000; includeSubDomains"" always;";curl -sI https://example.ru | grep -i 'strict-transport'
+Выключите предзагрузку DNS;Желательно;В течение месяца;+1 к оценке;"add_header X-DNS-Prefetch-Control ""off"" always;";curl -sI https://example.ru | grep -i 'dns-prefetch'

@@ -12,6 +12,8 @@ from html import escape as e
 
 import build
 import ssl_states
+import tool_deep
+from tool_seo_report import PHASE
 
 LIFE = [(398, 'w398'), (200, 'w200'), (100, 'w100'), (47, 'w47')]
 
@@ -494,9 +496,11 @@ def main_html(lang):
         <div class="frame"><h3 class="rp__h">{e(t['facts_h'])}</h3><dl class="fcts">{facts}</dl></div>
       </div>
     </div>
+    <div class="rp__w">{''.join(tool_deep.blocks('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', tool_deep.loc(PHASE, 0 if ru else 1, ''), t))}</div>
     <div class="acts"><span>{e(t['acts_h'])}</span><ul>{acts}</ul></div>
   </section>
 {ssl_states.result_more(lang, L)}
+{tool_deep.export_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', L('/pricing'))}
   <section class="sec" id="browsers" aria-labelledby="bw-h">
     <div class="sec__head"><p class="tag tag--new">{e(t['bw_new'])}</p><h2 id="bw-h">{e(t['bw_h'])}</h2><p class="sec__p">{e(t['bw_p'])}</p></div>
     <div class="bw">
@@ -571,17 +575,17 @@ def main_html(lang):
 
 def page(lang):
     t = T[lang]
-    build.ICONS = list(dict.fromkeys(build.ICONS + ssl_states.ICONS + ['lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
+    build.ICONS = list(dict.fromkeys(build.ICONS + ssl_states.ICONS + tool_deep.ICONS + ['lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
                                                     'arrow-right', 'lightbulb', 'copy', 'braces', 'bell', 'octagon-x', 'calendar', 'mail-x', 'shield',
                                                     'route', 'refresh-cw', 'alert-circle', 'chevron-down', 'activity']
                                      + [it['i'] for g in build.TOOLS[lang]['groups'] for it in g['items'] if it['h'] in t['rel']]))
     build.T[lang] = dict(build.T[lang], title=t['title'])
     out = build.shell(lang, main_html(lang))
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="deep.css">')
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
-    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>')
+    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>\n<script src="deep.js"></script>')
     out = out.replace('<body ', '<body data-acct="guest" data-view="landing" ')
     out = out.replace('href="index.html" hreflang', 'href="ssl.html" hreflang').replace('href="en.html" hreflang', 'href="ssl-en.html" hreflang')
     assert 'ё' not in out and 'Ё' not in out

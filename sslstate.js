@@ -163,11 +163,6 @@
     });
   }
 
-  /* PDF в концепте не скачивается: говорим об этом прямо на кнопке */
-  document.querySelectorAll('[data-demo-pdf]').forEach(function (b) {
-    b.addEventListener('click', function () { var sp = b.querySelector('span'); if (sp) sp.textContent = b.getAttribute('data-demo-pdf'); });
-  });
-
   /* «Разведчик»: монитор добавлен одной кнопкой */
   var fb = document.querySelector('[data-demo-follow]');
   if (fb) {

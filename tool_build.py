@@ -11,6 +11,7 @@ from html import escape as e
 import build
 import ssl_build as sb
 import ssl_states as st
+import tool_deep as td
 import tool_more as tm
 import tool_seo as seo
 import tool_seo_report as sr
@@ -89,13 +90,6 @@ def table(cap, cols, rows, cls=''):
     return f'<div class="cmp {cls}"><table><caption class="sr">{e(cap)}</caption><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def fixbox(t, s):
-    h, p, code, note = t['fix']
-    return f'''<div class="fx"><h4>{sm('lightbulb')}{e(h)}</h4><p>{e(p)}</p>
-          <div class="code"><pre id="fix-code" tabindex="0">{e(code)}</pre><button class="btn btn--ghost btn--sm code__copy" type="button" data-copy="fix-code" data-done="{e(s['copied'])}" data-fail="{e(s['copy_fail'])}">{sm('copy')}<span>{e(s['copy'])}</span></button></div>
-          <p class="fx__note">{e(note)}</p></div>'''
-
-
 def newtag(t):
     return f'<p class="tag tag--new">{e(t["new"])}</p>'
 
@@ -163,12 +157,12 @@ def hero_seo(t, s):
 def rep_health(t, s, link):
     ds = [f'<details class="ct"{" open" if k == 0 else ""}><summary><span>{e(n)}</span><b>{g}/{m}</b>{ico("chevron-down", "ico ico--sm chev")}{bar(g / m * 100, tone(g, m))}</summary>{checks(t["checks"][k])}{f'<a class="ct__a" href="{e(link(t["cat_l"][k][0]))}">{e(t["cat_l"][k][1])}</a>' if t["cat_l"][k] else ""}</details>' for k, (n, g, m) in enumerate(t['cats'])]
     # раскрытая категория слева, остальные и сравнение справа: колонки одной высоты
-    return f'<div class="frame">{ds[0]}</div>', f'<div class="frame">{"".join(ds[1:])}{meth(t, link)}</div>' + frame(t['side_h'], facts(t['facts'])), f'<div class="fxw">{fixbox(t, s)}</div>'
+    return f'<div class="frame">{ds[0]}</div>', f'<div class="frame">{"".join(ds[1:])}{meth(t, link)}</div>' + frame(t['side_h'], facts(t['facts']))
 
 
 def rep_security(t, s, link):
     rows = [(f'<code>{e(a)}</code>', e(b)) for a, b in t['att']]
-    return f'<div class="frame">{bars(t["cats"], "%")}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>', f'<div class="fxw">{fixbox(t, s)}</div>' + expo_html(t)
+    return f'<div class="frame">{bars(t["cats"], "%")}{meth(t, link)}</div>', f'<div class="frame"><h3 class="rp__h">{e(t["att_h"])}</h3><ul class="at">' + ''.join(f'<li>{a}<p>{b}</p></li>' for a, b in rows) + '</ul></div>', expo_html(t)
 
 
 def expo_html(t):
@@ -182,7 +176,7 @@ def expo_html(t):
 def rep_dns(t, s, link):
     rows = [(f'<b class="zt">{e(a)}</b>', f'<code>{e(v)}</code>', f'<span title="{e(n)}">{e(h)}</span>', e(w)) for a, v, n, h, w in t['recs']]
     chain = ''.join(f'<li class="cn{" cn--leaf" if k else ""}"><span class="cn__n">{e(n)}</span><span class="cn__d">{e(d)}</span></li>' for n, d, k in t['chain'])
-    return table(t['rep_h'], t['cols'], rows, 'zn'), frame(t['chain_h'], f'<ol class="cns">{chain}</ol>') + frame(t['side_h'], facts(t['facts'])), f'<div class="fxw">{fixbox(t, s)}</div>' + seen_html(t)
+    return table(t['rep_h'], t['cols'], rows, 'zn'), frame(t['chain_h'], f'<ol class="cns">{chain}</ol>') + frame(t['side_h'], facts(t['facts'])), seen_html(t)
 
 
 def seen_html(t):
@@ -214,7 +208,7 @@ def rep_speed(t, s, link):
         out += f'<li class="sc"><p><b>{e(n)}</b> <span>{e(d)}</span></p><p class="sc__v sc__v--{z}">{e(v)} <span>{e(word)}</span></p><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="z-ok" width="39.5" height="6"/><rect class="z-warn" x="40.5" width="34" height="6"/><rect class="z-bad" x="75.5" width="24.5" height="6"/><rect class="z-now" x="{pos - .5:.1f}" width="1" height="6"/></svg></li>'
     f = ''.join(f'<li class="fd fd--{k}"><b>{e(v)}</b><span>{e(n)}</span></li>' for n, v, k in t['field'])
     w = '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, "info")}</li>' for n, p, v in t['weight']) + '</ul>'
-    return f'<div class="frame"><ul class="scs">{out}</ul></div>' + frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>'), frame(t['weight_h'], w) + frame(t['lcp_h'], '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, k)}</li>' for n, p, v, k in t['lcp']) + f'</ul><p class="rp__conn">{e(t["lcp_p"])}</p>'), f'<div class="fxw">{fixbox(t, s)}</div>' + fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
+    return f'<div class="frame"><ul class="scs">{out}</ul></div>' + frame(t['field_h'], f'<ul class="fds">{f}</ul><p class="rp__conn">{e(t["field_p"])}</p>'), frame(t['weight_h'], w) + frame(t['lcp_h'], '<ul class="pts">' + ''.join(f'<li class="pt"><span>{e(n)}</span><span class="pt__v">{e(v)}</span>{bar(p, k)}</li>' for n, p, v, k in t['lcp']) + f'</ul><p class="rp__conn">{e(t["lcp_p"])}</p>'), fall_html(t), f'<div class="frame fmr"><div><h3 class="rp__h">{e(t["frames"]["h"])}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(p)}</dd></div>' for a, p in t['frames']['li']) + f'</dl></div>{film(t)}</div>'
 
 
 def rep_whois(t, s, link):
@@ -487,7 +481,7 @@ def fin_html(c, i, href, icon):
 def nav_html(key, i):
     lang = ('ru', 'en')[i]
     tm.NAV_L['guide'] = (seo.GUIDE_NAME['ru'].get(key), seo.GUIDE_NAME['en'].get(key))
-    it = [('report', tm.NAV_L['report']), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'faq')]
+    it = [('report', tm.NAV_L['report'])] + [('seo-plan' if key == 'seo-audit' else 'plan', tm.NAV_PLAN), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'faq')]
     return f'<nav class="tnav" aria-label="{e(tm.NAV[i])}"><ul>' + ''.join(f'<li><a href="#{a}">{e(n[i])}</a></li>' for a, n in it) + '</ul></nav>'
 
 
@@ -590,6 +584,9 @@ def main_html(key, lang):
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{d}" aria-label="{e(tt["ex_aria"].format(d=d))}">{d}</button></li>' for d in tt['ex'])
     trust = ''.join(f'<li>{sm(a)}{e(b)}</li>' for a, b in t['trust'])
     left, right, *wide = rep(t, s, link)
+    if key in td.DEEP:
+        plan, rest = td.blocks(key, i, host, loc(sr.PHASE, i, host), s)
+        wide = [plan, *wide, rest]
     err = st.error_block(lang, L, s).replace('#i-check"', '#i-arrow-right"')
     lim = ''.join(f'<li>{sm("minus")}<p>{e(x)}' + (f' <a href="{L(u)}">{e(a)}</a>' if u else '') + '</p></li>' for x, a, u in t['lim'])
     head = tiles(t)
@@ -633,14 +630,14 @@ def main_html(key, lang):
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', '', s, head, 'globe', t['dot'], '')}
+{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', '', s, head, 'globe', t['dot'], '', key)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     {t.get('rep_top', '')}<div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
   </section>
 {demote(st.result_more(lang, L, s))}
-  <section class="sec band" id="more" aria-labelledby="sg-h">
+{td.export_html(key, i, host, L('/pricing'))}  <section class="sec band" id="more" aria-labelledby="sg-h">
     <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
     {sig(t, s)}
   </section>
@@ -739,6 +736,8 @@ def page(key, lang):
     js = '' if key == 'tools' else '<script src="sslstate.js"></script>\n'
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
+    if key != 'tools':
+        out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="deep.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="deep.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':

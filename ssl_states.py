@@ -5,6 +5,7 @@
 from html import escape as e
 
 import build
+import tool_deep
 
 ico = build.ico
 
@@ -20,7 +21,6 @@ S = {
         share_l='Отчет по ссылке, хранится 90 дней:', share_url='https://enterno.io/result/7Kq2mX9pLr4T',
         share_btn='Скопировать ссылку', copied='Скопировано', copy_fail='Выделите и нажмите Ctrl+C',
         again='Проверить другой домен',
-        pdf='Скачать PDF-отчет', pdf_demo='В концепте файл не скачивается', pdf_lock='PDF-отчет на платных тарифах',
         ai_h='AI ТЗ на исправление', ai_model='YandexGPT',
         ai_lock_p='ИИ-разбор результата с планом исправлений входит в платные тарифы.',
         ai_lock_li=['Срочность и дата, до которой продлить сертификат', 'Команда продления для вашего сервера',
@@ -80,7 +80,6 @@ S = {
         share_l='Report link, kept for 90 days:', share_url='https://enterno.io/result/7Kq2mX9pLr4T',
         share_btn='Copy link', copied='Copied', copy_fail='Select it and press Ctrl+C',
         again='Check another domain',
-        pdf='Download PDF report', pdf_demo='The concept does not download files', pdf_lock='PDF report on paid plans',
         ai_h='AI remediation spec', ai_model='OpenAI',
         ai_lock_p='AI review of this result with a fix plan is part of paid plans.',
         ai_lock_li=['How urgent it is and the date to renew by', 'The renewal command for your server',
@@ -163,7 +162,7 @@ def _host(lang):
     return 'example.ru' if lang == 'ru' else 'example.com'
 
 
-def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443'):
+def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl'):
     """s, tile, icon, dot, port — для остальных инструментов (tool_build.py); по умолчанию страница SSL."""
     s = s or S[lang]
     host = _host(lang) + port
@@ -183,8 +182,7 @@ def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up',
         <p class="rh__share"><span>{e(s['share_l'])}</span> <b id="rh-link">{e(s['share_url'])}</b></p>
         <ul class="rh__acts">
           <li><button type="button" class="btn btn--ghost btn--sm" data-copy="rh-link" data-done="{e(s['copied'])}" data-fail="{e(s['copy_fail'])}">{ico('copy', 'ico ico--sm')}<span>{e(s['share_btn'])}</span></button></li>
-          <li class="a-paid"><button type="button" class="btn btn--ghost btn--sm" data-demo-pdf="{e(s['pdf_demo'])}">{ico('file-text', 'ico ico--sm')}<span>{e(s['pdf'])}</span></button>{tag(s)}</li>
-          <li class="a-nopaid"><a class="btn btn--ghost btn--sm" href="{L('/pricing')}">{ico('lock', 'ico ico--sm')}<span>{e(s['pdf_lock'])}</span></a></li>
+          {tool_deep.head_btn(key, 0 if lang == 'ru' else 1, _host(lang))}
           <li><a class="btn btn--ghost btn--sm" href="#check" data-again>{ico('refresh-cw', 'ico ico--sm')}<span>{e(s['again'])}</span></a></li>
         </ul>
       </div>

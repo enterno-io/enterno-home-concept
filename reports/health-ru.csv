@@ -1,0 +1,39 @@
+﻿Проверка;Статус;Нашли;Что это значит
+HSTS;в порядке;max-age=31536000;6/6
+X-Content-Type-Options;в порядке;nosniff;4/4
+X-Frame-Options;в порядке;SAMEORIGIN;4/4
+Referrer-Policy;в порядке;strict-origin-when-cross-origin;3/3
+Content-Security-Policy;ошибка;заголовка нет;0/6
+Permissions-Policy;ошибка;заголовка нет;0/3
+X-XSS-Protection;ошибка;заголовка нет;0/2
+Cross-Origin-Opener-Policy;ошибка;заголовка нет;0/2
+Сертификат действителен;в порядке;в порядке;10/10
+Имя совпадает с доменом;в порядке;в порядке;5/5
+До конца срока больше 30 дней;в порядке;до 12.02.2027, 52 дня;5/5
+TLS 1.2 или новее;в порядке;в порядке;5/5
+Ответ за 640 мс, нужно меньше 500;замечание;замечание;7/10
+Сжатие включено;в порядке;content-encoding: gzip;5/5
+Cache-Control;ошибка;заголовка нет;0/5
+HTTP/2;в порядке;в порядке;5/5
+HTTP ведет на HTTPS;в порядке;в порядке;5/5
+Имя сервера видно;замечание;nginx, номера версии нет;2/4
+Код ответа 200;в порядке;в порядке;4/4
+Content-Type;в порядке;в порядке;3/3
+Нет смешанного содержимого;в порядке;в порядке;4/4
+HttpOnly;в порядке;в порядке;4/4
+Secure;в порядке;в порядке;4/4
+SameSite;ошибка;ошибка;0/2
+Политики нет, оценивать нечего;ошибка;ошибка;0/10
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Добавьте Cache-Control;Важно;Сразу;+5 из 120;"add_header Cache-Control ""no-cache"" always;";curl -sI https://example.ru | grep -i 'cache-control'
+Ограничьте камеру, микрофон и геолокацию;Средне;Сразу;+3 из 120;"add_header Permissions-Policy ""camera=(), microphone=(), geolocation=()"" always;";curl -sI https://example.ru | grep -i 'permissions-policy'
+Добавьте SameSite к cookies;Средне;Сразу;+2 из 120;"; php.ini
+session.cookie_samesite = ""Lax""";curl -sI https://example.ru | grep -i 'set-cookie'
+Запустите CSP в режиме отчетов;Важно;На этой неделе;+16 из 120;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; report-uri /csp-report"" always;";curl -sI https://example.ru | grep -i 'content-security-policy'
+Ускорьте ответ с 640 до 500 мс;Средне;На этой неделе;+3 из 120;"; php.ini
+opcache.enable = 1
+opcache.memory_consumption = 192
+opcache.max_accelerated_files = 20000";curl -so /dev/null -w '%{time_total}\n' https://example.ru
+Изолируйте окно сайта (COOP);Желательно;В течение месяца;+2 из 120;"add_header Cross-Origin-Opener-Policy ""same-origin"" always;";curl -sI https://example.ru | grep -i 'cross-origin-opener'
+Уберите имя сервера;Желательно;В течение месяца;+2 из 120;"more_clear_headers Server;";curl -sI https://example.ru | grep -i '^server'

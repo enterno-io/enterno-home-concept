@@ -1,0 +1,39 @@
+﻿Check,Status,Found,What it means
+Main image priority,failed,"not set, lazy is on",Starts loading at 2.3 s
+Modern format,needs work,7 of 12 images are JPG,WebP is about a third lighter
+Sized for the screen,needs work,"hero.jpg is 2400 px, shown at 1200",Everyone downloads extra pixels
+Width and height set,passed,all 12,The page does not jump
+Files that block rendering,needs work,"5, including app.css and vendor.js",The screen is blank until 2.1 s
+Third-party scripts,needs work,"chat.js, 2 trackers",They block the screen for 310 ms
+Unused code,needs work,380 of 700 KB,Downloaded but never run
+Code is minified,passed,yes,No extra whitespace
+Server response,needs work,0.6 s,"Good is under 0.6 s, no headroom"
+Compression,needs work,gzip,Brotli compresses better
+Protocol,passed,HTTP/2,Files load in parallel
+File cache lifetime,passed,30 days,Repeat visits are faster
+Failed requests,failed,"icon-old.png, 404","A wasted request, remove the link"
+Fonts,needs work,"3 files, 190 KB, no preload",Text is redrawn
+font-display,passed,swap,Text shows before the font loads
+Elements on the page,passed,940,"Good is under 1,400"
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Prioritise the main image,High,Right away,−0.9 s,"<img src=""hero.webp"" width=""1200"" height=""640""
+     fetchpriority=""high"" alt=""…"">",Test again: LCP wait under 0.8 s
+Turn on Brotli for CSS and JS,Medium,Right away,−0.3 s,"brotli on;
+brotli_comp_level 5;
+brotli_types text/css application/javascript application/json image/svg+xml;",curl -sI -H 'Accept-Encoding: br' https://example.com/app.css | grep -i content-encoding
+Preload the font,Medium,Right away,−0.2 s,"<link rel=""preload"" href=""/fonts/main.woff2"" as=""font"" type=""font/woff2"" crossorigin>","curl -s https://example.com | grep 'rel=""preload""'"
+Convert images to WebP,High,This week,−0.7 s,cwebp -q 78 -resize 1200 0 hero.jpg -o hero.webp,ls -lh hero.webp
+Load chat and analytics after the page,High,This week,−0.4 s,"addEventListener('load', function () {
+  var s = document.createElement('script');
+  s.src = '/js/chat.js';
+  document.head.append(s);
+});",Test again: TBT under 200 ms
+Remove unused CSS,Nice to have,This week,−0.2 s,"npx purgecss --css app.css --content ""templates/**/*.html"" --output dist/","Chrome DevTools, Coverage tab: under 30% unused"
+Split the script bundle,Medium,This month,−0.5 s,"document.querySelector('.gallery')?.addEventListener('pointerenter',
+  () => import('/js/gallery.js'), { once: true });",vendor.js is under 200 KB
+Serve the page from cache,Medium,This month,−0.3 s,"fastcgi_cache pages;
+fastcgi_cache_valid 200 10m;
+fastcgi_cache_bypass $cookie_session;
+fastcgi_no_cache $cookie_session;",curl -so /dev/null -w '%{time_starttransfer}\n' https://example.com
+Serve files from a CDN,Nice to have,This month,−0.2 s,"In the CDN panel: origin https://example.com, keep /img/ and /fonts/ for 1 year",curl -sI https://cdn.example.com/img/logo.svg | grep -i age

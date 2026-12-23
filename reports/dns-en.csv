@@ -1,0 +1,30 @@
+﻿Check,Status,Found,What it means
+Number of name servers,passed,2,At least two are needed
+Name server networks,tip,"192.0.2.53, 192.0.2.54",Both share one network
+NS list at the zone and the registrar,passed,match,Every resolver sees the same servers
+Name server addresses in the parent zone (glue),passed,present,Required: the servers are inside the domain itself
+Zone transfer to strangers (AXFR),passed,closed,The record list cannot be downloaded
+Zone serial,passed,2026121501,Same on both servers
+Zone lifetime without the primary,passed,"1,209,600 s, 14 days",Enough time for a repair
+“No such record” cache,passed,"3600 s, 1 hour",A new record shows up within an hour
+A,passed,192.0.2.10,The site is reachable over IPv4
+AAAA,passed,2001:db8::10,The site is reachable over IPv6
+CAA,passed,"0 issue ""letsencrypt.org""",No other authority can issue a certificate
+MX,passed,"10 mx1, 20 mx2",There is a backup server
+"MX points to a host, not a CNAME",passed,yes,Otherwise some mail would be lost
+SPF,passed,v=spf1 mx -all,Other servers are forbidden
+DNS lookups in SPF,passed,1 of 10,More than 10 breaks the check
+DMARC,needs work,v=DMARC1; p=none,Forgeries arrive and there are no reports
+"MTA-STS, TLS-RPT",tip,not found,Incoming mail encryption is not enforced
+DNSSEC,passed,valid signature,Answers cannot be forged in transit
+DS record in the parent zone,passed,present,The chain of trust is complete
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Start receiving DMARC reports,High,Right away,see who sends as you,"_dmarc.example.com. 3600 IN TXT ""v=DMARC1; p=none; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com
+Check your DKIM signature,Medium,Right away,mail gets through,dig +short TXT mail._domainkey.example.com,The answer has v=DKIM1 and a p= key
+Put the name servers on different networks,Medium,This week,no single point of failure,"ns1.example.com. 86400 IN A 192.0.2.53
+ns2.example.com. 86400 IN A 198.51.100.53   ; another network",dig +short A ns1.example.com ns2.example.com
+Move DMARC to quarantine,High,This month,forgeries stop,"_dmarc.example.com. 3600 IN TXT ""v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com
+Hear about attempts to issue SSL,Nice to have,This month,,"example.com. 3600 IN CAA 0 iodef ""mailto:admin@example.com""",dig +short CAA example.com
+Require encryption for incoming mail,Nice to have,This month,,"_mta-sts.example.com. 3600 IN TXT ""v=STSv1; id=20261222""
+_smtp._tls.example.com. 3600 IN TXT ""v=TLSRPTv1; rua=mailto:tls@example.com""",curl -s https://mta-sts.example.com/.well-known/mta-sts.txt

@@ -1,0 +1,52 @@
+/* Печатный отчет: те же блоки на светлой бумаге. Меняются только значения токенов. */
+:root{
+  color-scheme:light;
+  --bg:#f5f7fa;--surface:#fff;--surface-2:#f2f5f9;--surface-3:#e4e9f0;--surface-4:#d3dae4;--band:#fff;
+  --text:#121722;--text-2:#3d4757;--muted:#5b6472;--primary:#0b5fc0;--secondary:#0a7268;--accent:#5b3fd0;--success:#137a45;--danger:#b8261f;--warn:#8a5a00;
+  --border:#e4e9f0;--border-2:#d3dae4;--border-3:#aeb8c6;--on-primary:#fff;--tint:#eaf2fc;--tint-line:#9cc0ea;--ok-bg:#e8f5ee;--warn-bg:#fdf5e2;--warn-line:#dcb865;--danger-bg:#fdeceb;--danger-line:#e3a29e;--card:var(--surface);
+}
+body.rpt{background:#fff;font-size:.875rem}
+.rpt .hm{max-width:860px;padding:32px 24px}
+.rpt .frame{padding:18px;border-radius:10px;box-shadow:none;margin-top:12px}
+.rpt :is(.rp,.rp__side,.fxw){display:block;margin:0}
+.rpt .hm h2,.rsec>h2{margin:0 0 16px;font-size:1.5rem}
+.rsec>h3{margin:24px 0 10px}
+.cv__l{display:flex;align-items:center;gap:10px;font-weight:600}
+.rpt .hm h1{margin:48px 0 24px;font-size:2.5rem;line-height:1.15}
+.cv h1 span{display:block;margin-top:8px;color:var(--primary);font-size:1.5rem;font-weight:500}
+.cv__t{display:flex;align-items:center;gap:20px;padding:20px;border:1px solid var(--border-2);border-radius:10px}
+.hm .cv__s{font-size:1.125rem;font-weight:600}
+.cv__t p{color:var(--text-2)}
+.hm .cv__toc{margin-top:40px}
+.cv__toc h2{font-size:1.125rem!important}
+.cv__toc a{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.cv__toc b{font-variant-numeric:tabular-nums}
+.hm .cv__x{margin-top:32px;color:var(--muted);font-size:.8125rem}
+.cv__n{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cv__n p{padding:16px;border-radius:10px;background:var(--surface-2);color:var(--text-2)}
+.cv__n b{display:block;color:var(--text);font-size:1.75rem;line-height:1.2}
+.cv__f li{padding:12px 0;border-top:1px solid var(--border)}
+.cv__f span{display:block;margin-top:4px;color:var(--text-2)}
+.hm .rl{display:grid;gap:10px;margin-bottom:12px}
+.rl li,.rsec .frame p,.hm .rl__n{color:var(--text-2);line-height:1.55}
+.rl code,.rsec .frame p code{font:400 .8125rem/1.5 var(--mono);overflow-wrap:anywhere}
+.hm .rl__n{margin-top:12px;font-size:.8125rem}
+.rpt .dt,.rpt .dtf .dt{margin:12px 0 0;border:1px solid var(--border-2);border-radius:10px}
+.rpt .dt :is(th,td){padding:9px 14px;font-size:.8125rem}
+.rpt .fcts{margin-top:16px}
+.rpt .dpl__i{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 24px;padding:16px 0}
+.rpt :is(.snp__in,.chev,.raw .chev){display:none}
+.rpt .snp{display:block}
+.rpt .snp__c+.snp__c{margin-top:12px}
+.rpt pre{white-space:pre-wrap!important;overflow-wrap:anywhere}
+.rpt .cmp{overflow:visible}
+@media print{
+  .rpt .hm{max-width:none;padding:0}
+  .rsec{break-before:page}
+  .rpt :is(.dpl__i,tr,.ck,.cv__n,.cv__t,.pt,.sc,.fms,.sog,.snp__c,.cns){break-inside:avoid}
+  .rpt :is(h2,h3,h4,.dpl__ph){break-after:avoid}
+  .rpt :is(.fms,.scs,.rtts,.fds){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.rpt .frame:has(>.snp)>.sv__p{display:none}
+.rpt .hm .frame .cmp.dt :is(th,td):first-child{padding-left:14px}
+.rpt .hm .frame .cmp.dt :is(th,td):last-child{padding-right:14px}

@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+Time left,passed,82 days,"Fine, watch out below 60 days"
+Domain age,passed,12 years and 9 months,Continuous since 14 Mar 2014
+Paid term,tip,1 year,Generic zones allow up to 10 years
+Owner details,passed,hidden,"The registry hides them, which is normal"
+Owner name,tip,not shown,Register a company domain to the company
+Contact,passed,abuse@registrar.example,Complaints go to the registrar
+Registration,passed,active,The domain is taken and active
+Delegation,passed,yes,The site and mail can work
+Transfer lock,passed,clientTransferProhibited,The domain cannot be moved away
+Number of name servers,passed,2,At least two are needed
+Where the name servers are,tip,inside the domain itself,They depend on the same domain
+Name servers respond,passed,both,The records are reachable
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Confirm the owner’s email,High,Right away,the domain stays active,Registrar account → Contact details → Verify email,The status says “Verified”
+Turn on two-factor sign-in at the registrar,High,Right away,a stolen password is not enough,Registrar account → Security → Two-factor sign-in,Sign-in asks for a code
+Turn on auto-renewal,Medium,This week,no missed date,Registrar account → Domains → Auto-renew,The domain shows “Auto-renew on”
+Check the transfer lock,Medium,This week,,Registrar account → Domains → Transfer lock,WHOIS shows clientTransferProhibited
+Spread your name servers,Medium,This month,,dig +short A ns1.example.com ns2.example.com,Addresses from different networks
+Use a shared company mailbox,Nice to have,This month,,domains@example.com instead of a personal address,The confirmation email arrived
