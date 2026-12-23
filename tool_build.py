@@ -13,6 +13,7 @@ import ssl_build as sb
 import ssl_states as st
 import tool_more as tm
 import tool_seo as seo
+import tool_seo_report as sr
 from tool_data import CATALOG, P, TOOLS, WATCH_NOTE, WF_META
 
 ico = build.ico
@@ -235,8 +236,76 @@ def rep_ping(t, s, link):
 
 
 def rep_seo(t, s, link):
-    iss = '<ul class="is">' + ''.join(f'<li class="is--{k}">{sm("octagon-x" if k == "bad" else "alert-triangle")}<div><b>{e(h)}</b><p>{e(p)}</p></div></li>' for k, h, p in t['iss']) + '</ul>'
-    return frame(t['iss_h'], iss), frame(t['cat_h'], bars(t['cats'])), f'<div class="fxw">{fixbox(t, s)}</div>'
+    """Полный отчет: вердикт, план с прогнозом балла, сниппет, данные страницы, доверие, роботы, сервер, конкуренты."""
+    x = t['seo']
+    ru = t['ru']
+    go = lambda a: f'<a class="sx__more" href="{e(link(a[1]))}">{e(a[0])}{sm("arrow-right")}</a>'
+    note = lambda v: f'<p class="rp__conn">{e(v)}</p>'
+    fr = lambda i, h, body, new=0, cls='': f'<div class="frame {cls}"{f" id=\"{i}\"" if i else ""}>{newtag(t) if new else ""}<h3 class="rp__h">{e(h)}</h3>{body}</div>'
+    two = lambda l, r: f'<div class="rp"><div class="rp__side">{l}</div><div class="rp__side">{r}</div></div>'
+    nums = lambda rows: '<dl class="snm">' + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + '</dl>'
+    # можно ли найти
+    find = fr('seo-find', x['v_h'], f'<p class="sv__t">{ico("circle-check")}<b>{e(x["v_t"])}</b></p><p class="sv__p">{e(x["v_p"])}</p>' + checks(x['v']), 1)
+    cats = frame(t['cat_h'], bars([(x['cats'][k], g, m) for k, g, m in sr.CATN]))
+    # план правок
+    by = {c[0]: c for c in sr.CHECKS}
+    gain = lambda ids, eng='': sr.score(eng, ids)[0] - sr.score(eng)[0]
+    names = (('g', 'Google'), ('y', x['s_y']), ('b', 'Bing'), ('a', t['eng'][3][0]))
+    first = [i for ph, ids, *_ in x['plan'] if ph == 'now' for i in ids]
+    worth = lambda ids: max(1, int(gain(ids) / sr.score()[1] * 100 + .5))  # прибавка в баллах из 100, а не в весах реестра
+    lis, done = '', []
+    for ph, title in x['phase'].items():
+        rows = [r for r in x['plan'] if r[0] == ph]
+        body = ''
+        for n, (_p, ids, h, why, code, chk) in enumerate(rows):
+            crit = [nm for k, (_k, nm) in enumerate(names) if any(by[i][3][k] == 'c' for i in ids)]
+            cid = 'seo-c-' + ids[0]
+            more = f'<div class="code"><pre id="{cid}" tabindex="0">{e(code)}</pre></div>{copybtn(cid, s, "btn--ghost btn--sm")}' if code else ''
+            more += f'<h5>{e(x["p_chk"])}</h5><div class="code"><pre tabindex="0">{e(chk)}</pre></div>' if chk else ''
+            text = f'<p>{e(why)}</p>'
+            det = f'<details class="spl__d"><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
+            d = ''.join(f' data-{k}="{gain(ids, k)}"' for k, _n in names)
+            tag = f'<span class="sv sv--c">{e(x["p_crit"].format(n=", ".join(crit)))}</span>' if crit else ''
+            body += f'<li class="spl__i"><label class="tk"><input type="checkbox" data-o="{gain(ids)}"{d}{" checked" if ph == "now" else ""}><span><b>{e(h)}</b>{tag}</span><i>+{worth(ids)}</i></label><div class="spl__b">{text}{det}</div></li>'
+        was = sr.pct(sr.score('', done)); done += [i for r in rows for i in r[1]]
+        lis += f'<h4 class="spl__ph"><span>{e(title)}</span><b>{e(x["p_step"].format(a=was, b=sr.pct(sr.score("", done))))}</b></h4><ul>{body}</ul>'
+    after = sr.pct(sr.score('', first))
+    li = ''.join(f'<li data-e="{k}" data-got="{sr.score(k)[0]}" data-max="{sr.score(k)[1]}"><span>{e(n)}</span>{bar(sr.pct(sr.score(k, first)), "ok")}<b><small>{sr.ENG[k]}</small> <span data-v>{sr.pct(sr.score(k, first))}</span></b></li>' for k, n in names)
+    fore = f'''<div class="frame spl__r" data-got="{sr.score()[0]}" data-max="{sr.score()[1]}">{newtag(t)}<div class="tcalc__two"><div><p>{e(x['p_now'])}</p>{tile((sr.grade(sr.OVERALL), f"{sr.OVERALL} {x['p_of']}", "mid"))}</div>{ico('arrow-right')}<div><p>{e(x['p_then'])}</p><p class="gr gr--{"ok" if after >= 85 else "mid"}" data-tile><span class="gr__l">{sr.grade(after)}</span><span class="gr__s"><span data-n>{after}</span> {e(x['p_of'])}</span></p></div></div>
+      <p class="sr" role="status" data-say="{e(x['p_then'])}: "></p><ul class="spl__e">{li}</ul><p class="spl__a"><button type="button" class="btn btn--ghost btn--sm" data-all="1">{e(x['p_all'])}</button><button type="button" class="btn btn--ghost btn--sm" data-all="">{e(x['p_none'])}</button></p>{note(x['p_note'])}</div>'''
+    plan = f'<div class="spl" id="seo-plan" data-splan><div class="frame"><h3 class="rp__h">{e(x["p_h"])}</h3><p class="sv__p">{e(x["p_p"])}</p>{lis}<p class="spl__m" aria-hidden="true"><span>{e(x["p_then"])}</span><b><span data-mini>{after}</span> {e(x["p_of"])}</b></p></div>{fore}</div>'
+    # сниппет
+    lim = lambda k, lo, hi: f' data-lo="{lo}" data-hi="{hi}" data-out="{k}"'
+    ser = lambda k, n, url: f'<div class="snp__c snp__c--{k}"><p class="snp__e">{e(n)}</p><div class="snp__r"><p class="snp__u"><span class="snp__f" aria-hidden="true">E</span><span><b>{e(x["s_site"])}</b><span>{e(url)}</span></span></p><p class="snp__t" data-pt>{e(x["title"])}</p><p class="snp__d is-auto" data-pd>{e(x["s_frag"])}</p></div></div>'
+    snip = fr('seo-snip', x['s_h'], f'''<p class="sv__p">{e(x['s_p'])}</p><div class="snp" data-snip data-len="{e(x['s_len'])}" data-ok="{e(x['s_ok'])}" data-lo="{e(x['s_lo'])}" data-hi="{e(x['s_hi'])}" data-no="{e(x['s_no'])}" data-frag="{e(x['s_frag'])}">
+      <div class="snp__in"><label for="ss-t">{e(x['s_t'])}</label><input id="ss-t" type="text" autocomplete="off" value="{e(x['title'])}" aria-describedby="ss-tn"{lim('t', 30, 65)}><p class="snp__n" id="ss-tn"></p>
+        <label for="ss-d">{e(x['s_d'])}</label><textarea id="ss-d" rows="4" placeholder="{e(x['s_dph'])}" aria-describedby="ss-dn"{lim('d', 120, 160)}></textarea><p class="snp__n" id="ss-dn"></p><p class="rp__conn" data-fragn>{e(x['s_fragn'])}</p></div>
+      <div class="snp__o">{ser('g', x['s_g'], 'https://' + t['host'] + ' › catalog')}{ser('y', x['s_y'], t['host'] + ' › ' + x['s_cat'])}</div></div>{note(x['s_same'] + ' ' + x['s_note'])}''', 1)
+    # заголовки и слова
+    tree = lambda rows: '<ul class="str">' + ''.join(f'<li class="str__{n if n else 2}{" str--gap" if c else ""}"><b>{"H" + str(n) if n else sm("alert-triangle")}</b><span>{e(v)}</span></li>' for n, v, c in rows) + '</ul>'
+    heads = fr('seo-text', x['h_h'], tree(x['h']) + note(x['h_p']) + f'<h4 class="sub">{e(x["h_b"])}</h4>' + tree(x['h_g']), 1)
+    wc = 220
+    share = lambda n: f'{n / wc * 100:.1f}%'.replace('.', ',' if ru else '.')
+    words = fr('', x['w_h'], nums(x['w_f']) + table(x['w_h'], x['w_c'], [(e(w), str(n), share(n), e(z)) for w, n, z in x['w']], 'sdt sdt--w') + note(x['w_p']), 1)
+    # ссылки и картинки
+    mark = lambda k, v: f'<span class="smk smk--{k}">{sm(CK[k])}<span>{e(v)}</span></span>'
+    path = lambda v: f'<code>{e(v)}</code>' if '/' in v or '.' in v else e(v)
+    links = fr('seo-links', x['l_h'], nums(x['l_f']) + table(x['l_h'], x['l_c'], [(e(a), path(b), e(x['l_t'][k]), mark(c, d)) for a, b, k, c, d in x['l']], 'sdt') + note(x['l_more']) + go(x['l_a']), 1)
+    none = lambda v, alt: e(v) if v else f'<span class="smk--no">{e(alt)}</span>'
+    imgs = fr('seo-img', x['i_h'], nums(x['i_f']) + table(x['i_h'], x['i_c'], [(f'<code>{e(f)}</code>', none(a, x['i_no']), none(z, x['i_nos']), e(l), mark('ok', x['i_ok']) if d == 'ok' else mark('warn', d)) for f, a, z, l, d in x['i']], 'sdt'), 1)
+    # разметка, соцсети
+    mk = fr('seo-mark', x['m_h'], checks(x['m_f']) + f'<h4 class="sub">{e(x["m_p"])}</h4><ul class="sgl">' + ''.join(f'<li><code>{e(a)}</code><span>{e(b)}</span></li>' for a, b in x['m']) + '</ul>' + go(x['m_a']), 1)
+    og = fr('', x['o_h'], f'<div class="sog"><p class="sog__i">{e(x["o_im"])}</p><div><p class="sog__t">{e(x["o_t"])}</p><p class="sog__u">{t["host"]}</p></div></div>' + checks(x['o_f']) + note(x['o_p']), 1)
+    # доверие, роботы
+    eat = fr('seo-trust', x['e_h'], f'<p class="sv__p">{e(x["e_p"])}</p><p class="set__s"><b>{e(x["e_s"])}</b></p><ul class="set">' + ''.join(f'<li>{mark("ok" if o else "warn", h)}<p>{e(p)}</p></li>' for o, h, p in x['e']) + '</ul>' + f'<h4 class="sub">{e(x["e_n"])}</h4><ul class="todo">' + ''.join(f'<li>{sm("plus")}<span>{e(v)}</span></li>' for v in x['e_l']) + '</ul>')
+    bots = fr('seo-bots', x['b_h'], table(x['b_h'], x['b_c'], [(f'<code>{b}</code>', e(p), mark('ok', x['b_o'])) for b, p in x['b']], 'sdt sdt--b') + note(x['b_p']) + f'<a class="sx__more" href="#ace">{e(x["b_a"])}{sm("arrow-right")}</a>', 1)
+    # сервер
+    srv = two(fr('seo-srv', x['r_h'], checks(x['r']) + note(x['r_n'])), fr('seo-speed', x['f_h'], f'<p class="set__s"><b>{e(x["f_s"])}</b></p><p class="sv__p">{e(x["f_p"])}</p>' + checks(x['f']) + note(x['f_n']) + go(x['r_a'])))
+    # конкуренты
+    rows = [(e(n), *(f'<b>{e(str(sr.OVERALL) if v is None else v)}</b>' if k == 0 else e(v) for k, v in enumerate(vs))) for n, *vs in x['k']]
+    comp = fr('seo-comp', x['k_h'], f'<p class="sv__p">{e(x["k_p"])}</p><form class="kf" novalidate data-comp data-bad="{e(x["k_x"])}" data-done="{e(x["k_ok"])}" data-none="{e(x["k_0"])}">' + ''.join(f'<p><label for="k-{n}">{e(l)}</label><input id="k-{n}" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="{x["k_c"][n + 1]}" aria-describedby="k-s"></p>' for n, l in enumerate(x['k_f'], 1)) + f'<button type="submit" class="btn btn--ghost">{e(x["k_b"])}</button></form><p class="rp__conn" id="k-s" role="status"></p>' + table(x['k_h'], x['k_c'], rows, 'sdt sdt--k') + f'<p class="rp__conn" data-kn>{e(x["k_n"])}</p>', 1)
+    t['rep_top'] = f'<nav class="sj" aria-label="{e(x["jump"])}"><p>{e(x["jump"])}</p><ul>' + ''.join(f'<li><a href="#{a}">{e(n)}</a></li>' for a, n in x['jl']) + '</ul></nav>'
+    return find, cats, plan, snip, two(heads, words), links, imgs, two(mk, og), two(eat, bots), srv, comp
 
 
 # ── главный раздел: у каждого инструмента свой ──
@@ -310,10 +379,22 @@ def sig_ping(t, s):
 
 
 def sig_seo(t, s):
-    seg = ''.join(f'<label class="tseg"><input type="radio" name="eng" value="{k}"{" checked" if k == 1 else ""}><span>{e(n)}</span></label>' for k, n in enumerate(t['mx_cols'][1:]))
-    order = sorted(t['mx'], key=lambda r: 'cwin'.index(r[1][1]))
-    rows = [(e(n), *(f'<span class="sv sv--{c}">{e(t["sev"][c])}</span>' for c in v)) for n, v in order]
-    return f'<div data-mx><fieldset class="segs"><legend>{e(t["mx_sort"])}</legend>{seg}</fieldset>{table(t["sig_h"], t["mx_cols"], rows, "mx")}<p class="pl__note">{e(t["mx_note"])}</p></div>'
+    """Все 41 проверка: что нашли и насколько это важно каждому поисковику. Порядок ведет toolx.js, фильтр — seox.js."""
+    x = t['seo']
+    seg = ''.join(f'<label class="tseg"><input type="radio" name="eng" value="{k}"{" checked" if k == 1 - (not t["ru"]) else ""}><span>{e(n)}</span></label>' for k, n in enumerate(t['mx_cols'][1:]))
+    cnt = {'': 41, 'iss': 41 - sr.PASSED, 'ok': sr.PASSED}
+    flt = ''.join(f'<label class="tseg"><input type="radio" name="sf" value="{k}"{"" if k else " checked"}><span>{e(n)} <small>{cnt[k]}</small></span></label>' for k, n in (('', x['a_all']), ('iss', x['a_iss']), ('ok', x['a_ok'])))
+    opt = f'<option value="">{e(x["a_cats"])}</option>' + ''.join(f'<option value="{k}">{e(n)}</option>' for k, n in x['cats'].items())
+    cols = t['mx_cols']
+    main = 1 if t['ru'] else 0
+    rows = ''
+    for cid, cat, _w, sev, _e, st_, name, val in sorted(x['checks'], key=lambda c: 'cwin'.index(c[3][main])):
+        cell = ''.join(f'<td data-l="{e(cols[k + 1])}"><span class="sv sv--{v}">{e(t["sev"][v])}</span></td>' for k, v in enumerate(sev))
+        rows += f'<tr data-sec="{cat}" data-st="{"ok" if st_ == "ok" else "iss"}"><th scope="row"><span class="ac ac--{st_}">{sm(CK[st_])}<span><b>{e(name)}</b><span class="sr">, {e(x["a_st"][st_])}: </span><small>{e(val)}</small></span></span></th>{cell}</tr>'
+    head = ''.join(f'<th scope="col">{e(c)}</th>' for c in cols)
+    return f'''<div data-checks><div class="af"><fieldset class="segs"><legend>{e(x['a_l'])}</legend>{flt}</fieldset><p class="af__c"><label for="af-c">{e(x['a_cat'])}</label><select id="af-c">{opt}</select></p></div><div data-mx><fieldset class="segs af__e"><legend>{e(t['mx_sort'])}</legend>{seg}</fieldset>
+      <p class="af__n" role="status" data-n="{e(x['a_n'])}">{e(x['a_n'].format(n=41))}</p><p class="af__0" hidden>{e(x['a_none'])}</p>
+      <div class="cmp mx mx--all"><table><caption class="sr">{e(t['sig_h'])}</caption><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div><p class="pl__note">{e(t['mx_note'])}</p></div></div>'''
 
 
 def conf(srv, heads):
@@ -475,6 +556,8 @@ def main_html(key, lang):
     t = loc(TOOLS[key], i, host)
     t |= {'host': host, 'task': loc(tm.TASK, i, host), 'move': loc(tm.MOVE, i, host), 'brief': loc(tm.BRIEF, i, host), 'ics': loc(tm.ICS, i, host), 'gos': loc(tm.GOS, i, host), 'score': loc(tm.SCORE, i, host), 'ru': ru, 'new': sb.T[lang]['bw_new'],
           'seen': loc(tm.SEEN, i, host), 'deps': loc(tm.DEPS, i, host), 'fall': loc(tm.FALL, i, host), 'frames': loc(tm.FRAMES, i, host), 'expo': loc(tm.EXPO, i, host), 'cat_l': loc(tm.CAT_L, i, host)}
+    if key == 'seo-audit':
+        t['seo'] = loc(sr.T, i, host) | {'title': sr.TITLE[i], 'cats': {k: v[i] for k, v in sr.CATS.items()}, 'plan': loc(sr.PLAN, i, host), 'phase': loc(sr.PHASE, i, host), 'checks': loc(sr.CHECKS, i, host), 'jl': loc(sr.JUMP, i, host)}
     if key == 'speed':
         t['sig_h'], t['sig_p'] = t['brief']['sig_h'], t['brief']['sig_p']
     x = seo.SEO[lang][key]
@@ -512,6 +595,8 @@ def main_html(key, lang):
         {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': n, 'item': base + u} for k, (n, u) in enumerate(tt['crumbs'] + [(t['crumb'], t['path'])])]},
         faq_ld(t['faq'])]}, ensure_ascii=False).replace('</', '<\\/')
     note = f' {WATCH_NOTE[i]}' if s['watch_prop'] else ''
+    if key == 'seo-audit':
+        note += ' ' + sr.CYR[i]
     s['ai_lock_btn'] = 'Сравнить тарифы' if ru else 'Compare plans'
     proto = (f'Концепт страницы «{t["crumb"]}» enterno.io', f'Все данные отчета и уведомлений — вымышленный пример для {host}. Тарифы и правила подсчета сверены с продуктом 22.12.2026.{note}') if ru else \
             (f'Concept of the enterno.io “{t["crumb"]}” page', f'All report and alert data is a made-up example for {host}. Plans and scoring rules checked against the product on 22 Dec 2026.{note}')
@@ -547,7 +632,7 @@ def main_html(key, lang):
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
-    <div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
+    {t.get('rep_top', '')}<div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
   </section>
 {demote(st.result_more(lang, L, s))}
   <section class="sec band" id="more" aria-labelledby="sg-h">
@@ -649,6 +734,8 @@ def page(key, lang):
     js = '' if key == 'tools' else '<script src="sslstate.js"></script>\n'
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
+    if key == 'seo-audit':
+        out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
         out = out.replace('<body ', f'<body data-acct="guest" data-view="landing" data-tool="{key}" data-mon="{d["mon"]}" ')
     out = out.replace('href="index.html" hreflang', f'href="{key}.html" hreflang').replace('href="en.html" hreflang', f'href="{key}-en.html" hreflang')

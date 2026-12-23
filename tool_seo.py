@@ -109,7 +109,7 @@ RU = {
         title='SEO-аудит сайта онлайн бесплатно: Google и Яндекс',
         desc='Бесплатный SEO-аудит страницы сайта: 41 проверка, отдельные баллы для Google, Яндекса, Bing и AI-поиска. Ошибки по важности и готовый код.',
         h1='SEO-аудит сайта онлайн: отдельно для Google и Яндекса',
-        h=dict(rep='Ошибки SEO по важности', sig='Одна ошибка, разная цена для Google и Яндекса', ace='AI-роботы в robots.txt: кого пустить, кого закрыть', tasks='Когда нужен SEO-аудит сайта', caps='Что еще умеет SEO-аудит', lim='Чего не покажет SEO-аудит', faq='Вопросы об SEO-аудите'),
+        h=dict(rep='Отчет SEO-аудита: все, что нашли на странице', sig='Все 41 проверка: цена ошибки для Google и Яндекса', ace='AI-роботы в robots.txt: кого пустить, кого закрыть', tasks='Когда нужен SEO-аудит сайта', caps='Что еще умеет SEO-аудит', lim='Чего не покажет SEO-аудит', faq='Вопросы об SEO-аудите'),
         guide=dict(
             h='Чек-лист SEO-аудита страницы',
             p='С этих пунктов начинают разбор любой страницы. Первые три решают, попадет ли она в поиск вообще. Остальные помогают роботу найти и понять ее и влияют на вид в выдаче.',
@@ -125,7 +125,8 @@ RU = {
             items=[('Почему страницы нет в поиске', 'Проверьте по порядку: код ответа, noindex, robots.txt, canonical. Если все чисто, запросите переобход в Яндекс Вебмастере и Google Search Console: новой странице может понадобиться от нескольких дней до нескольких недель.', 'Проверить robots.txt', '/robots-checker'),
                    ('Что исправлять первым', 'Сначала то, что закрывает страницу от поиска, затем повторы title и H1, потом скорость и разметку. Правка в шаблоне исправляет сразу все страницы этого типа, начинайте с нее.', 'Проверить микроразметку', '/schema-checker'),
                    ('Чем проверка отличается от аудита у специалиста', 'Инструмент за минуту находит технические ошибки на одной странице. Спрос, структуру разделов, тексты и конкурентов разбирает человек. Разумно закрыть технику самому и платить за остальное.', 'Проверить скорость страницы', '/speed')]),
-        faq=[('Как проверить сайт на SEO-ошибки бесплатно?', 'Введите адрес страницы и нажмите кнопку. Разовая проверка бесплатна и не требует регистрации. Начните с главной, затем проверьте по одной странице каждого типа.'),
+        faq=[('Что будет в отчете SEO-аудита?', 'Вывод, можно ли найти страницу, и план правок в баллах. Дальше сами данные: title и описание, заголовки, слова, ссылки, картинки, разметка, сигналы доверия, доступ роботов и ответ сервера. В конце все 41 проверка с найденным значением.'),
+             ('Как проверить сайт на SEO-ошибки бесплатно?', 'Введите адрес страницы и нажмите кнопку. Разовая проверка бесплатна и не требует регистрации. Начните с главной, затем проверьте по одной странице каждого типа.'),
              ('Можно ли проверить весь сайт сразу?', 'Нет, отчет строится по одной странице. Но шаблоны повторяются: проверьте карточку товара, раздел и статью, и вы увидите большую часть ошибок сайта.')]),
     'security': dict(
         title='Проверка безопасности сайта онлайн: заголовки и HTTPS',
@@ -276,7 +277,7 @@ EN = {
         title='Free SEO audit online: Google, Bing and AI search scores',
         desc='Free SEO audit of a page: 41 checks, separate scores for Google, Bing, AI search and Yandex, issues sorted by severity and ready code to fix them.',
         h1='Free SEO audit: separate scores for Google, Bing and AI search',
-        h=dict(rep='SEO issues sorted by severity', sig='One SEO mistake, different cost in each engine', ace='AI bots in robots.txt: who to let in, who to block', tasks='When you need an SEO audit', caps='What else the SEO audit does', lim='What the SEO audit does not show', faq='SEO audit questions'),
+        h=dict(rep='SEO audit report: everything found on the page', sig='All 41 checks and what each mistake costs per engine', ace='AI bots in robots.txt: who to let in, who to block', tasks='When you need an SEO audit', caps='What else the SEO audit does', lim='What the SEO audit does not show', faq='SEO audit questions'),
         guide=dict(
             h='On-page SEO audit checklist',
             p='Any page review starts with these points. The first three decide whether the page can appear in search at all. The rest help crawlers find and understand it and shape how it looks in results.',
@@ -292,7 +293,8 @@ EN = {
             items=[('Why a page is not in search', 'Check in this order: response code, noindex, robots.txt, canonical. If all is clear, request indexing in Google Search Console and Bing Webmaster Tools: a new page can take from days to weeks.', 'Check robots.txt', '/robots-checker'),
                    ('What to fix first', 'First whatever hides the page from search, then repeated titles and H1s, then speed and structured data. A template fix repairs every page of that type at once, so begin there.', 'Validate structured data', '/schema-checker'),
                    ('Tool or specialist', 'The tool finds technical errors on one page in a minute. Demand, site structure, copy and competitors need a person. It makes sense to clear the technical part yourself and pay for the rest.', 'Test page speed', '/speed')]),
-        faq=[('How do I run a free SEO audit?', 'Enter a page address and press the button. A single audit is free and needs no sign-up. Start with the home page, then check one page of each type.'),
+        faq=[('What is in the SEO audit report?', 'A verdict on whether the page can be found and a fix plan in points. Then the data itself: title and description, headings, words, links, images, markup, trust signals, bot access and server response. All 41 checks with the values found come last.'),
+             ('How do I run a free SEO audit?', 'Enter a page address and press the button. A single audit is free and needs no sign-up. Start with the home page, then check one page of each type.'),
              ('Can I audit the whole site at once?', 'No, the report covers one page. Templates repeat, though: check a product page, a category and an article, and you will see most of the site’s issues.')]),
     'security': dict(
         title='Website security check online: headers, HTTPS and cookies',
