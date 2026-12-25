@@ -66,8 +66,9 @@
       if (a === hint) return;
       var u; try { u = new URL(a.href); } catch (er) { return; }
       if (u.hostname !== 'enterno.io' || !/\/register$/.test(u.pathname)) return;
-      UTM.forEach(function (kv) { if (h) u.searchParams.set(kv[0], kv[1]); else u.searchParams.delete(kv[0]); });
-      if (h) u.searchParams.set('m', 'https://' + h); else u.searchParams.delete('m');
+      var d = h || a.getAttribute('data-m'); /* data-m — домен отчета: кнопки результата знают его и при пустом поле */
+      UTM.forEach(function (kv) { if (d) u.searchParams.set(kv[0], kv[1]); else u.searchParams.delete(kv[0]); });
+      if (d) u.searchParams.set('m', 'https://' + d); else u.searchParams.delete('m');
       a.href = u.toString();
     });
     if (!hint) return;

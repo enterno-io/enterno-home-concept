@@ -171,7 +171,7 @@
 /* план правок: прогноз полосой над планом, объяснение и код рядом */
 @media (min-width:961px){
   .spl__r{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 40px;align-items:center}
-  .spl__r>.tag{position:absolute;top:var(--pad);right:var(--pad);margin:0}
+  .spl__r>.tag{grid-area:0;position:absolute;top:var(--pad);left:var(--pad);margin:0}
   .spl__r .tcalc__two{grid-area:1/1/4/2;margin:0}
   .hm .spl__r :is(.spl__e,.spl__a,.rp__conn){margin:0!important}
   .spl__r .spl__e{grid-area:1/2;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}

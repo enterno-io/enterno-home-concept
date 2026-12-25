@@ -22,7 +22,7 @@ S = {
         share_btn='Скопировать ссылку', copied='Скопировано', copy_fail='Выделите и нажмите Ctrl+C',
         again='Проверить другой домен',
         ai_h='AI ТЗ на исправление', ai_model='YandexGPT',
-        ai_lock_p='ИИ-разбор результата с планом исправлений входит в платные тарифы.',
+        ai_lock_p='ИИ-разбор результата с планом исправлений работает в оплаченный период. В пробные 14 дней он не входит.',
         ai_lock_li=['Срочность и дата, до которой продлить сертификат', 'Команда продления для вашего сервера',
                     'ТЗ по пунктам: что сломано, как исправить, как проверить', 'Кнопка «Скопировать», чтобы отдать задачу разработчику'],
         ai_lock_btn='Тарифы', ai_lock_note='Разбор делает YandexGPT, данные остаются в России.',
@@ -81,7 +81,7 @@ S = {
         share_btn='Copy link', copied='Copied', copy_fail='Select it and press Ctrl+C',
         again='Check another domain',
         ai_h='AI remediation spec', ai_model='OpenAI',
-        ai_lock_p='AI review of this result with a fix plan is part of paid plans.',
+        ai_lock_p='AI review of this result with a fix plan works in a paid period. The 14-day trial does not include it.',
         ai_lock_li=['How urgent it is and the date to renew by', 'The renewal command for your server',
                     'A spec item by item: what is broken, how to fix it, how to verify', 'A Copy button to hand the task to a developer'],
         ai_lock_btn='See plans', ai_lock_note='The review runs on OpenAI and asks for your consent first.',
@@ -165,13 +165,13 @@ def _host(lang):
     return 'example.ru' if lang == 'ru' else 'example.com'
 
 
-def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl'):
+def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl', tally=None):
     """s, tile, icon, dot, port — для остальных инструментов (tool_build.py); по умолчанию страница SSL."""
     s = s or S[lang]
     host = _host(lang) + port
     tile = tile or f'<p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">{e(score)}</span></p>'
     return f'''  <section class="sec v-res rh" aria-label="{e(s['rh_aria'])}">
-    <div class="frame rh__card">
+    <div class="frame rh__card rh--{dot}">
       <div class="rh__top">
         {tile}
         <div>
@@ -180,6 +180,7 @@ def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up',
           <p class="sx__by">{e(s['rh_left'])}. {e(s['rh_meta'])}</p>
         </div>
       </div>
+      {tally or tool_deep.tally(key, 0 if lang == 'ru' else 1, _host(lang))}
       {bt}
       <div class="rh__bar">
         <p class="rh__share"><span>{e(s['share_l'])}</span> <b id="rh-link">{e(s['share_url'])}</b></p>

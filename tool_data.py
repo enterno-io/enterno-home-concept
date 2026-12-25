@@ -30,7 +30,7 @@ TOOLS['health'] = dict(
     btn=P('Проверить сайт', 'Check website'),
     trust=[('list-checks', P('6 категорий, 120 баллов', '6 categories, 120 points')), ('eye', P('Методология открыта', 'Open methodology')), ('link-2', P('Отчет по ссылке', 'Shareable report'))],
     tile=('B', P('71 из 100', '71 of 100'), 'mid'),
-    st=P('Работает хорошо, есть что поправить', 'Healthy, with room to improve'), dot='up',
+    st=P('Работает хорошо, есть что поправить', 'Healthy, with room to improve'), dot='warn',
     by=P('Набрано 85 баллов из 120', '85 of 120 points earned'),
     cats=[(P('Заголовки безопасности', 'Security headers'), 17, 30), (P('SSL и TLS', 'SSL and TLS'), 25, 25), (P('Скорость ответа', 'Response speed'), 17, 25),
           (P('Настройки сервера', 'Server setup'), 18, 20), ('Cookies', 8, 10), (P('Качество CSP', 'CSP quality'), 0, 10)],

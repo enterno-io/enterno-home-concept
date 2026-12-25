@@ -508,11 +508,11 @@ def main_html(lang):
         <div class="frame"><h3 class="rp__h">{e(t['facts_h'])}</h3><dl class="fcts">{facts}</dl></div>
       </div>
     </div>
-    <div class="rp__w">{''.join(tool_deep.blocks('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', tool_deep.loc(PHASE, 0 if ru else 1, ''), t))}</div>
+    <div class="rp__w">{''.join(tool_deep.blocks('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', tool_deep.loc(PHASE, 0 if ru else 1, ''), t, tool_deep.fx.offer_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', t['mon_h'], t['mon_p'], '', L('/register'), t['bw_new'])))}</div>
     <div class="acts"><span>{e(t['acts_h'])}</span><ul>{acts}</ul></div>
   </section>
 {ssl_states.result_more(lang, L)}
-{tool_deep.export_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', L('/pricing'))}
+{tool_deep.export_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', L('/pricing'), L('/register'))}
   <section class="sec" id="browsers" aria-labelledby="bw-h">
     <div class="sec__head"><p class="tag tag--new">{e(t['bw_new'])}</p><h2 id="bw-h">{e(t['bw_h'])}</h2><p class="sec__p">{e(t['bw_p'])}</p></div>
     <div class="bw">
@@ -593,11 +593,11 @@ def page(lang):
                                      + [it['i'] for g in build.TOOLS[lang]['groups'] for it in g['items'] if it['h'] in t['rel']]))
     build.T[lang] = dict(build.T[lang], title=t['title'])
     out = build.shell(lang, main_html(lang))
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="deep.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="deep.css">\n<link rel="stylesheet" href="fixes.css">')
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
-    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>\n<script src="deep.js"></script>')
+    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>\n<script src="deep.js"></script>\n<script src="fixes.js"></script>')
     out = out.replace('<body ', '<body data-acct="guest" data-view="landing" ')
     out = out.replace('href="index.html" hreflang', 'href="ssl.html" hreflang').replace('href="en.html" hreflang', 'href="ssl-en.html" hreflang')
     assert 'ё' not in out and 'Ё' not in out

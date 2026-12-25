@@ -100,7 +100,7 @@ def build_one(key, i, pages):
     top = ''.join(f'<li><b>{e(r[2])}</b><span>{e(r[3])}</span></li>' for r in d['plan'][:3])
     brief = td.table(t['plan'], [t['fix'], t['imp'], t['when'], t['gain']], [(f'{n}. {r[2]}', w['sev'][r[1]], phase[r[0]], r[6] or '—') for n, r in enumerate(d['plan'], 1)])
     secs = [('sum', t['sum'], f'<div class="cv__n"><p><b>{len(d["checks"])}</b>{e(t["n"])}</p><p><b>{iss}</b>{e(t["iss"])}</p><p><b>{len(d["plan"])}</b>{e(t["todo"])}</p></div><h3>{e(t["first"])}</h3><ol class="cv__f">{top}</ol><h3>{e(t["plan"])}</h3>{brief}'),
-            ('plan', t['plan'], td.plan_html(d, w, phase)),
+            ('plan', t['plan'], td.plan_html(d, w, phase, None, key, i, host)),
             ('data', t['data'], clean(''.join(body)) + td.tables_html(d)),
             ('all', t['all'], td.rows_html(d, w)),
             ('ai', t['ai'], '<ul class="rl">' + ''.join(f'<li><b>{e(h)}</b> {code(p)}</li>' for h, p in s['ai_sum']) + '</ul>' + ''.join(f'<div class="frame"><h3 class="rp__h">{e(p)}</h3><p>{e(s["fix"])} {code(f)}</p><p>{e(s["verify"])} {code(v)}</p></div>' for _, p, f, v in s['ai_spec']) + f'<p class="rl__n">{e(s["ai_disc"])}</p>'),
@@ -115,7 +115,7 @@ def build_one(key, i, pages):
     build.ICONS = list(dict.fromkeys(build.ICONS + ic))
     shell = build.shell(lang, '')
     sprite = ''.join(re.search(rf'<symbol id="i-{re.escape(n)}".*?</symbol>', shell, re.S)[0] for n in ic)
-    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in tb.pack3.KEYS else []), 'report'))
+    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in tb.pack3.KEYS else []), 'fixes', 'report'))
     out = f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{e(title)}</title>{css}</head>
 <body class="rpt"><svg class="sprite-x" aria-hidden="true">{sprite}</svg><main class="hm sl tx tx--{key}">

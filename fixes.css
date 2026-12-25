@@ -1,0 +1,107 @@
+/* Итоги в вердикте, инструкции к шагам плана, предложение регистрации. Разметка — fixes.py и tool_deep.py. */
+
+/* вердикт: цвет карточки говорит исход раньше текста */
+.rh__card:is(.rh--up,.rh--ok){border-color:color-mix(in srgb,var(--success) 35%,transparent);background:linear-gradient(180deg,var(--ok-bg),transparent 220px),var(--surface)}
+.rh__card.rh--warn{border-color:var(--warn-line);background:linear-gradient(180deg,var(--warn-bg),transparent 220px),var(--surface)}
+.rh__card:is(.rh--down,.rh--bad){border-color:var(--danger-line);background:linear-gradient(180deg,var(--danger-bg),transparent 220px),var(--surface)}
+.sl .rh__top .sx__st{font-size:1.625rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.sl .rh__top .sx__by{margin-top:6px;font-size:.9375rem}
+
+.dot--ok{background:var(--success);box-shadow:0 0 0 4px var(--success-ring)}
+
+.hm .tly{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.tly a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg);color:var(--text-2);font-size:.875rem;text-decoration:none}
+.tly a:hover{border-color:var(--border-3);color:var(--text)}
+.tly a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tly b{color:var(--text);font-size:1.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tly .ico{flex:none}
+.tly__i--bad .ico,.tly__i--bad b{color:var(--danger)}
+.tly__i--warn .ico,.tly__i--warn b{color:var(--warn)}
+.tly__i--info .ico{color:var(--primary)}
+.tly__i--ok .ico,.tly__i--ok b{color:var(--success)}
+.tly__i--zero .ico{color:var(--muted)}
+
+/* все проверки: статус словом и цвет найденного значения */
+.dt--all tbody th{position:relative}
+.dpill{display:inline-flex;align-items:center;min-height:22px;margin:8px 0 0 28px;padding:0 9px;border:1px solid var(--border-2);border-radius:var(--r-pill);color:var(--text-2);font-size:.75rem;font-weight:500}
+.dpill--bad{border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger)}
+.dpill--warn{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}
+.dpill--ok{border-color:color-mix(in srgb,var(--success) 35%,transparent);color:var(--success)}
+.dt--all tr:has(.dpill--bad) .dv{color:var(--danger)}
+.dt--all tr:has(.dpill--warn) .dv{color:var(--warn)}
+@media (min-width:721px){
+  .dt--all tbody th{padding-right:120px!important}
+  .dpill{position:absolute;top:11px;right:12px;margin:0}
+}
+
+/* шаг плана: нумерованная инструкция */
+.hm .fxs{display:grid;gap:18px;margin:0;padding:0;list-style:none;counter-reset:fxs}
+.fxs>li{position:relative;min-width:0;padding-left:40px;counter-increment:fxs}
+.fxs>li::before{content:counter(fxs);position:absolute;left:0;top:0;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--tint-line);border-radius:50%;background:var(--tint);color:var(--primary);font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums}
+.hm .fxs__h{margin:0;overflow-wrap:anywhere;padding-top:2px;color:var(--text);font-size:.9375rem;font-weight:500;line-height:1.5;max-width:68ch}
+.fxs .code{margin-top:8px}
+.fxs .code pre{padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fxs .btn{margin-top:8px}
+.hm .fxs .dpl__c{margin-top:4px}
+.fxs__m{display:grid;gap:14px;margin:18px 0 0}
+.fxs__m dt{color:var(--muted);font-size:.8125rem}
+.fxs__m dd{margin:2px 0 0;color:var(--text-2);font-size:.875rem;line-height:1.55}
+.fxs__f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.dpl .fxs__f .btn{margin:0}
+.fxs__d{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text);font-size:.9375rem;font-weight:500;cursor:pointer}
+.fxs__d input{width:20px;height:20px;margin:0;accent-color:var(--success);cursor:pointer}
+.fxs__d input:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+[data-view="landing"] .fxs__d{display:none}
+.is-done summary h4{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border-3)}
+.is-done summary .dsv{border-color:color-mix(in srgb,var(--success) 35%,transparent);color:var(--success)}
+
+.fxp{margin-top:16px;padding:14px 16px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg)}
+.fxp p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:0;color:var(--muted);font-size:.8125rem}
+.fxp b{color:var(--text);font-size:.9375rem}
+.fxp progress{display:block;width:100%;height:6px;margin-top:10px;border:0;border-radius:3px;background:var(--surface-2);appearance:none;overflow:hidden}
+.fxp progress::-webkit-progress-bar{background:var(--surface-2)}
+.fxp progress::-webkit-progress-value{background:var(--success)}
+.fxp progress::-moz-progress-bar{background:var(--success)}
+.fxp .fxp__f{justify-content:flex-start;margin-top:12px;color:var(--text);font-size:.9375rem}
+.fxp__f .ico{color:var(--success)}
+.fxp [hidden],.fxp[hidden]{display:none}
+
+/* предложение регистрации сразу после плана */
+.ofr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 48px;align-items:center;padding:32px;border-color:var(--tint-line);background:linear-gradient(120deg,var(--tint),transparent 60%),var(--surface)}
+.hm .ofr h3{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.hm .ofr h3+p{margin-top:10px;color:var(--text-2);font-size:.9375rem;line-height:1.6}
+.ofr .btn{margin-top:20px}
+.hm .ofr__s{margin-top:10px;color:var(--muted);font-size:.8125rem}
+.hm .ofr .tag{margin-top:16px}
+.ofr__c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+.ofr h4{margin:0;color:var(--text);font-size:.9375rem;font-weight:600}
+.hm .ofr ul{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.ofr li{display:flex;align-items:flex-start;gap:10px;color:var(--text-2);font-size:.875rem;line-height:1.5}
+.ofr li .ico{flex:none;margin-top:calc((1lh - 16px)/2);color:var(--success)}
+.hm .ofr__n{grid-column:1/-1;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:.8125rem;line-height:1.55}
+.hm .unl__b{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.hm .unl__n{margin-top:10px;color:var(--text-2);font-size:.8125rem;line-height:1.5}
+.dex .unl .btn{flex:1 1 auto;min-height:44px}
+
+/* последний призыв: гостю с готовым отчетом — регистрация, остальным — новая проверка */
+.fin--reg{display:none}
+[data-acct="guest"][data-view="result"] .fin--reg{display:grid}
+[data-acct="guest"][data-view="result"] .tfin:not(.fin--reg){display:none}
+
+@media (max-width:960px){
+  .ofr{grid-template-columns:minmax(0,1fr)}
+  /* в одну колонку: сначала шаги, потом кто делает и как откатить */
+  .dpl__w{display:contents}
+  .dpl__w .fxs__m{order:1;margin-top:0}
+}
+@media (max-width:600px){
+  .sl .rh__top .sx__st{font-size:1.3125rem}
+  .tly{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tly a{padding:8px 12px}
+  .fxs>li{padding-left:36px}
+  .fxs .btn,.fxs__f .btn{min-height:44px}
+  .ofr{padding:20px 16px}
+  .ofr__c{grid-template-columns:minmax(0,1fr)}
+  .ofr .btn,.unl .btn,.fxp .btn{width:100%}
+}
+@media print{.fxs__f,.fxp,.ofr{display:none!important}}

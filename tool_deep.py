@@ -9,6 +9,7 @@ import re
 from html import escape as e
 
 import build
+import fixes as fx
 from tool_data import P
 
 SEV = dict(h=P('Важно', 'High'), m=P('Средне', 'Medium'), l=P('Желательно', 'Nice to have'))
@@ -236,7 +237,7 @@ X = dict(
     btn=P('Выгрузить полный отчет', 'Download full report'), lock=P('Полный отчет в PDF', 'Full PDF report'),
     h=P('Весь отчет одним файлом', 'The whole report in one file'),
     p=P('PDF для руководителя, подрядчика или клиента: все данные этой страницы, план правок с кодом и проверкой, история.', 'A PDF for a manager, contractor or client: everything on this page, the fix plan with code and checks, and the history.'),
-    li=[P('Сводка на одной странице: оценка и что делать первым', 'One-page summary: the result and what to do first'), P('План правок с кодом и способом проверки', 'Fix plan with code and a way to verify'), P('Все проверки с найденными значениями', 'All checks with the values found'), P('План от ИИ, история и границы проверки', 'AI plan, history and limits of the check')],
+    li=[P('Сводка на одной странице: оценка и что делать первым', 'One-page summary: the result and what to do first'), P('План правок с кодом и способом проверки', 'Fix plan with code and a way to verify'), P('Все проверки с найденными значениями', 'All checks with the values found'), P('История и границы проверки. План от ИИ добавим в оплаченный период', 'History and limits of the check. The AI plan is added in a paid period')],
     pdf=P('Скачать PDF', 'Download PDF'), csv=P('Таблица CSV', 'CSV table'), web=P('Открыть в браузере', 'Open in browser'),
     logo=P('С тарифа «Капитан» в отчете будет ваш логотип вместо логотипа Enterno.', 'From the Captain plan your logo replaces the Enterno logo.'),
     no_p=P('Полный отчет входит во все платные тарифы. На бесплатном доступны эта страница и ссылка на нее.', 'The full report is part of every paid plan. The free plan includes this page and a link to it.'),
@@ -259,14 +260,20 @@ def loc(x, i, host):
 sm = lambda n: build.ico(n, 'ico ico--sm')
 ICO = dict(ok='circle-check', warn='alert-triangle', bad='x', info='lightbulb')
 ORDER = ('bad', 'warn', 'info', 'ok')
-ICONS = ['copy', 'chevron-down', 'download', 'file-text', 'lock', 'eye', 'list-checks', *ICO.values()]
+ICONS = ['copy', 'chevron-down', 'download', 'file-text', 'lock', 'eye', 'list-checks', *ICO.values(), *fx.ICONS]
 
 
 def copy(i, s):
     return f'<button class="btn btn--ghost btn--sm" type="button" data-copy="{i}" data-done="{e(s["copied"])}" data-fail="{e(s["copy_fail"])}">{sm("copy")}<span>{e(s["copy"])}</span></button>'
 
 
-def plan_html(d, t, phase, s=None):
+def foot(n, i, task, s):
+    """Под шагом: отметка «Сделано» (хранит браузер) и задание текстом для исполнителя."""
+    return (f'<div class="fxs__f"><label class="fxs__d"><input type="checkbox" data-tick><span>{e(fx.W["done"][i])}</span></label>'
+            f'<pre id="tk-{n}" hidden>{e(task)}</pre>{copy(f"tk-{n}", s | {"copy": fx.W["task"][i]})}</div>')
+
+
+def plan_html(d, t, phase, s=None, key='', i=0, host=''):
     """Список правок: слева что и зачем, справа код и проверка. s — подписи кнопок; без них (в PDF) кнопок нет."""
     out, n = '', 0
     for ph, title in phase.items():
@@ -277,13 +284,12 @@ def plan_html(d, t, phase, s=None):
         for _p, sev, h, why, code, chk, gain in rows:
             n += 1
             g = f'<span class="dpl__g">{e(gain)}</span>' if gain else ''
-            how = f'<p class="dpl__l">{e(t["how"])}</p><p class="dpl__c">{e(code[1:])}</p>' if code.startswith('~') else f'<p class="dpl__l">{e(t["how"])}</p>' + ''.join(f'<div class="code"><pre id="dp-{n}{"abc"[j] if j else ""}" tabindex="0">{e(part)}</pre></div>{copy(f"dp-{n}" + ("abc"[j] if j else ""), s) if s else ""}' for j, part in enumerate(code.split('\n---\n'))) if code else ''
-            ck = f'<p class="dpl__l">{e(t["chk"])}</p><p class="dpl__c">{f"<code>{e(chk)}</code>" if re.match("(curl|dig|openssl|ls|hstspreload) ?|(ss|ufw|nc|tail|https://|SELECT) ?", chk) else e(chk)}</p>' if chk else ''
+            steps, meta, task = fx.steps_html(key, n - 1, i, host, h, why, code, chk, f'dp-{n}', (lambda x: copy(x, s)) if s else None)
             if s:  # страница: шаг сворачивается, в строке видно важность, действие и эффект
-                li += (f'<li class="dpl__s1"><details{" open" if n == 1 else ""}><summary><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span><h4>{n}. {e(h)}</h4>{g}{build.ico("chevron-down", "ico ico--sm chev")}</summary>'
-                       f'<div class="dpl__b"><p>{e(why)}</p><div>{how}{ck}</div></div></details></li>')
+                li += (f'<li class="dpl__s1" data-step><details{" open" if n == 1 else ""}><summary><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span><h4>{n}. {e(h)}</h4>{g}{build.ico("chevron-down", "ico ico--sm chev")}</summary>'
+                       f'<div class="dpl__b"><div class="dpl__w"><p>{e(why)}</p>{meta}</div><div>{steps}{foot(n, i, task, s)}</div></div></details></li>')
                 continue
-            li += f'<li class="dpl__i"><div><p class="dpl__m"><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span>{g}</p><h4>{n}. {e(h)}</h4><p>{e(why)}</p></div><div>{how}{ck}</div></li>'
+            li += f'<li class="dpl__i"><div><p class="dpl__m"><span class="dsv dsv--{sev}">{e(t["sev"][sev])}</span>{g}</p><h4>{n}. {e(h)}</h4><p>{e(why)}</p>{meta}</div><div>{steps}</div></li>'
         out += f'<h3 class="dpl__ph">{e(title)}</h3><ol class="dpl">{li}</ol>'
     return out + (f'<p class="dpl__n">{e(d["plan_n"])}</p>' if d.get('plan_n') else '')
 
@@ -301,7 +307,7 @@ def tables_html(d):
 def rows_html(d, t):
     out = ''
     for g, st, n, val, mean in sorted(d['checks'], key=lambda c: ORDER.index(c[1])):
-        out += f'<tr data-st="{"iss" if st in ("bad", "warn") else st}"><th scope="row"><span class="dck dck--{st}">{sm(ICO[st])}<span>{e(n)}<span class="sr">, {e(t["st"][st])}</span><small>{e(d["groups"][g])}</small></span></span></th><td data-l="{e(t["cols"][1])}"><span class="dv">{e(val)}</span></td><td data-l="{e(t["cols"][2])}">{e(mean)}</td></tr>'
+        out += f'<tr data-st="{"iss" if st in ("bad", "warn") else st}"><th scope="row"><span class="dck dck--{st}">{sm(ICO[st])}<span>{e(n)}<small>{e(d["groups"][g])}</small></span></span><span class="dpill dpill--{st}">{e(t["pill"][st])}</span></th><td data-l="{e(t["cols"][1])}"><span class="dv">{e(val)}</span></td><td data-l="{e(t["cols"][2])}">{e(mean)}</td></tr>'
     return f'<div class="cmp dt dt--all"><table><caption class="sr">{e(t["a_h"])}</caption><thead><tr>' + ''.join(f'<th scope="col">{e(c)}</th>' for c in t['cols']) + f'</tr></thead><tbody>{out}</tbody></table></div>'
 
 
@@ -314,13 +320,24 @@ def checks_html(d, t):
 
 
 def words(i):
-    return loc(T, i, '') | {'sev': loc(SEV, i, '')}
+    return loc(T, i, '') | {'sev': loc(SEV, i, ''), 'pill': loc(fx.PILL, i, '')}
 
 
-def blocks(key, i, host, phase, s):
+def prog_html(i):
+    w = {k: v[i] for k, v in fx.W.items()}
+    return (f'<div class="fxp v-res" data-prog data-t="{e(w["prog"])}" hidden><p><b role="status"></b><span>{e(w["keep"])}</span></p><progress max="1" value="0" aria-label="{e(w["done"])}"></progress>'
+            f'<p class="fxp__f" hidden>{sm("circle-check")}<span>{e(w["fin"])}</span><a class="btn btn--primary btn--sm" href="#check" data-recheck>{e(w["again"])}</a></p></div>')
+
+
+def tally(key, i, host):
+    d = loc(DEEP[key], i, host)
+    return fx.tally_html(i, [c[1] for c in d['checks']], [r[1] for r in d['plan']])
+
+
+def blocks(key, i, host, phase, s, offer=''):
     """(план, таблицы и все проверки) для страницы."""
     d, t = loc(DEEP[key], i, host), words(i)
-    plan = f'<div class="frame dpw" id="plan"><div class="dpl__t"><h3 class="rp__h">{e(t["h"])}</h3><button class="btn btn--ghost btn--sm" type="button" data-dpl-all data-more="{e(t["all_o"])}" data-less="{e(t["all_c"])}" hidden>{e(t["all_o"])}</button></div><p class="dpl__s">{e(t["p"])}</p>{plan_html(d, t, phase, s)}</div>'
+    plan = f'<div class="frame dpw" id="plan"><div class="dpl__t"><h3 class="rp__h">{e(t["h"])}</h3><button class="btn btn--ghost btn--sm" type="button" data-dpl-all data-more="{e(t["all_o"])}" data-less="{e(t["all_c"])}" hidden>{e(t["all_o"])}</button></div><p class="dpl__s">{e(t["p"])}</p>{prog_html(i)}{plan_html(d, t, phase, s, key, i, host)}</div>{offer}'
     return plan, tables_html(d) + checks_html(d, t)
 
 
@@ -335,12 +352,12 @@ def head_btn(key, i, host):
             f'<li class="a-nopaid"><a class="btn btn--ghost btn--sm" href="#export">{sm("lock")}<span>{e(x["lock"])}</span></a></li>')
 
 
-def export_html(key, i, host, pricing):
+def export_html(key, i, host, pricing, reg):
     x, (f, name) = loc(X, i, host), files(key, i, host)
     li = ''.join(f'<li>{sm("circle-check")}<span>{e(v)}</span></li>' for v in x['li'])
     return f'''  <section class="sec v-res dex" id="export" aria-labelledby="ex-h"><div class="frame dex__f"><div><h2 id="ex-h">{e(x['h'])}</h2><p>{e(x['p'])}</p><ul>{li}</ul></div>
     <div class="dex__a"><div class="a-paid"><a class="btn btn--primary btn--lg" href="{f}.pdf" download="{name}.pdf">{sm('download')}<span>{e(x['pdf'])}</span></a><p class="dex__b"><a class="btn btn--ghost" href="{f}.csv" download="{name}.csv">{sm('list-checks')}<span>{e(x['csv'])}</span></a><a class="btn btn--ghost" href="{f}.html" target="_blank" rel="noopener">{sm('eye')}<span>{e(x['web'])}</span></a></p><p class="dex__n">{e(x['logo'])}</p></div>
-      <div class="a-nopaid"><p class="dex__l">{sm('lock')}<span>{e(x['no_p'])}</span></p><p class="dex__b"><a class="btn btn--primary" href="{pricing}">{e(x['plans'])}</a><a class="btn btn--ghost" href="{f}.pdf" target="_blank" rel="noopener">{sm('file-text')}<span>{e(x['ex'])}</span></a></p></div></div></div></section>
+      <div class="a-nopaid"><p class="dex__l">{sm('lock')}<span>{e(x['no_p'])}</span></p>{fx.unlock_html(i, host, reg, pricing)}<p class="dex__b"><a class="btn btn--primary a-free" href="{pricing}">{e(x['plans'])}</a><a class="btn btn--ghost" href="{f}.pdf" target="_blank" rel="noopener">{sm('file-text')}<span>{e(x['ex'])}</span></a></p></div></div></div></section>
 '''
 
 

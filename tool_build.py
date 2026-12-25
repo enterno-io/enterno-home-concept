@@ -9,6 +9,7 @@ import re
 from html import escape as e
 
 import build
+import fixes as fx
 import pack2
 import pack2_data  # noqa: F401  добавляет второй пакет в TOOLS, tool_more, tool_seo и tool_deep
 import pack3
@@ -263,8 +264,9 @@ def rep_seo(t, s, link):
         for n, (_p, ids, h, why, code, chk) in enumerate(rows):
             crit = [nm for k, (_k, nm) in enumerate(names) if any(by[i][3][k] == 'c' for i in ids)]
             cid = 'seo-c-' + ids[0]
-            more = f'<div class="code"><pre id="{cid}" tabindex="0">{e(code)}</pre></div>{copybtn(cid, s, "btn--ghost btn--sm")}' if code else ''
-            more += f'<h5>{e(x["p_chk"])}</h5><div class="code"><pre tabindex="0">{e(chk)}</pre></div>' if chk else ''
+            k_ = [r[2] for r in x['plan']].index(h)
+            steps, meta, task = fx.steps_html('seo-audit', k_, 0 if ru else 1, t['host'], h, why, code, chk, cid, lambda v: copybtn(v, s, 'btn--ghost btn--sm'))
+            more = steps + meta + f'<pre id="{cid}-t" hidden>{e(task)}</pre>' + copybtn(f'{cid}-t', s | {'copy': fx.W['task'][0 if ru else 1]}, 'btn--ghost btn--sm')
             text = f'<p>{e(why)}</p>'
             det = f'<details class="spl__d"{" open" if not lis and not n else ""}><summary>{e(x["p_how"])}<span class="sr">: {e(h)}</span>{ico("chevron-down", "ico ico--sm chev")}</summary><div>{more}</div></details>' if more else ''
             d = ''.join(f' data-{k}="{gain(ids, k)}"' for k, _n in names)
@@ -477,12 +479,12 @@ def mon_html(key, t, i, host, L, toast_h):
         side = f'<div class="tw__pl"><h3>{e(n)}</h3><dl>' + ''.join(f'<div><dt>{e(a)}</dt><dd>{e(v)}</dd></div>' for a, v in zip(names, vs)) + '</dl></div>'
     else:
         side = f'<div class="toast sl__toast"><span class="toast__ic">{sm("bell")}</span><div><p class="toast__h">{e(toast_h)}</p><p>{e(t["toast"])}</p></div></div>'
-    return f'''<section class="sec" id="mon" aria-labelledby="mon-h"><div class="frame tw"><div><h2 id="mon-h">{e(h)}</h2><p>{e(p)}</p><div class="ctas"><a class="btn btn--ghost" href="{L(tm.MON_URL.get(key, '/register'))}">{e(cta)}</a><a class="tw__a" href="{L('/pricing')}">{e(tm.MON_ALL[i])}</a></div><p class="tw__n">{e(note)}</p></div>{side}</div></section>'''
+    return f'''<section class="sec" id="mon" aria-labelledby="mon-h"><div class="frame tw"><div><h2 id="mon-h">{e(h)}</h2><p>{e(p)}</p><div class="ctas"><a class="btn btn--ghost" href="{L(tm.MON_URL.get(key, '/register'))}">{e(cta)}</a><a class="tw__a" href="{L('/pricing')}">{e(tm.MON_ALL[i])}</a></div><p class="tw__n">{e(note)}</p><p class="tw__n a-guest">{e(fx.O["mon"][i])}</p></div>{side}</div></section>'''
 
 
-def fin_html(c, i, href, icon):
+def fin_html(c, i, href, icon, cls='', m=''):
     h, p, b = (x[i] for x in c)
-    return f'<section class="fin tfin" aria-labelledby="fin-h"><div class="fin__txt"><h2 id="fin-h">{e(h)}</h2><p>{e(p)}</p></div><a class="btn btn--primary btn--lg" href="{e(href)}">{sm(icon)}<span>{e(b)}</span></a></section>'
+    return f'<section class="fin tfin {cls}" aria-labelledby="fin-h{cls}"><div class="fin__txt"><h2 id="fin-h{cls}">{e(h)}</h2><p>{e(p)}</p></div><a class="btn btn--primary btn--lg" href="{e(href)}"{f' data-m="{m}"' if m else ""}>{sm(icon)}<span>{e(b)}</span></a></section>'
 
 
 def nav_html(key, i):
@@ -617,9 +619,15 @@ def main_html(key, lang):
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{d}" aria-label="{e(tt["ex_aria"].format(d=d))}">{d}</button></li>' for d in tt['ex'])
     trust = ''.join(f'<li>{sm(a)}{e(b)}</li>' for a, b in t['trust'])
     left, right, *wide = rep(t, s, link)
+    mh, mp, _c, mn = loc(tm.MON[key], i, host)
+    offer = fx.offer_html(key, i, host, mh, mp, mn, L('/register'), tt['bw_new'])
     if key in td.DEEP:
-        plan, rest = td.blocks(key, i, host, loc(sr.PHASE, i, host), s)
+        plan, rest = td.blocks(key, i, host, loc(sr.PHASE, i, host), s, offer)
         wide = [plan, *wide, rest]
+        tally = None
+    else:
+        wide[0] += offer
+        tally = fx.tally_html(i, [c[5] for c in sr.CHECKS], [], 'more')
     err = st.error_block(lang, L, s).replace('#i-check"', '#i-arrow-right"')
     lim = ''.join(f'<li>{sm("minus")}<p>{e(x)}' + (f' <a href="{L(u)}">{e(a)}</a>' if u else '') + '</p></li>' for x, a, u in t['lim'])
     head = tiles(t)
@@ -665,14 +673,14 @@ def main_html(key, lang):
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, 'globe', t['dot'], '', key)}
+{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, 'globe', t['dot'], '', key, tally)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     {t.get('rep_top', '')}<div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
   </section>
 {demote(st.result_more(lang, L, s))}
-{td.export_html(key, i, host, L('/pricing'))}  <section class="sec band" id="more" aria-labelledby="sg-h">
+{td.export_html(key, i, host, L('/pricing'), L('/register'))}  <section class="sec band" id="more" aria-labelledby="sg-h">
     <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
     {sig(t, s)}
   </section>
@@ -695,6 +703,7 @@ def main_html(key, lang):
   <script type="application/ld+json">{ld}</script>
 
   {fin_html(tm.FIN[key], i, '#check', t['icon'])}
+  {fin_html((P(*[v.replace('@H', host) for v in fx.O['fin_h']]), fx.O['fin_p'], fx.O['btn']), i, L('/register'), 'bell', 'fin--reg', host)}
 </main>'''
 
 
@@ -758,7 +767,7 @@ def page(key, lang):
     build.ICONS = list(dict.fromkeys(build.ICONS + re.findall(r'href="#i-([a-z0-9-]+)"', main)))
     build.T[lang] = dict(build.T[lang], title=seo.SEO[lang][key]['title'])
     out = build.shell(lang, main)
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="toolx.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="toolx.css">').replace('</head>', '<link rel="stylesheet" href="fixes.css">\n</head>')
     x, path = seo.SEO[lang][key], d['path'] if key != 'tools' else '/tools'
     og = {'type': 'website', 'site_name': 'Enterno.io', 'locale': 'ru_RU' if ru else 'en_US', 'locale:alternate': 'en_US' if ru else 'ru_RU', 'title': x['title'], 'description': x['desc'], 'url': build.T[lang]['base'] + path}
     # canonical намеренно нет: noindex вместе с canonical на боевой адрес — противоречивый сигнал для поисковика
@@ -780,6 +789,7 @@ def page(key, lang):
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
+        out = out.replace('</body>', '<script src="fixes.js"></script>\n</body>')
         out = out.replace('<body ', f'<body data-acct="guest" data-view="landing" data-tool="{key}" data-mon="{d["mon"]}" ')
     out = out.replace('href="index.html" hreflang', f'href="{key}.html" hreflang').replace('href="en.html" hreflang', f'href="{key}-en.html" hreflang')
     assert f'{key}.html" hreflang' in out and f'{key}-en.html" hreflang' in out
