@@ -16,13 +16,15 @@ import pack3
 import pack3_data  # noqa: F401  то же для третьего пакета
 import pack4
 import pack4_data  # noqa: F401  то же для четвертого пакета
+import pack5
+import pack5_data  # noqa: F401  то же для пятого пакета
 import ssl_build as sb
 import ssl_states as st
 import tool_deep as td
 import tool_more as tm
 import tool_seo as seo
 import tool_seo_report as sr
-from tool_data import CATALOG, P, TOOLS, WATCH_NOTE, WF_META
+from tool_data import CATALOG, P, SUBJ, TOOLS, WATCH_NOTE, WF_META
 
 ico = build.ico
 sm = lambda n: ico(n, 'ico ico--sm')
@@ -565,10 +567,11 @@ def rel_html(key, i, t, link, host):
     return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
-R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS)} | pack2.R | pack3.R | pack4.R
+R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS)} | pack2.R | pack3.R | pack4.R | pack5.R
 pack2.setup(globals())
 pack3.setup(globals())
 pack4.setup(globals())
+pack5.setup(globals())
 
 
 def faq_ld(qa):
@@ -601,7 +604,7 @@ def main_html(key, lang):
     t['h1'] = x.get('h1', t['h1'])
     t['rep_h'], t['sig_h'] = H.get('rep', t['rep_h']), H.get('sig', t['sig_h'])
     t['faq'] = [*t['faq'], *x['faq']]
-    day = 25 if key in (*pack3.KEYS, *pack4.KEYS) else 23 if key in pack2.KEYS else 22
+    day = 25 if key in (*pack3.KEYS, *pack4.KEYS, *pack5.KEYS) else 23 if key in pack2.KEYS else 22
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
@@ -617,6 +620,11 @@ def main_html(key, lang):
     s['watch_prop'] = key != 'ping'  # форма «Следить» без регистрации в продукте есть только на /ssl и /ping
     s['wp_note'] = 'Такой карточки в продукте пока нет: он не знает, что домен уже под мониторингом.' if ru else 'The product has no such card yet: it does not know the domain is already monitored.'
     s['er_note'] = 'Сейчас продукт показывает короткую ошибку без подсказок.' if ru else 'Today the product shows a short error without hints.'
+    subj = t.get('subj')
+    if subj:  # домена нет: карточка говорит о расчете, а не о сайте
+        s |= {'subj': subj, 'wp_tl_h': ('История монитора', 'Monitor history')[i], 'again': ('Посчитать другое', 'Try another')[i],
+              'wp_note': ('Такой карточки в продукте пока нет.', 'The product has no such card yet.')[i]}
+    name = e(subj or host)
     hero, rep, sig = R[key]
     crumbs = ''.join(f'<li><a href="{L(u)}">{e(n)}</a></li>' for n, u in tt['crumbs']) + f'<li aria-current="page">{e(t["crumb"])}</li>'
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{d}" aria-label="{e(tt["ex_aria"].format(d=d))}">{d}</button></li>' for d in t.get('exs', tt['ex']))
@@ -648,10 +656,19 @@ def main_html(key, lang):
     if 'cnote' in t:
         note += ' ' + t['cnote']
     s['ai_lock_btn'] = 'Сравнить тарифы' if ru else 'Compare plans'
-    proto = (f'Концепт страницы «{t["crumb"]}» enterno.io', f'Все данные отчета и уведомлений — вымышленный пример для {host}. Тарифы и правила подсчета сверены с продуктом {day}.12.2026.{note}') if ru else \
-            (f'Concept of the enterno.io “{t["crumb"]}” page', f'All report and alert data is a made-up example for {host}. Plans and scoring rules checked against the product on {day} Dec 2026.{note}')
+    proto = (f'Концепт страницы «{t["crumb"]}» enterno.io', f'Все данные отчета и уведомлений — вымышленный пример{'' if subj else ' для ' + host}. Тарифы и правила подсчета сверены с продуктом {day}.12.2026.{note}') if ru else \
+            (f'Concept of the enterno.io “{t["crumb"]}” page', f'All report and alert data is a made-up example{'' if subj else ' for ' + host}. Plans and scoring rules checked against the product on {day} Dec 2026.{note}')
     limh, faqh = H['lim'], H['faq']
     stn = ' '.join(filter(None, (t['st'],)))
+    form = f'''<form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk{" data-raw" if key == "redirects" else ""}{f' data-host="{e(HOST_ERR[i])}"' if key in HOST_KEYS else ""}{" data-asn" if key == "asn" else ""}>
+        <input type="hidden" name="autorun" value="1">
+        <label class="chk__l" for="chk-url">{e(t.get('f_l', tt['f_l']))}</label>
+        <div class="chk__row"><div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="{t.get('arg', 'url')}" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(tt['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
+          <button class="btn btn--primary btn--lg" type="submit">{sm(t['icon'])}<span>{e(t['btn'])}</span></button></div>
+        {opts_html(t)}<p class="chk__err" id="chk-err" role="alert" data-msg="{e(tt['f_err'])}"></p>
+        <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
+        <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
+      </form>'''
     return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
   {sb.concept(lang, *proto, st.switcher(lang))}
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
@@ -660,25 +677,17 @@ def main_html(key, lang):
     <div class="hero__txt">
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
-      <form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk{" data-raw" if key == "redirects" else ""}{f' data-host="{e(HOST_ERR[i])}"' if key in HOST_KEYS else ""}{" data-asn" if key == "asn" else ""}>
-        <input type="hidden" name="autorun" value="1">
-        <label class="chk__l" for="chk-url">{e(t.get('f_l', tt['f_l']))}</label>
-        <div class="chk__row"><div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="{t.get('arg', 'url')}" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(tt['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
-          <button class="btn btn--primary btn--lg" type="submit">{sm(t['icon'])}<span>{e(t['btn'])}</span></button></div>
-        {opts_html(t)}<p class="chk__err" id="chk-err" role="alert" data-msg="{e(tt['f_err'])}"></p>
-        <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
-        <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
-      </form>
+      {pack5.form(t, tt, url) if 'own' in t else form}
       <ul class="trust">{trust}</ul>
     </div>
-    <div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + host)}">
-      <div class="frame__bar"><span class="url sx__host">{sm('globe')}{host}</span><span class="tag">{e(tt['tag'])}</span></div>
+    <div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + name)}">
+      <div class="frame__bar"><span class="url sx__host">{sm(t['icon'] if subj else 'globe')}{name}</span><span class="tag">{e(tt['tag'])}</span></div>
       <div class="sx__top">{head}<div><p class="sx__st"><span class="dot dot--{t['dot']}" aria-hidden="true"></span>{e(stn)}</p><p class="sx__by">{e(t['by'])}</p></div></div>
       <div class="sx__v">{hero(t, s)}</div>
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, 'globe', t['dot'], '', key, tally)}
+{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
@@ -708,7 +717,7 @@ def main_html(key, lang):
   <script type="application/ld+json">{ld}</script>
 
   {fin_html(tm.FIN[key], i, '#check', t['icon'])}
-  {fin_html((P(*[v.replace('@H', host) for v in fx.O['fin_h']]), fx.O['fin_p'], fx.O['btn']), i, L('/register'), 'bell', 'fin--reg', host)}
+  {fin_html((P(*[v.replace('@H', host) for v in fx.O['fin_own' if subj else 'fin_h']]), fx.O['fin_p'], fx.O['btn']), i, L('/register'), 'bell', 'fin--reg', '' if subj else host)}
 </main>'''
 
 
@@ -787,10 +796,10 @@ def page(key, lang):
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
     if key != 'tools':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="deep.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="deep.js"></script>')
-    if key in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS):  # следующий пакет берет и стили предыдущих
-        n = 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
+    if key in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS):  # следующий пакет берет и стили предыдущих
+        n = 5 if key in pack5.KEYS else 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
         css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in range(2, n + 1))
-        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', f'<script src="deep.js"></script>\n<script src="pack{n}.js"></script>')
+        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n' + ('<script src="pack5-core.js"></script>\n' if n == 5 else '') + f'<script src="pack{n}.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':

@@ -1,0 +1,16 @@
+﻿Check,Status,Found,What it means
+Five fields,passed,30 2 * * *,The syntax is correct
+Next run,passed,"26 Dec 2026, 02:30",Moscow time
+How often,passed,once a day,Fine for a backup
+Server time zone,needs work,unknown,Check timedatectl
+Double runs,needs work,no protection,Add flock
+Finish signal,needs work,none,A failure would go unnoticed
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Report that the job finished,High,Right away,a miss will not go unnoticed,"#!/bin/sh
+set -e
+/opt/shop/backup.sh
+curl -fsS -m 10 --retry 3 ""$HEARTBEAT_URL"" > /dev/null",The monitor shows the first signal
+Protect against double runs,Medium,Right away,backups do not spoil each other,30 2 * * * flock -n /tmp/backup.lock /opt/shop/backup-run.sh >> /var/log/backup.log 2>&1,A second start exits at once
+Check the server’s time zone,Medium,This week,the backup is ready before work,timedatectl,Time zone is what you expect
+Try restoring a backup,Nice to have,This month,the backup will really help,Restore the latest backup on a test server and open the site.,The restored site opens

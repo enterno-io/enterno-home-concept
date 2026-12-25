@@ -20,7 +20,7 @@ import tool_seo_report as sr
 from tool_data import P
 
 OUT = build.D / 'reports'
-KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping', *tb.pack2.KEYS, *tb.pack3.KEYS, *tb.pack4.KEYS]
+KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping', *tb.pack2.KEYS, *tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS]
 T = dict(
     rep=P('Полный отчет', 'Full report'), toc=P('Содержание', 'Contents'), sum=P('Сводка', 'Summary'), first=P('С чего начать', 'Where to start'),
     plan=P('План правок', 'Fix plan'), data=P('Что показала проверка', 'What the check found'), all=P('Все проверки', 'All checks'),
@@ -110,16 +110,17 @@ def build_one(key, i, pages):
     pg = pages.get(f'{key}-{lang}', {})
     toc = ''.join(f'<li><a href="#{a}"><span>{n}. {e(h)}</span><b>{pg.get(a, "")}</b></a></li>' for n, (a, h, _) in enumerate(secs, 1))
     main = ''.join(f'<section class="rsec" id="{a}"><h2>{n}. {e(h)}</h2>{x}</section>' for n, (a, h, x) in enumerate(secs, 1))
-    title = f'{t["rep"]}: {name}, {host}'
+    shown = tb.loc(tb.SUBJ[key], i, host) if key in tb.SUBJ else host
+    title = f'{t["rep"]}: {name}, {shown}'
     ic = sorted(set(re.findall(r'href="#i-([a-z0-9-]+)"', tile + main)))
     build.ICONS = list(dict.fromkeys(build.ICONS + ic))
     shell = build.shell(lang, '')
     sprite = ''.join(re.search(rf'<symbol id="i-{re.escape(n)}".*?</symbol>', shell, re.S)[0] for n in ic)
-    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in (*tb.pack3.KEYS, *tb.pack4.KEYS) else []), *(['pack4'] if key in tb.pack4.KEYS else []), 'fixes', 'report'))
+    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in (*tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS) else []), *(['pack4'] if key in (*tb.pack4.KEYS, *tb.pack5.KEYS) else []), *(['pack5'] if key in tb.pack5.KEYS else []), 'fixes', 'report'))
     out = f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{e(title)}</title>{css}</head>
 <body class="rpt"><svg class="sprite-x" aria-hidden="true">{sprite}</svg><main class="hm sl tx tx--{key}">
-<header class="cv"><p class="cv__l"><img src="../logo.svg" alt="" width="28" height="28">Enterno.io</p><h1>{e(name)}<span>{host}</span></h1><div class="cv__t">{tile}<div><p class="cv__s">{e(status)}</p><p>{e(by)}</p></div></div>
+<header class="cv"><p class="cv__l"><img src="../logo.svg" alt="" width="28" height="28">Enterno.io</p><h1>{e(name)}<span>{e(shown)}</span></h1><div class="cv__t">{tile}<div><p class="cv__s">{e(status)}</p><p>{e(by)}</p></div></div>
 <nav class="cv__toc" aria-label="{e(t['toc'])}"><h2>{e(t['toc'])}</h2><ol>{toc}</ol></nav><p class="cv__x">{e(t['sample'])}</p></header>
 {main}</main></body></html>'''
     assert 'ё' not in out and 'style="' not in out and '@H' not in out

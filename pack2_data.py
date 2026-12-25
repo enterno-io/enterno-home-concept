@@ -10,7 +10,7 @@ import p2_spam
 import tool_deep as td
 import tool_more as tm
 import tool_seo as seo
-from tool_data import P, TOOLS
+from tool_data import P, SUBJ, TOOLS
 
 ALL = {'rkn': p2_rkn, 'malware': p2_malware, 'broken-links': p2_links, 'redirects': p2_redirects,
        'propagation': p2_prop, 'port-scanner': p2_ports, 'email-check': p2_email, 'spam': p2_spam}
@@ -28,6 +28,8 @@ def side(x, i):
 def spread(mods):
     for key, mod in mods.items():
         d = mod.D
+        if 'subj' in d['tool']:
+            SUBJ[key] = d['tool']['subj']
         TOOLS[key] = d['tool'] | {'rep_h': '', 'title': d['seo']['title'], 'desc': d['seo']['desc']}
         for name, part in (('TASKS', 'tasks'), ('TASKS_H', 'tasks'), ('CAPS', 'caps'), ('MON', 'mon'), ('FIN', 'fin'), ('NEXT', 'next'), ('NAV_SIG', 'nav_sig'), ('NAV_ACE', 'nav_ace'), ('ACE', 'ace')):
             getattr(tm, name)[key] = d['seo']['h']['tasks'] if name == 'TASKS_H' else d[part]

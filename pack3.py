@@ -24,8 +24,8 @@ def para(x):
     return f'<p class="rp__conn">{e(x)}</p>'
 
 
-def area(i, label, val, rows):
-    return f'<p class="tin"><label for="{i}">{e(label)}</label><textarea id="{i}" class="p3a" rows="{rows}" maxlength="20000" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off">{e(val)}</textarea></p>'
+def area(i, label, val, rows, extra='', mx=20000):
+    return f'<p class="tin"><label for="{i}">{e(label)}</label><textarea id="{i}" class="p3a" rows="{rows}" maxlength="{mx}" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"{extra}>{e(val)}</textarea></p>'
 
 
 def err(i):

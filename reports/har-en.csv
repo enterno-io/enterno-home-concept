@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+"Cookie, Set-Cookie",failed,2 headers,They give access to the account
+Authorization,failed,1 key,It gives access to the API
+Form data,failed,phone,Personal data
+Page address,failed,session=…,The session code is in the link
+/api/order,failed,"500, 2140 ms",The order does not go through
+kettle.jpg,needs work,404,The image is missing
+/cart,passed,"200, 420 ms",Works
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Send only the clean copy,High,Right away,nobody signs in as you,"Download the clean copy → open it in an editor → search for your email, phone and name. Next to the word token you should see REDACTED.",The copy holds no personal data
+Find the order error in the log,High,Right away,orders go through again,"grep '/api/order' /var/log/nginx/access.log | grep '"" 500 ' | tail
+tail -50 /var/log/nginx/error.log",You found the line with the reason
+Remove the missing image,Nice to have,This week,a product page with no gaps,Upload the product image again or fix the address in the template.,A new recording has no 404 errors

@@ -168,7 +168,7 @@ def _host(lang):
 def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl', tally=None):
     """s, tile, icon, dot, port — для остальных инструментов (tool_build.py); по умолчанию страница SSL."""
     s = s or S[lang]
-    host = _host(lang) + port
+    host = e(s.get('subj') or _host(lang) + port)
     tile = tile or f'<p class="gr gr--a"><span class="gr__l">A</span><span class="gr__s">{e(score)}</span></p>'
     return f'''  <section class="sec v-res rh" aria-label="{e(s['rh_aria'])}">
     <div class="frame rh__card rh--{dot}">
@@ -238,7 +238,7 @@ def result_more(lang, L, s=None):
             <button class="btn btn--primary" type="submit">{e(s['w_btn'])}</button>
             <p class="wt__msg" id="wt-msg" role="status" data-ok="{e(s['w_demo'])}" data-err="{e(s['w_err'])}"></p>
           </form>
-          <p class="wt__p">{e(s['w_hint'])} <a href="{L('/register?m=' + host)}">{e(s['w_reg'])}</a></p>
+          <p class="wt__p">{e(s['w_hint'])} <a href="{L('/register' if s.get('subj') else '/register?m=' + host)}">{e(s['w_reg'])}</a></p>
         </div>
         <div class="a-free">
           <h2 class="rp__h">{ico('bell', 'ico ico--sm')}{e(s['w_h'])}</h2>
@@ -263,7 +263,7 @@ def result_more(lang, L, s=None):
 
 def progress_block(lang, s=None, port=':443'):
     s = s or S[lang]
-    host = _host(lang) + port
+    host = e(s.get('subj') or _host(lang) + port)
     inc = ''.join(f'<li>{e(x)}</li>' for x in s['pg_inc'])
     jumps = ''.join(f'<button type="button" class="prg__j" data-prg-jump="{n}">{n} {e(s["pg_sec"])}</button>' for n in (20, 65))
     return f'''  <section class="sec v-prg prg-st" aria-label="{e(s['pg_aria'])}">
@@ -290,7 +290,7 @@ def progress_block(lang, s=None, port=':443'):
 def error_block(lang, L, s=None):
     s = s or S[lang]
     host = _host(lang)
-    li = ''.join(f'<li>{ico("check", "ico ico--sm")}<span>{e(x)}' + (f' <a href="{L(u + "?url=" + host)}">{e(a)}</a>' if u else '') + '</span></li>'
+    li = ''.join(f'<li>{ico("check", "ico ico--sm")}<span>{e(x)}' + (f' <a href="{L(u + ("" if s.get("subj") else "?url=" + host))}">{e(a)}</a>' if u else '') + '</span></li>'
                  for x, a, u in s['er_li'])
     return f'''  <section class="sec v-err er-st" aria-labelledby="er-st-h">
     <div class="frame er-st__card">

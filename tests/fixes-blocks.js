@@ -2,7 +2,7 @@
 // node tests/fixes-blocks.js http://127.0.0.1:8831 [страницы через запятую]
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8831';
-const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
+const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect uptime-calc password-generator protocol-test ip-calc schema-checker api-latency cron-tester har'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
 let ok = 0; const bad = [];
 const t = (n, v) => { v ? ok++ : bad.push(n); };
 (async () => {
@@ -21,7 +21,7 @@ const t = (n, v) => { v ? ok++ : bad.push(n); };
       return {
         tl, rows, anchors: tl.every(x => document.querySelector(x[1])), steps: ol.length,
         numbered: ol.every(o => o.children.length >= 2 && getComputedStyle(o.firstElementChild).paddingLeft !== '0px' && getComputedStyle(o).gridTemplateColumns.split(' ').length <= 1),
-        meta: q('dl.fxs__m').length, offer: vis(document.querySelector('#offer')), reg: q('#offer a.btn').every(a => new URL(a.href).searchParams.get('m') === 'https://' + document.querySelector('.rh__host').textContent.trim().split(/[\/:]/)[0]),
+        meta: q('dl.fxs__m').length, offer: vis(document.querySelector('#offer')), reg: q('#offer a.btn').every(a => new URL(a.href).searchParams.get('m') === (document.querySelector('form[data-own]') ? null : 'https://' + document.querySelector('.rh__host').textContent.trim().split(/[\/:]/)[0])),
         lock: q('.unl').every(u => /\/register/.test(u.querySelector('a').href)), dup: q('[id]').map(e => e.id).filter((x, i, a) => a.indexOf(x) !== i),
       };
     });
@@ -61,7 +61,7 @@ const t = (n, v) => { v ? ok++ : bad.push(n); };
     t(id + ' копия nginx вне sites-enabled', tasks.every(x => !/sites-enabled/.test(x) || /nginx-backup/.test(x)));
     t(id + ' в каждом задании есть действие и проверка', tasks.length > 0 && tasks.every(x => /\n(3|2)\. /.test(x)));
     t(id + ' ИИ не обещан в пробном периоде', !(await p.evaluate(() => /ИИ|\bAI\b/.test(document.querySelector('#offer').textContent + [...document.querySelectorAll('.unl')].map(e => e.textContent).join()))));
-    if (await p.locator('.fxp__f a').count()) t(id + ' «Проверить заново» сохраняет домен', await p.evaluate(async () => { const i = document.querySelector('#check input'); i.value = 'site.test'; document.querySelector('.fxp__f a').click(); await new Promise(r => setTimeout(r, 50)); return i.value === 'site.test'; }));
+    if (await p.locator('.fxp__f a').count()) t(id + ' «Проверить заново» сохраняет домен', await p.evaluate(async () => { const i = document.querySelector('#own-in') || document.querySelector('#check input'); if (i.type === 'file') { const d = new DataTransfer(); d.items.add(new File(['{}'], 'x.har')); i.files = d.files; document.querySelector('.fxp__f a').click(); await new Promise(r => setTimeout(r, 50)); return i.files.length === 1; } const v = i.tagName === 'SELECT' ? i.options[1].value : 'site.test'; i.value = v; document.querySelector('.fxp__f a').click(); await new Promise(r => setTimeout(r, 50)); return i.value === v; }));
     for (const a of ['free', 'paid']) { await p.goto(url(a)); t(`${id} ${a}: предложения нет`, !(await p.locator('#offer').isVisible())); }
     t(id + ' ошибок скриптов нет ' + errs, !errs.length);
     await c.close();

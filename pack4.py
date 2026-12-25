@@ -25,7 +25,7 @@ def words(rows):
 
 
 def names(rows):
-    return '<ul class="lk">' + ''.join(f'<li><code>{e(n)}</code>{st(k, x)}</li>' for k, n, x in rows) + '</ul>'
+    return '<ul class="lk">' + ''.join(f'<li><code>{e(n)}</code>{f"<b>{e(x)}</b>" if k == "info" else st(k, x)}</li>' for k, n, x in rows) + '</ul>'
 
 
 def codeb(x):

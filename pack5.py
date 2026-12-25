@@ -1,0 +1,109 @@
+"""Пятый пакет страниц инструментов: uptime-calc, password-generator, protocol-test, ip-calc, schema-checker, api-latency, cron-tester, har.
+
+Первый экран и отчет собирает pack4 (hero, rep); здесь один новый кирпич, своя форма и рабочие блоки.
+Пять инструментов домен не принимают: у них t['own'], и форма отдает ввод рабочему блоку без запроса к серверу.
+"""
+from html import escape as e
+
+import pack4
+from pack2 import field, out_box, seg, ticks
+from pack3 import area, block, err
+from pack4 import LIVE, hero, rep
+
+_F = {'uptime-calc': 'up', 'password-generator': 'pw', 'protocol-test': 'pr', 'ip-calc': 'ip', 'schema-checker': 'sc', 'api-latency': 'al', 'cron-tester': 'cr', 'har': 'hr'}
+KEYS = list(_F)
+
+
+def setup(g):
+    globals().update({k: g[k] for k in ('sm', 'ico')})
+
+
+def phases(x):
+    """Этапы запроса: (подпись, [(вид, название, мс)])."""
+    label, rows = x
+    tot, at, r = sum(v for *_, v in rows), 0, ''
+    for k, _, v in rows:
+        w = v / tot * 300
+        r += f'<rect class="ph5--{k}" x="{at:.1f}" width="{max(w - 2, 2):.1f}" height="14" rx="3"/>'
+        at += w
+    li = ''.join(f'<li><i class="ph5--{k}" aria-hidden="true"></i><span>{e(n)}</span><b>{v} {e(label[1])}</b></li>' for k, n, v in rows)
+    return f'<div class="ph5"><svg viewBox="0 0 300 14" preserveAspectRatio="none" role="img" aria-label="{e(label[0])}">{r}</svg><ul>{li}</ul></div>'
+
+
+pack4.KIND['phases'] = phases
+
+
+def form(t, tt, url):
+    """Форма первого экрана без домена."""
+    o = t['own']
+    kind, x = o['kind'], 'aria-describedby="chk-hint chk-err"'
+    if kind == 'place':
+        f = f'<select class="chk__in" id="own-in" {x}>' + ''.join(f'<option value="{e(a)}">{e(b)}</option>' for a, b in o['items']) + '</select>'
+    elif kind == 'file':
+        f = f'<input class="chk__in" id="own-in" type="file" accept=".har,application/json" {x} required>'
+    else:
+        f = f'<input class="chk__in" id="own-in" name="q" type="text" value="{e(o["v"])}" autocomplete="off" autocapitalize="off" spellcheck="false" {x} required>'
+    ex = ''.join(f'<li><button type="button" class="ex" data-ex="{e(d)}">{e(d)}</button></li>' for d in o.get('ex', ()))
+    chips = f'<div class="chips"><span>{e(tt["ex_l"])}</span><ul>{ex}</ul></div>' if ex else ''
+    return f'''<form class="chk" id="check" action="{e(url)}" method="get" novalidate data-own="{kind}" data-to="{o['to']}">
+        <label class="chk__l" for="own-in">{e(t['f_l'])}</label>
+        <div class="chk__row"><div class="chk__f">{ico(t['icon'], 'ico chk__ic')}{f}</div>
+          <button class="btn btn--primary btn--lg" type="submit">{sm(t['icon'])}<span>{e(t['btn'])}</span></button></div>
+        <p class="chk__err" id="chk-err" role="alert" data-msg="{e(o['err'])}"></p>
+        {chips}
+        <p class="chk__hint" id="chk-hint">{e(t['hint'])}</p>
+      </form>'''
+
+
+# ── рабочие блоки ──
+def sig_up(t, s):
+    c = t['upx']
+    q = field('up-p', c['p'], c['pv'], 'text', 'inputmode="decimal" maxlength="9" aria-describedby="up-e"') + seg('upd', c['d'], c['ds'], 'p3v') + area('up-l', c['l'], c['lv'], 4, ' aria-describedby="up-e"') + field('up-c', c['c'], c['cv'], 'text', 'maxlength="200" aria-describedby="up-e"') + err('up-e') + LIVE(c['res'])
+    return block('upx', c, q, out_box(c, 'up-out', s))
+
+
+def sig_pw(t, s):
+    c = t['pwx']
+    new = f'<p class="p5b"><button type="button" class="btn btn--ghost btn--sm" data-new>{sm("refresh-cw")}<span>{e(c["new"])}</span></button></p>'
+    q = seg('pwp', c['pl'], c['pls'], 'p3v') + field('pw-n', c['txt']['len'], '24', 'text', 'inputmode="numeric" maxlength="3" aria-describedby="pw-e"') + err('pw-e') + LIVE(c['res']) + new
+    return block('pwx', c, q, out_box(c, 'pw-out', s))
+
+
+def sig_pr(t, s):
+    c = t['prx']
+    q = field('pr-d', c['d'], t['host'], 'text', 'inputmode="url" aria-describedby="pr-e"') + seg('prs', c['s'], c['ss'], 'p3v') + f'<fieldset class="tfs"><legend>{e(c["more"])}</legend>{ticks(c["opts"], "data-h3")}</fieldset>' + err('pr-e') + LIVE(c['res'])
+    return block('prx', c, q, out_box(c, 'pr-out', s))
+
+
+def sig_ip(t, s):
+    c = t['ipx']
+    q = field('ip-q', c['q'], '192.168.1.0/24', 'text', 'maxlength="60" aria-describedby="ip-e"') + field('ip-n', c['n'], '50', 'text', 'inputmode="numeric" maxlength="8" aria-describedby="ip-e"') + seg('ipo', c['o'], c['os'], 'p3v') + err('ip-e') + LIVE(c['res'])
+    return block('ipx', c, q, out_box(c, 'ip-out', s))
+
+
+def sig_sc(t, s):
+    c = t['scx']
+    return block('scx', c, area('sc-v', c['l'], c['v'], 14, ' aria-describedby="sc-e"', 2000000) + err('sc-e') + LIVE(c['res']), out_box(c, 'sc-out', s))
+
+
+def sig_al(t, s):
+    c = t['alx']
+    q = field('al-u', c['u'], f'https://api.{t["host"]}/v1/orders', 'text', 'inputmode="url" aria-describedby="al-e"') + field('al-n', c['n'], '20', 'text', 'inputmode="numeric" maxlength="3" aria-describedby="al-e"') + f'<fieldset class="tfs"><legend>{e(c["more"])}</legend>{ticks(c["opts"], "data-tok")}</fieldset>' + err('al-e') + area('al-v', c['l'], c['v'], 6, ' aria-describedby="al-e2"') + err('al-e2') + LIVE(c['res'])
+    return block('alx', c, q, out_box(c, 'al-out', s))
+
+
+def sig_cr(t, s):
+    c = t['crx']
+    tz = f'<p class="tin"><label for="cr-z">{e(c["z"])}</label><select id="cr-z">' + ''.join(f'<option value="{a}">{e(b)}</option>' for a, b in c['zs']) + '</select></p>'
+    q = seg('crw', c['w'], c['ws'], 'p3v') + field('cr-e', c['e'], '30 2 * * *', 'text', 'maxlength="120" aria-describedby="cr-e2"') + tz + field('cr-c', c['c'], '/opt/shop/backup.sh', 'text', 'maxlength="120" aria-describedby="cr-e2"') + err('cr-e2') + LIVE(c['res'])
+    return block('crx', c, q, out_box(c, 'cr-out', s))
+
+
+def sig_hr(t, s):
+    c = t['hrx']
+    q = f'<div class="p5f"><p class="tin"><label for="hr-f">{e(c["f"])}</label><input id="hr-f" type="file" accept=".har,application/json" aria-describedby="hr-e"></p><p data-name role="status"></p></div>' + err('hr-e') + LIVE(c['res']) + \
+        f'<p class="p5b"><button type="button" class="btn btn--primary btn--sm" data-dl>{sm("download")}<span>{e(c["dl"])}</span></button><button type="button" class="btn btn--ghost btn--sm" data-sample>{sm("refresh-cw")}<span>{e(c["sm"])}</span></button></p>'
+    return block('hrx', c, q, out_box(c, 'hr-out', s))
+
+
+R = {k: (hero, rep, globals()[f'sig_{v}']) for k, v in _F.items()}

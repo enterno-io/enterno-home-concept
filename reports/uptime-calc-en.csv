@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+The 30-day promise,failed,99.879% of 99.9%,Broken by 8 min 48 s
+4 December outage,failed,38 minutes,Nearly the whole monthly margin
+17 December outage,needs work,14 minutes,Could have been avoided
+Three services together,needs work,99.7%,Less than promised to the customer
+Month length,tip,30 days,Put it in the contract
+Year,passed,8 h 45 min 36 s,52 minutes used
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Keep the disk from filling up again,High,Right away,38 minutes less downtime,"df -h /
+du -xh --max-depth=2 /var 2>/dev/null | sort -h | tail -15",df -h shows less than 80%
+Check the site from outside every minute,High,Right away,exact outage times,"Monitors → Add → HTTP. Home page address, a check every minute, alerts by Telegram and email.",A test alert arrives
+Define downtime in the contract,Medium,This week,fewer disputes,Move the clause into the contract and agree the bracketed terms.,Both sides count the 4 December outage the same way
+Update without downtime,Nice to have,This month,14 minutes less downtime,"Set a maintenance window: Tuesday, 03:00–04:00. Post a notice on the status page 72 hours ahead.",The next update happened inside the window

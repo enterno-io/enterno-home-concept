@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+Product,failed,no priceCurrency,The price is incomplete
+BreadcrumbList,passed,3 levels,Complete
+Organization,passed,"name, logo",Complete
+og:title,passed,present,The card title
+og:image,passed,present,The card image
+twitter:card,tip,missing,X will use Open Graph
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add the currency,High,Right away,the price may appear in results,"""price"": ""39.90"",
+""priceCurrency"": ""EUR"",",Google’s test finds no product errors
+Match the markup to the visible price,Medium,This week,no complaints from search,"Open the page source, find price and availability. Compare with what a buyer sees.",All three match
+Ask search to crawl the page,Nice to have,This month,see the result sooner,Search Console → URL inspection → Request indexing.,The crawl date changed

@@ -6,7 +6,7 @@ import re
 from html import escape as e
 
 import build
-from tool_data import P
+from tool_data import P, SUBJ
 
 sm = lambda n: build.ico(n, 'ico ico--sm')
 ICONS = ['bell', 'circle-check', 'check', 'arrow-right', 'copy']
@@ -87,6 +87,14 @@ STEPS = {
     'asn': 'nginxh pc pc plan',
     'screenshot': 'html html own',
     'tech-detect': 'html sh panel nginx',
+    'uptime-calc': 'diag own plan plan',
+    'password-generator': 'panel panel html panel',
+    'protocol-test': 'nginx sh pc',
+    'ip-calc': 'sh panel panel',
+    'schema-checker': 'html web panel',
+    'api-latency': 'diag pc html',
+    'cron-tester': 'sh sh diag plan',
+    'har': 'web diag text',
 }
 STEPS = {k: v.split() for k, v in STEPS.items()}
 # поправки к отдельным шагам, где общего вида мало: where, apply, cmd, who, undo — вместо общих; ins — заголовок пункта с кодом;
@@ -184,6 +192,14 @@ FIX = {
     ('screenshot', 2): dict(undo=P('Удалите монитор: на сайт он не влияет.', 'Delete the monitor: it does not affect the site.')),
     ('tech-detect', 0): dict(ins=P('Скачайте оба файла с code.jquery.com, положите на сайт и замените ими строку со старой версией', 'Download both files from code.jquery.com, put them on the site and replace the line with the old version')),
     ('tech-detect', 2): dict(undo=P('Верните прежнюю версию PHP в той же панели: данные сайта не меняются.', 'Switch PHP back in the same panel: the site data does not change.')),
+    ('password-generator', 2): dict(where=P('Откройте код регистрации и смены пароля. Сначала сделайте копию файла.', 'Open the sign-up and password change code. Back up the file first.'), ins=P('Замените проверку пароля на эту', 'Replace the password check with this')),
+    ('api-latency', 0): dict(undo=P('Через час выключите журнал и верните прежний порог из первой команды: SET GLOBAL slow_query_log=0; SET GLOBAL long_query_time=10;', 'After an hour turn the log off and restore the threshold shown by the first command: SET GLOBAL slow_query_log=0; SET GLOBAL long_query_time=10;')),
+    ('api-latency', 2): dict(where=P('Откройте код метода, который отдает справочник. Личные данные так не кешируйте.', 'Open the code of an endpoint that returns reference data. Never cache personal data this way.'), ins=P('Добавьте к ответу заголовок', 'Add this response header'), apply=P('Выложите код', 'Deploy the code')),
+    ('cron-tester', 0): dict(ins=P('Создайте /opt/shop/backup-run.sh с этим текстом, подставьте адрес сигнала и запускайте из cron его', 'Create /opt/shop/backup-run.sh with this text, put in the signal address and run it from cron'), apply=P('Разрешите запуск файла', 'Make it executable'), cmd='chmod 700 /opt/shop/backup-run.sh', undo=P('Верните в cron прежнюю команду.', 'Put the old command back in cron.')),
+    ('cron-tester', 1): dict(ins=P('Откройте crontab -e и замените строку задачи', 'Run crontab -e and replace the job line'), undo=P('Верните прежнюю строку. Список задач заранее сохраните: crontab -l > cron.bak', 'Put the old line back. Save the list first: crontab -l > cron.bak')),
+    ('ip-calc', 0): dict(undo=P('Удалите только это правило: ufw delete allow from 192.168.1.0/24 to any port 5432 proto tcp', 'Delete only this rule: ufw delete allow from 192.168.1.0/24 to any port 5432 proto tcp')),
+    ('protocol-test', 1): dict(undo=P('Закройте порт: ufw delete allow 443/udp', 'Close the port: ufw delete allow 443/udp')),
+    ('uptime-calc', 2): dict(undo=P('Пока договор не подписан, правки можно убрать.', 'Until the contract is signed you can withdraw the changes.')),
     ('health', 0): dict(ins=P('Добавьте строку в location, который отдает страницы, а не картинки и стили', 'Add this line to the location that serves pages, not images and styles')),
 }
 
@@ -258,16 +274,19 @@ O = dict(
     n=P('Подарок включится после подтверждения почты. Через 14 дней тариф сам станет бесплатным, списаний не будет.', 'The trial starts once you confirm your email. After 14 days the plan switches to free by itself, with no charges.'),
     try_=P('Открыть на 14 дней бесплатно', 'Unlock free for 14 days'), try_n=P('Входит в 14 дней «Штурмана» после регистрации. Карта не нужна.', 'Included in 14 days of Navigator after sign-up. No card needed.'),
     cmp=P('Сравнить тарифы', 'Compare plans'), mon=P('После регистрации еще и 14 дней «Штурмана» без карты.', 'Sign-up also gives you 14 days of Navigator, no card needed.'),
-    fin_h=P('Оставьте @H под присмотром', 'Keep an eye on @H'), fin_p=P('10 мониторов бесплатно и 14 дней «Штурмана» без карты.', '10 free monitors and 14 days of Navigator, no card needed.'),
+    fin_own=P('Оставьте сайт под присмотром', 'Keep an eye on your site'), fin_h=P('Оставьте @H под присмотром', 'Keep an eye on @H'), fin_p=P('10 мониторов бесплатно и 14 дней «Штурмана» без карты.', '10 free monitors and 14 days of Navigator, no card needed.'),
 )
 
 # тип монитора, который продукт создаст после регистрации: src/monitor-cta.php
 MK = dict(http=P('Монитор доступности @H создадим сразу', 'We set up an uptime monitor for @H right away'), dns=P('Монитор DNS-адреса @H создадим сразу', 'We set up a DNS address monitor for @H right away'),
           dns_change=P('Монитор «DNS-изменения» для @H создадим сразу', 'We set up a “DNS changes” monitor for @H right away'),
           ping=P('Монитор пинга @H создадим сразу', 'We set up a ping monitor for @H right away'), ssl=P('Монитор сертификата @H создадим сразу', 'We set up a certificate monitor for @H right away'),
+          api=P('Монитор API @H создадим сразу', 'We set up an API monitor for @H right away'),
           visual=P('Визуальный монитор @H создадим сразу', 'We set up a visual monitor for @H right away'),
           domain=P('Напоминания о сроке @H включим сразу', 'We turn on expiry reminders for @H right away'), port=P('Монитор порта создадим сразу, номер порта укажите в нем сами', 'We set up a port monitor right away, you set the port number'))
-MTYPE = dict(ssl='ssl', abuse='dns', screenshot='visual', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'ttl-calc': 'dns_change', 'mx-lookup': 'dns', 'email-check': 'dns', 'port-scanner': 'port'})
+MK_OWN = {'': P('Монитор сайта: адрес укажете в кабинете', 'A site monitor: you enter the address in your account'), 'cron-tester': P('Heartbeat-монитор для задачи добавите в кабинете', 'Add a heartbeat monitor for the job in your account'),
+          'ip-calc': P('Монитор пинга: внешний адрес укажете в кабинете', 'A ping monitor: you enter the public address in your account')}
+MTYPE = dict(ssl='ssl', abuse='dns', screenshot='visual', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'ttl-calc': 'dns_change', 'mx-lookup': 'dns', 'email-check': 'dns', 'port-scanner': 'port', 'api-latency': 'api'})
 # страницы, где обещание блока #mon включают в кабинете отдельно: здесь это сказано прямо
 OF = {
     'health': (None, P('Обычно это случается после релиза или смены хостинга. Включите в кабинете слежение за оценкой, и мы назовем категорию, которая просела.', 'It usually happens after a release or a hosting change. Turn on grade watching in your account and we name the category that dropped.'), None),
@@ -290,13 +309,14 @@ def o_(k, i, host):
 def offer_html(key, i, host, h, p, note, reg, new):
     g = lambda k: o_(k, i, host)
     h, p, note = (t_(b, i) if b else a for a, b in zip((h, p, note), OF.get(key, (None,) * 3)))
-    more = {'f': [MK[MTYPE.get(key, 'http')][i].replace('@H', host)], 'p': []}
+    own = key in SUBJ  # инструмент без домена: адрес сайта человек укажет сам
+    more = {'f': [MK_OWN.get(key, MK_OWN[''])[i] if own else MK[MTYPE.get(key, 'http')][i].replace('@H', host)], 'p': []}
     ul = lambda k: '<ul>' + ''.join(f'<li>{sm("check")}<span>{e(x)}</span></li>' for x in g(k) + more[k]) + '</ul>'
-    return f'''<section class="frame ofr v-res a-guest" id="offer" aria-labelledby="of-h"><div class="ofr__t"><h3 id="of-h">{e(h)}</h3><p>{e(p)}</p><a class="btn btn--primary btn--lg" href="{reg}" data-m="{host}">{sm("bell")}<span>{e(g("btn"))}</span></a><p class="ofr__s">{e(g("sub"))}</p><p class="tag tag--new">{e(new)}</p></div>
+    return f'''<section class="frame ofr v-res a-guest" id="offer" aria-labelledby="of-h"><div class="ofr__t"><h3 id="of-h">{e(h)}</h3><p>{e(p)}</p><a class="btn btn--primary btn--lg" href="{reg}"{"" if own else f' data-m="{host}"'}>{sm("bell")}<span>{e(g("btn"))}</span></a><p class="ofr__s">{e(g("sub"))}</p><p class="tag tag--new">{e(new)}</p></div>
     <div class="ofr__c"><div><h4>{e(g("f_h"))}</h4>{ul("f")}</div><div class="ofr__p"><h4>{e(g("p_h"))}</h4>{ul("p")}</div><p class="ofr__n">{e(note)} {e(g("n"))}</p></div></section>'''
 
 
 def unlock_html(i, host, reg, pricing):
     """Замок для гостя: пробный период вместо сравнения тарифов."""
     g = lambda k: o_(k, i, '')
-    return f'<div class="a-guest unl"><p class="unl__b"><a class="btn btn--primary" href="{reg}" data-m="{host}">{e(g("try_"))}</a><a class="btn btn--ghost" href="{pricing}">{e(g("cmp"))}</a></p><p class="unl__n">{e(g("try_n"))}</p></div>'
+    return f'<div class="a-guest unl"><p class="unl__b"><a class="btn btn--primary" href="{reg}"{f' data-m="{host}"' if host else ""}>{e(g("try_"))}</a><a class="btn btn--ghost" href="{pricing}">{e(g("cmp"))}</a></p><p class="unl__n">{e(g("try_n"))}</p></div>'

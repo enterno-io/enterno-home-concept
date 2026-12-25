@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+Network,passed,38 ms,The server is nearby
+Encryption,passed,43 ms,Normal for a new connection
+Server work,failed,331 ms,The main cause of delay
+Moscow,needs work,412 ms,A noticeable pause
+Europe,needs work,468 ms,Slightly farther
+North America,needs work,596 ms,Distance adds up
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Find the slow database query,High,Right away,up to 300 ms faster,"mysql -e ""SELECT @@slow_query_log, @@long_query_time""
+mysql -e ""SET GLOBAL slow_query_log=1; SET GLOBAL long_query_time=0.2;""
+mysqldumpslow -s t -t 5 ""$(mysql -Ne 'SELECT @@slow_query_log_file')""",You can see a query over 200 ms
+Take a series of measurements,Medium,This week,a clear target,"for i in $(seq 1 20); do
+  curl -sS -o /dev/null --max-time 15 \
+    -w '%{http_code} %{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total}\n' \
+    ""https://example.com/v1/orders""
+  sleep 1
+done",You have typical and worst times
+Cache what rarely changes,Nice to have,This month,less load on the database,"Cache-Control: public, max-age=60",The repeat request is faster

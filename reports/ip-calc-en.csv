@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+Network,passed,192.168.1.0/24,Address and mask agree
+Devices,passed,254,The router takes one
+Broadcast,tip,192.168.1.255,Do not assign it to a device
+Wildcard mask,tip,0.0.0.255,For Cisco rules
+Address type,passed,private,Not visible from the internet
+Clash with home networks,needs work,likely,Will get in the way of VPN
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Close the database to outsiders,High,Right away,no password guessing from outside,"ufw allow from 192.168.1.0/24 to any port 5432 proto tcp
+ufw status verbose","Status: active, the rule is listed and there is no “5432 Anywhere”"
+Separate manual addresses from the pool,Medium,This week,no duplicate addresses,"Router → LAN → DHCP. Start 192.168.1.50, end 192.168.1.254. Keep .2–.49 for manual setup.",A new phone gets .50 or higher
+Change the network if you need VPN,Medium,This month,VPN works for everyone,"Plan an evening. New network 10.83.40.0/24, router 10.83.40.1. List devices with manual addresses first.",Office servers open from home over VPN

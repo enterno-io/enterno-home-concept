@@ -10,7 +10,7 @@ from html import escape as e
 
 import build
 import fixes as fx
-from tool_data import P
+from tool_data import P, SUBJ
 
 SEV = dict(h=P('Важно', 'High'), m=P('Средне', 'Medium'), l=P('Желательно', 'Nice to have'))
 curl = lambda g: f"curl -sI https://@H | grep -i '{g}'"
@@ -343,7 +343,7 @@ def blocks(key, i, host, phase, s, offer=''):
 
 def files(key, i, host):
     base = f'reports/{key}-{("ru", "en")[i]}'
-    return base, f'enterno-{key}-{host}'
+    return base, f'enterno-{key}' + ('' if key in SUBJ else f'-{host}')
 
 
 def head_btn(key, i, host):
@@ -357,7 +357,7 @@ def export_html(key, i, host, pricing, reg):
     li = ''.join(f'<li>{sm("circle-check")}<span>{e(v)}</span></li>' for v in x['li'])
     return f'''  <section class="sec v-res dex" id="export" aria-labelledby="ex-h"><div class="frame dex__f"><div><h2 id="ex-h">{e(x['h'])}</h2><p>{e(x['p'])}</p><ul>{li}</ul></div>
     <div class="dex__a"><div class="a-paid"><a class="btn btn--primary btn--lg" href="{f}.pdf" download="{name}.pdf">{sm('download')}<span>{e(x['pdf'])}</span></a><p class="dex__b"><a class="btn btn--ghost" href="{f}.csv" download="{name}.csv">{sm('list-checks')}<span>{e(x['csv'])}</span></a><a class="btn btn--ghost" href="{f}.html" target="_blank" rel="noopener">{sm('eye')}<span>{e(x['web'])}</span></a></p><p class="dex__n">{e(x['logo'])}</p></div>
-      <div class="a-nopaid"><p class="dex__l">{sm('lock')}<span>{e(x['no_p'])}</span></p>{fx.unlock_html(i, host, reg, pricing)}<p class="dex__b"><a class="btn btn--primary a-free" href="{pricing}">{e(x['plans'])}</a><a class="btn btn--ghost" href="{f}.pdf" target="_blank" rel="noopener">{sm('file-text')}<span>{e(x['ex'])}</span></a></p></div></div></div></section>
+      <div class="a-nopaid"><p class="dex__l">{sm('lock')}<span>{e(x['no_p'])}</span></p>{fx.unlock_html(i, '' if key in SUBJ else host, reg, pricing)}<p class="dex__b"><a class="btn btn--primary a-free" href="{pricing}">{e(x['plans'])}</a><a class="btn btn--ghost" href="{f}.pdf" target="_blank" rel="noopener">{sm('file-text')}<span>{e(x['ex'])}</span></a></p></div></div></div></section>
 '''
 
 

@@ -1,0 +1,22 @@
+/* Пятый пакет инструментов: uptime-calc, password-generator, protocol-test, ip-calc, schema-checker, api-latency, cron-tester, har. Поверх pack2–pack4, только токены. */
+.tx select.chk__in{appearance:none;padding-right:40px;cursor:pointer}
+.tx input[type="file"].chk__in{padding-top:13px;padding-bottom:13px;line-height:1.5;cursor:pointer}
+.tx input[type="file"]::file-selector-button{margin-right:12px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--r-base);background:var(--surface-2,var(--surface));color:var(--text);font:600 .875rem/1.4 var(--font);cursor:pointer}
+.p5f{display:grid;gap:12px;margin-top:4px}
+.p5f input[type="file"]{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-base);background:var(--surface);color:var(--text);font:400 .9375rem/1.5 var(--font)}
+.p5f [data-name]{color:var(--text-2);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.p5b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tx .tk.is-off{opacity:.6}
+.tx .tin[hidden],.tx .p5b [hidden]{display:none}
+#pw-out{font-size:1.125rem;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* этапы одного запроса: части складываются в целое */
+.ph5{display:grid;gap:10px;margin:8px 0 12px}
+.ph5 svg{display:block;width:100%;height:14px}
+.ph5 ul{display:grid;gap:4px}
+.ph5 li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;color:var(--text);font-size:.9375rem;line-height:1.5}
+.ph5 b{font-weight:600;font-variant-numeric:tabular-nums}
+.ph5 i{width:12px;height:12px;border-radius:3px}
+.ph5--a{fill:var(--success);background:var(--success)}.ph5--b{fill:var(--text-2);background:var(--text-2)}.ph5--c{fill:var(--primary);background:var(--primary)}
+@media (forced-colors:active){.ph5 rect{stroke:CanvasText}.ph5 i{border:1px solid CanvasText}}
+.lk b{flex:0 1 auto;text-align:right;color:var(--text);font:600 .875rem/1.5 var(--font);font-variant-numeric:tabular-nums}
