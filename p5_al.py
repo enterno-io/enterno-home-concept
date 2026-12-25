@@ -4,7 +4,7 @@ from p2_base import HI, LO, MD, P, S
 V = '200 0.004 0.038 0.081 0.412 0.415\n200 0.003 0.037 0.080 0.398 0.401\n200 0.004 0.039 0.083 0.427 0.431\n200 0.003 0.036 0.079 0.405 0.408\n200 0.004 0.038 0.082 1.284 1.288\n200 0.003 0.037 0.080 0.409 0.412'
 D = dict(
  tool=dict(path='/api-latency', mon='api', icon='timer', cat='DeveloperApplication', crumb=P('Задержка API', 'API latency'), arg='url',
-  h1='', exs=['api.github.com', 'httpbin.org/get'], lead=P('Измерим ответ API из Москвы, Европы и Северной Америки. Покажем, где теряется время: в сети, при шифровании или на сервере.', 'We time your API from Moscow, Europe and North America and show where time goes: network, encryption or the server.'),
+  h1='', exs=['api.github.com', 'httpbin.org/get'], lead=P('Измерим ответ из Москвы, Европы и Северной Америки и покажем, где теряется время.', 'We time the reply from Moscow, Europe and North America and show where time is lost.'),
   f_l=P('Адрес метода API', 'API endpoint address'), btn=P('Измерить задержку', 'Measure latency'), hint=P('Отправим по одному запросу GET без токена. Адреса, которые меняют данные, не указывайте.', 'We send single GET requests with no token. Do not enter addresses that change data.'),
   cnote=P('Команда на серию замеров, разбор ее вывода и выгрузка — предложение этого макета. Сейчас инструмент делает по одному запросу GET из трех мест, без своих заголовков и токена.', 'The command for a series, reading its output and export are proposals of this mock-up. Today the tool sends one GET request from three places, with no custom headers or token.'),
   trust=[('globe', P('Три места проверки', 'Three locations')), ('timer', P('Время по этапам', 'Time by stage')), ('circle-check', P('Без регистрации', 'No sign-up'))],

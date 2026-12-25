@@ -14,12 +14,12 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     const off = s => p.$eval(`[data-copy="${s}"]`, x => x.disabled), pick = (name, v) => p.check(`input[name="${name}"][value="${v}"]`, { force: true });
 
     await go('uptime-calc');
-    ok(/8 (мин|min) 48/.test(await T('[data-h]')), 'sla: нарушение на 8:48', await T('[data-h]'));
-    await p.fill('#own-in', '99.5'); await p.click('#check button[type=submit]');
+    ok(/43 (мин|min) 12/.test(await T('[data-big]')), 'sla: 43:12 сразу', await T('[data-big]')); await p.fill('#up-l', '38\n14'); ok(/8 (мин|min) 48/.test(await T('[data-h]')), 'sla: нарушение на 8:48', await T('[data-h]'));
+    await p.fill('#up-p', '99.5'); await p.press('#up-p', 'Enter');
     ok(await p.inputValue('#up-p') === '99.5' && /2 (ч|h) 44/.test(await T('[data-h]')), 'sla: форма передала 99.5, запас 2:44', await T('[data-h]'));
     ok(p.url().endsWith(`uptime-calc${l}.html`), 'sla: страница не ушла', p.url());
-    await p.fill('#own-in', '120'); await p.click('#check button[type=submit]');
-    ok(await p.textContent('#chk-err') && await p.inputValue('#up-p') === '99.5', 'sla: 120% не принято');
+    await p.fill('#up-p', '120');
+    ok(await T('#up-e') && await off('up-out'), 'sla: 120% не принято'); await p.fill('#up-p', '99.9');
     await p.fill('#up-l', 'abc'); ok(await T('#up-e') && await off('up-out'), 'sla: плохой простой закрывает копирование');
     await p.fill('#up-l', '1:05'); ok(/1 (ч|h) 5/.test(await rows()), 'sla: 1:05 это час пять', await rows());
     await p.goto(`${base}/uptime-calc${l}.html?q=99.99`); ok(await p.inputValue('#up-p') === '99.99', 'sla: ?q= подставлен');
@@ -27,9 +27,19 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     await go('password-generator');
     const a = await T('#pw-out'); await p.click('[data-new]'); const c = await T('#pw-out');
     ok(a.length === 24 && c.length === 24 && a !== c, 'пароль: 24 знака, новый другой', [a.length, c.length]);
-    for (const [v, re] of [['hand', /^[^l1o0OI]{5}(-[^l1o0OI]{5}){3}$/], ['wifi', /^.{23}$/], ['srv', /^[A-Za-z0-9+/]{43}=$/]]) { await p.selectOption('#own-in', v); await p.click('#check button[type=submit]'); ok(re.test(await T('#pw-out')), 'пароль: ' + v, await T('#pw-out')); }
+    for (const [v, re] of [['hand', /^[^l1o0OI]{5}(-[^l1o0OI]{5}){3}$/], ['wifi', /^.{23}$/], ['srv', /^[A-Za-z0-9+/]{43}=$/], ['phr', /^[a-z]+(-[a-z]+){5}$/]]) { await pick('pwp', v); ok(re.test(await T('#pw-out')), 'пароль: ' + v, await T('#pw-out')); }
     await pick('pwp', 'wifi'); await p.fill('#pw-n', '53'); ok(await off('pw-out'), 'пароль: Wi-Fi не длиннее 63');
     await pick('pwp', 'site'); ok(/800-63B/.test(await T('[data-h]')) && !(await p.isVisible('#pw-n')), 'пароль: правила сайта');
+
+    await pick('pwp', 'mgr'); await p.uncheck('[data-sym]', { force: true }); ok(/^[A-Za-z0-9]{24}$/.test(await T('#pw-out')), 'пароль: без знаков');
+    await p.$eval('[data-r]', x => { x.value = 40; x.dispatchEvent(new Event('input', { bubbles: true })); }); ok((await T('#pw-out')).length === 40 && await p.inputValue('#pw-n') === '40', 'пароль: ползунок');
+    /* первый экран: ответ виден без прокрутки и нажатий */
+    for (const [w, h] of [[1440, 900], [390, 844], [360, 740]]) for (const [k, sel] of [['uptime-calc', '[data-big]'], ['password-generator', '[data-copy="pw-out"]'], ['ip-calc', '[data-big]'], ['cron-tester', '[data-big]'], ['har', '#hr-f'], ['schema-checker', '#check button']]) {
+      await p.setViewportSize({ width: w, height: h }); await go(k); const r = await p.$eval(sel, x => ({ b: Math.round(x.getBoundingClientRect().bottom), t: x.textContent })); ok(r.b <= h && (k === 'har' || r.t), `первый экран ${k} ${w}`, r);
+    }
+    await p.setViewportSize({ width: 1280, height: 900 });
+
+    for (const k of ['password-generator', 'cron-tester']) for (const v of ['progress', 'error']) { await p.goto(`${base}/${k}${l}.html?view=${v}`); ok(!(await p.isVisible('#more')) && await p.isVisible(v === 'error' ? '.v-err' : '.v-prg'), `${k} ${v}: без готового ответа`); }
 
     await go('protocol-test');
     for (const s of ['new', 'old', 'apache']) { await pick('prs', s); save(`pr-${s}${l}.conf`, await T('#pr-out')); ok(/http2|h2/.test(await T('#pr-out')), 'протокол: ' + s); }
@@ -37,7 +47,7 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     await p.fill('#pr-d', 'a b;rm'); ok(await T('#pr-e') && await off('pr-out'), 'протокол: мусор не принят');
 
     await go('ip-calc');
-    for (const [q, re] of [['198.51.100.8/30', /198\.51\.100\.9 – 198\.51\.100\.10/], ['10.0.0.0/31', /RFC|служебных|reserved/], ['2001:db8::/48', /65[\s ,]?536/]]) { await p.fill('#own-in', q); await p.click('#check button[type=submit]'); ok(re.test(await rows()), 'сеть: ' + q, await rows()); }
+    for (const [q, re] of [['198.51.100.8/30', /198\.51\.100\.9 – 198\.51\.100\.10/], ['10.0.0.0/31', /RFC|служебных|reserved/], ['2001:db8::/48', /65[\s ,]?536/]]) { await p.fill('#ip-q', q); ok(re.test(await rows()), 'сеть: ' + q, await rows()); }
     for (const q of ['0.0.0.255/24/1', '10.0.0.0 255.0.255.0', '10.0.0.0 0.0.0.255', '1.2.3.4/33']) { await p.fill('#ip-q', q); ok(await T('#ip-e') && await off('ip-out'), 'сеть: отказ ' + q); }
     await p.fill('#ip-q', '192.168.1.77/24'); await pick('ipo', 'nginx'); ok(/\^~ \/admin\/[\s\S]*allow 192\.168\.1\.0\/24;/.test(await T('#ip-out')), 'сеть: nginx'); save(`ip-nginx${l}.conf`, await T('#ip-out'));
     await p.fill('#ip-q', '0.0.0.0/0'); ok(await off('ip-out'), 'сеть: /0 не открываем всему интернету');
@@ -58,7 +68,7 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     await go('cron-tester');
     for (const s of ['cron', 'systemd', 'k8s', 'quartz']) { await pick('crw', s); save(`cr-${s}${l}.txt`, await T('#cr-out')); ok((await T('#cr-out')).length > 10, 'cron: ' + s); }
     await pick('crw', 'k8s'); await p.fill('#cr-e', '0 3 * * 7'); ok(/schedule: "0 3 \* \* 0"/.test(await T('#cr-out')), 'cron: k8s воскресенье 0');
-    await p.fill('#own-in', '0 0 13 * 5'); await p.click('#check button[type=submit]'); ok(/любого|either/.test(await T('[data-h]')), 'cron: число или день недели');
+    await p.fill('#cr-e', '0 0 13 * 5'); ok(/13 числа или по пятницам|day 13 .* or on Friday/.test(await T('[data-big]')), 'cron: словами', await T('[data-big]')); ok(/любого|either/.test(await T('[data-h]')), 'cron: число или день недели');
     for (const q of ['0 0 * * * *', '@reboot', '0 0 L * *', '61 * * * *']) { await p.fill('#cr-e', q); ok(await T('#cr-e2') && await off('cr-out'), 'cron: отказ ' + q); }
     await p.fill('#cr-e', '0 0 30 2 *'); ok(/никогда|never/.test(await T('[data-h]')), 'cron: 30 февраля');
     await p.fill('#cr-e', '0 * * * *'); await pick('crw', 'cron'); await p.fill('#cr-c', '/a;rm -rf /'); ok(await off('cr-out'), 'cron: путь с командой не принят');
@@ -66,7 +76,7 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     await go('har');
     const f = path.join(os.tmpdir(), 'p5-test.har'), bk = path.join(os.tmpdir(), 'p5-bad.har'); fs.writeFileSync(bk, '{');
     fs.writeFileSync(f, JSON.stringify({ log: { entries: [{ time: 5, request: { url: 'https://a.example/?token=SEKRET1', headers: [{ name: 'Cookie', value: 'SEKRET2' }], cookies: [], queryString: [{ name: 'token', value: 'SEKRET1' }], postData: { text: 'SEKRET3' } }, response: { status: 200, headers: [], cookies: [], content: { text: 'SEKRET4' } }, timings: {} }] } }));
-    await p.setInputFiles('#own-in', f); await p.click('#check button[type=submit]'); await p.waitForFunction(() => /p5-test/.test(document.querySelector('[data-name]').textContent));
+    ok(await p.evaluate(() => { const d = new DataTransfer(); d.items.add(new File(['{}'], 'x.har')); const e = new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }); document.querySelector('#h1').dispatchEvent(e); return e.defaultPrevented; }), 'har: промах мимо рамки'); await p.setInputFiles('#hr-f', f); await p.waitForFunction(() => /p5-test/.test(document.querySelector('[data-name]').textContent));
     const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-dl]')]), clean = fs.readFileSync(await d.path(), 'utf8');
     ok(!/SEKRET/.test(clean) && JSON.parse(clean).log.entries.length === 1 && d.suggestedFilename() === 'p5-test-clean.har', 'har: копия чистая', clean.slice(0, 200));
     ok(!/SEKRET/.test(await T('#hr-out')), 'har: в письме секретов нет');

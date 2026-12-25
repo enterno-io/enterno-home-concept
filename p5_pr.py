@@ -3,7 +3,7 @@ from p2_base import HI, LO, MD, P, S
 
 D = dict(
  tool=dict(path='/protocol-test', mon='http', icon='zap', cat='UtilitiesApplication', crumb=P('HTTP/2 и HTTP/3', 'HTTP/2 and HTTP/3'), arg='url',
-  h1='', lead=P('Узнайте, отвечает ли сайт по HTTP/2, объявлен ли HTTP/3 и сколько занимает ответ. Соберем настройку под вашу версию сервера.', 'Find out whether the site answers over HTTP/2, whether HTTP/3 is announced and how long a response takes. We build a config for your server version.'),
+  h1='', lead=P('Узнайте, включены ли HTTP/2 и HTTP/3, и возьмите настройку для сервера.', 'See whether HTTP/2 and HTTP/3 are on, and take a server config.'),
   f_l=P('Адрес сайта', 'Site address'), btn=P('Проверить протоколы', 'Check protocols'), hint=P('Проверяйте адрес, который открывают посетители: с www или без него.', 'Check the address visitors open: with or without www.'),
   cnote=P('Сборщик настройки, отчет PDF и таблица CSV — предложение этого макета. HTTP/3 инструмент сейчас определяет по объявлению сервера в заголовке Alt-Svc, отдельного соединения для этого вывода не требует.', 'The config builder, the PDF report and the CSV table are proposals of this mock-up. Today the tool detects HTTP/3 from the server’s Alt-Svc header and does not need a real connection for that verdict.'),
   trust=[('zap', P('Замер по каждому протоколу', 'Timing per protocol')), ('file-text', P('Готовая настройка', 'Ready config')), ('circle-check', P('Без регистрации', 'No sign-up'))],

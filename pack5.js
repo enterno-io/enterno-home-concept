@@ -25,29 +25,14 @@
     try { var u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname) && !u.username && !/["'`$\\]/.test(u.href) ? u : null; } catch (er) { return null; /* не адрес */ }
   };
 
-  /* поле первого экрана передает ввод рабочему блоку: страница никуда не уходит */
-  var own = $('[data-own]');
-  if (own) {
-    var oi = $('#own-in'), oe = $('#chk-err'), kind = own.dataset.own, goal = $('#' + own.dataset.to);
-    var good = { pct: function (v) { v = real(v); return v >= 0 && v <= 100; }, net: function (v) { return !P.net(v).err; }, cron: function (v) { return !P.cron(v).err; }, place: function () { return true; }, file: function () { return oi.files.length > 0; } }[kind];
-    var give = function () {
-      if (kind === 'file') { goal.dispatchEvent(new CustomEvent('p5file', { detail: oi.files[0] })); return; }
-      if (kind === 'place') { var r = $('input[name="pwp"][value="' + oi.value + '"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return; }
-      goal.value = oi.value.trim(); goal.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    own.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (!good(oi.value)) { oe.textContent = oe.dataset.msg; oi.setAttribute('aria-invalid', 'true'); oi.focus(); return; }
-      give();
-      var h = $('#sg-h');
-      h.tabIndex = -1; h.focus({ preventScroll: true });
-      $('#more').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-    oi.addEventListener('input', function () { oi.removeAttribute('aria-invalid'); oe.textContent = ''; });
-    $$('[data-ex]', own).forEach(function (b) { b.addEventListener('click', function () { oi.value = b.dataset.ex; oi.dispatchEvent(new Event('input')); $('button[type="submit"]', own).focus(); }); });
-    /* ссылка на готовый расчет: ?q= */
-    if (qs.get('q') && kind !== 'file' && kind !== 'place' && good(qs.get('q'))) { oi.value = qs.get('q'); goal.value = oi.value.trim(); }
-  }
+  /* рабочий блок и есть первый экран: ответ обновляется при вводе, страница никуда не уходит */
+  var own = $('form[data-own]'), oi = own && $('[data-main]', own);
+  if (own) own.addEventListener('submit', function (ev) { ev.preventDefault(); });
+  var set = function (v) { oi.value = v; oi.dispatchEvent(new Event('input', { bubbles: true })); };
+  $$('[data-ex]', own || document.createElement('i')).forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.ex); }); });
+  /* ссылка на готовый расчет: ?q= */
+  if (oi && oi.type === 'text' && qs.get('q')) oi.value = qs.get('q').slice(0, oi.maxLength > 0 ? oi.maxLength : 200);
+  var big = function (r, v, sub) { $('[data-big]', r).textContent = v || ''; var x = $('[data-sub]', r); if (x) x.textContent = sub || ''; };
 
   /* Доступность: уложились ли в обещание */
   var up = $('[data-upx]');
@@ -61,12 +46,15 @@
       var ch = uc.value.trim().split(/[\s;]+/).filter(Boolean).map(real), okC = ch.every(function (x) { return x >= 0 && x <= 100; });
       say('up-e', null, !okP ? ut.badp : !okL ? ut.badl : !okC ? ut.badc : '');
       ui.setAttribute('aria-invalid', String(!okP)); ul.setAttribute('aria-invalid', String(!okL)); uc.setAttribute('aria-invalid', String(!okC));
+      var tab = $('[data-tab]', up); tab.textContent = '';
+      if (okP) ut.per.forEach(function (n, i) { var w = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = n; b.textContent = P.dur(P.budget(p, [1, 7, 30, 90, 365][i] * 86400), D); w.appendChild(a); w.appendChild(b); tab.appendChild(w); });
+      big(up, okP ? P.dur(P.budget(p, d * 86400), D) : '', okP ? fill(ut.big, { d: d }) : '');
       if (!okP || !okL || !okC) { head(up); list(up, []); put('up-out', '', ut.fix); return; }
       var all = d * 86400, lim = P.budget(p, all), used = ls.reduce(function (a, x) { return a + x * 60; }, 0), left = lim - used, fact = Math.max(0, 100 - used / all * 100);
       if (used > all) { say('up-e', ul, ut.much); head(up); list(up, []); put('up-out', '', ut.fix); return; }
-      head(up, left >= 0 ? fill(ut.ok, { t: P.dur(left, D) }) : fill(ut.no, { t: P.dur(-left, D) }));
+      head(up, !ls.length ? ut.none : left >= 0 ? fill(ut.ok, { t: P.dur(left, D) }) : fill(ut.no, { t: P.dur(-left, D) }));
       var f = Math.floor(fact * 1000 + 1e-6) / 1000;  /* вниз: 99,8996 не должно выглядеть как 99,9 */
-      var rows = [fill(ut.lim, { t: P.dur(lim, D) }), fill(ut.used, { t: P.dur(used, D), f: num(f, 3) })];
+      var rows = ls.length ? [fill(ut.lim, { t: P.dur(lim, D) }), fill(ut.used, { t: P.dur(used, D), f: num(f, 3) })] : [];
       if (ch.length > 1) { var c = Math.floor(P.chain(ch) * 1000 + 1e-6) / 1000; rows.push(fill(ut.chain, { p: num(c, 3), t: P.dur(P.budget(P.chain(ch), all), D) })); if (P.chain(ch) < p) rows.push(ut.weak); }
       list(up, rows);
       put('up-out', fill(ut.doc, { p: num(p, 5), d: d, t: P.dur(lim, D) }));
@@ -76,30 +64,49 @@
   /* Пароли */
   var pw = $('[data-pwx]');
   if (pw) {
-    var pt = txt(pw), pn = $('#pw-n'), last = '';
+    var pt = txt(pw), pn = $('#pw-n'), pr0 = $('[data-r]', pw), sym = $('[data-sym]', pw), out0 = $('#pw-out');
     var rnd = function (n) { return crypto.getRandomValues(new Uint8Array(n)); };
     var grp = function (s) { return s.match(/.{1,5}/g).join('-'); };
-    var LEN = { mgr: 24, hand: 20, wifi: 20, srv: 32 };
-    var make = function () {
-      var k = val('pwp', pw), n = +pn.value;
-      pn.closest('.tin').hidden = k === 'site'; $('[data-new]', pw).hidden = k === 'site';
-      list(pw, pt.tip[k]);
-      if (k === 'site') { say('pw-e', pn, ''); head(pw, pt.siteh); put('pw-out', pt.site); return; }
-      if (!/^\d{1,3}$/.test(pn.value.trim()) || n < 15 || n > (k === 'wifi' ? 52 : 128)) { say('pw-e', pn, k === 'wifi' ? pt.badw : pt.bad); head(pw); put('pw-out', '', pt.fix); return; }
-      say('pw-e', pn, '');
-      var b, s;
-      if (k === 'srv') { s = btoa(String.fromCharCode.apply(null, rnd(n))); b = n * 8; }
-      else if (k === 'mgr') { s = P.pick(n, P.SETS.full, rnd); b = P.bits(n, P.SETS.full.length); }
-      else { s = grp(P.pick(n, P.SETS.hand, rnd)); b = P.bits(n, P.SETS.hand.length); }
-      head(pw, fill(pt.bits, { b: num(b) })); put('pw-out', s);
+    /* вид: длина сразу, от, до, подпись, ошибка */
+    var K = { mgr: [24, 15, 128, 'len', 'bad'], phr: [6, 6, 12, 'lenw', 'badp'], hand: [20, 15, 128, 'len', 'bad'], wifi: [20, 15, 52, 'len', 'badw'], srv: [32, 16, 64, 'lenb', 'bads'] };
+    var quiet = 0, plural = new Intl.PluralRules(ru ? 'ru' : 'en');
+    /* цифры и знаки другим цветом: так пароль легче прочитать и сверить */
+    var paint = function (s) {
+      out0.textContent = '';
+      (s.match(/[A-Za-z]+|\d+|[^A-Za-z\d]+/g) || []).forEach(function (x) { var i = document.createElement('span'); i.textContent = x; if (/\d/.test(x)) i.className = 'pwo--d'; else if (!/[A-Za-z]/.test(x)) i.className = 'pwo--s'; out0.appendChild(i); });
     };
-    pw.addEventListener('input', function (ev) { if (ev.target === pn) make(); });
-    pw.addEventListener('change', function (ev) {
-      var k = val('pwp', pw);
-      if (ev.target.name === 'pwp') { if (LEN[k]) pn.value = LEN[k]; $('label[for="pw-n"]').textContent = k === 'srv' ? pt.lenb : pt.len; make(); }
+    /* среднее время подбора при 10^12 попыток в секунду, лет */
+    var crack = function (b) { var y = Math.pow(2, b - 1) / 1e12 / 31557600; return fill(pt.crack, { t: y > 1.38e10 ? pt.ever : fill(pt.yr, { n: y < 1e6 ? num(Math.round(y / 100) * 100) : new Intl.NumberFormat(ru ? 'ru-RU' : 'en-GB', { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 0 }).format(y) }) }); };
+    var make = function () {
+      var k = val('pwp', pw), site = k === 'site', c = K[k], n = +pn.value;
+      $('.pwl', pw).hidden = site; $('[data-new]', pw).hidden = site; sym.closest('.tk').hidden = k !== 'mgr'; out0.classList.toggle('is-text', site);
+      list(pw, pt.tip[k]);
+      if (site) { say('pw-e', pn, ''); head(pw, pt.siteh); $('[data-crack]', pw).textContent = ''; $('.pwm', pw).hidden = true; put('pw-out', pt.site); return; }
+      $('.pwm', pw).hidden = false;
+      if (!/^\d{1,3}$/.test(pn.value.trim()) || n < c[1] || n > c[2]) { say('pw-e', pn, pt[c[4]]); head(pw); $('[data-crack]', pw).textContent = ''; $('.pwm', pw).dataset.lvl = 0; put('pw-out', '', pt.fix); return; }
+      say('pw-e', pn, '');
+      var b, s, W = window.P5W;
+      if (k === 'srv') { s = btoa(String.fromCharCode.apply(null, rnd(n))); b = n * 8; }
+      else if (k === 'phr') { s = P.words(n, W, rnd).join('-'); b = P.bits(n, W.length); }
+      else if (k === 'mgr') { var set0 = sym.checked ? P.SETS.full : P.SETS.full.slice(0, 62); s = P.pick(n, set0, rnd); b = P.bits(n, set0.length); }
+      else { s = grp(P.pick(n, P.SETS.hand, rnd)); b = P.bits(n, P.SETS.hand.length); }
+      var lv = b < 80 ? 2 : b < 112 ? 3 : 4;
+      $('.pwm', pw).dataset.lvl = lv;
+      head(pw, pt.lvl[lv - 2] + ': ' + num(b) + ' ' + pt.bit[plural.select(b)]); $('[data-crack]', pw).textContent = crack(b);
+      put('pw-out', s); paint(s);
+      clearTimeout(quiet); quiet = setTimeout(function () { $('[data-say]', pw).textContent = pt.made + '. ' + $('[data-h]', pw).textContent; }, 700);
+    };
+    var kind0 = function () {
+      var c = K[val('pwp', pw)]; if (!c) return;
+      pn.value = c[0]; pr0.min = c[1]; pr0.max = c[2]; pr0.value = c[0];
+      $('label[for="pw-n"]').textContent = pt[c[3]]; $('#pw-nl').textContent = pt[c[3]];
+    };
+    pw.addEventListener('input', function (ev) {
+      if (ev.target === pn) { pr0.value = pn.value; make(); } else if (ev.target === pr0) { pn.value = pr0.value; make(); }
     });
+    pw.addEventListener('change', function (ev) { if (ev.target.name === 'pwp') { kind0(); make(); } else if (ev.target === sym) make(); });
     $('[data-new]', pw).addEventListener('click', make);
-    make();
+    kind0(); make();
   }
 
   /* HTTP/2 и HTTP/3: настройка под свою версию */
@@ -128,12 +135,17 @@
       var r = P.net(iq.value), n = id.value.trim(), okN = !n || /^\d{1,8}$/.test(n) && +n > 0;
       say('ip-e', iq, r.err ? it.err[r.err] : ''); id.setAttribute('aria-invalid', String(!okN));
       if (!r.err && !okN) $('#ip-e').textContent = it.badn;
-      if (r.err) { head(ip); list(ip, []); put('ip-out', '', it.err[r.err]); return; }
-      var net = r.net + '/' + r.p, big = function (x) { return x > BigInt(1e9) ? '2^' + (x.toString(2).length - 1) : num(Number(x)); }, rows = [it.net + ': ' + net];
+      var bi = $('[data-bits]', ip), bt = $('[data-bt]', ip); bi.hidden = !!r.err || r.v !== 4; bt.textContent = '';
+      if (r.err) { big(ip); head(ip); list(ip, []); put('ip-out', '', it.err[r.err]); return; }
+      var net = r.net + '/' + r.p, sz = function (x) { return x > BigInt(1e9) ? '2^' + (x.toString(2).length - 1) : num(Number(x)); }, rows = [it.net + ': ' + net];
       if (r.v === 4) {
+        $$('i', bi).forEach(function (x, i) { x.className = i < r.p ? 'is-net' : ''; });
+        bt.textContent = fill(it.bits, { n: r.p, h: 32 - r.p });
+        big(ip, num(r.hosts) + ' ' + it.dev);
         rows.push(it.mask + ': ' + r.mask + ', ' + it.wild + ': ' + r.wild, it.range + ': ' + (r.first === r.end ? r.first : r.first + ' – ' + r.end), it.hosts + ': ' + num(r.hosts), r.p === 32 ? it.one : r.p === 31 ? it.p2p : it.bc + ': ' + r.bcast);
       } else {
-        rows.push(it.range + ': ' + r.net + ' – ' + r.last, r.subs === null ? it.sub64 : it.subs + ': ' + big(r.subs));
+        big(ip, r.subs === null ? net : sz(r.subs) + ' ' + it.sub);
+        rows.push(it.range + ': ' + r.net + ' – ' + r.last, r.subs === null ? it.sub64 : it.subs + ': ' + sz(r.subs));
         if (r.p === 127) rows.push(it.p127);
       }
       if (n && okN) { var f = P.fit(+n); rows.push(f < 0 ? it.nofit : fill(it.fit, { n: num(+n), p: f, h: num(Math.pow(2, 32 - f) - 2) })); }
@@ -195,10 +207,12 @@
       var msg = o.err ? o.err === 'field' ? fill(ct.err.field, { f: ct.f[o.at] }) : ct.err[o.err] : w !== 'quartz' && !okC ? ct.badc : '';
       say('cr-e2', o.err ? ce : null, msg); ce.setAttribute('aria-invalid', String(!!o.err)); cc.setAttribute('aria-invalid', String(!okC));
       if (!o.err && w === 'k8s') o = P.k8s(o);
-      if (o.err) { head(cr); list(cr, []); put('cr-out', '', msg); return; }
+      $$('#cr-fs li').forEach(function (x, i) { x.classList.toggle('is-bad', o.err === 'field' && o.at === i); });
+      if (o.err) { big(cr); head(cr); list(cr, []); put('cr-out', '', msg); return; }
       /* systemd всегда требует оба условия, остальные — по правилу cron; в выдаче Quartz и systemd «или» уже разложено на два расписания */
       var runs = P.next(o, tz, Date.now(), 5);
       list(cr, runs.length ? runs.map(function (x) { return day.format(x.w); }) : [ct.never]);
+      big(cr, P.say(o, ct.say));
       head(cr, !runs.length ? ct.never : o.or ? ct.or : o.both ? ct.and : ct.ok);
       if (msg) { put('cr-out', '', msg); return; }
       var name = cmd.split('/').pop().replace(/\.[a-z]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'job', out;
@@ -235,8 +249,14 @@
       if (file.size > 52428800) { say('hr-e', hf, ht.err.big); clean = null; hd.disabled = true; $('[data-name]', hr).textContent = file.name; head(hr); list(hr, []); put('hr-out', '', ht.err.big); return; }
       file.text().then(function (t) { if (me === turn) show(t, file.name); }, function () { if (me === turn) { clean = null; hd.disabled = true; say('hr-e', hf, ht.err.read); } });
     };
+    hf.addEventListener('click', function () { hf.value = ''; });  /* тот же файл можно выбрать повторно */
     hf.addEventListener('change', function () { read(hf.files[0]); });
-    hf.addEventListener('p5file', function (ev) { read(ev.detail); });
+    var dz = $('[data-drop]', hr);
+    /* файл принимаем в любом месте страницы: промах мимо рамки не должен уводить на другую страницу */
+    var files = function (ev) { return ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types, 'Files') >= 0; };
+    document.addEventListener('dragover', function (ev) { if (files(ev)) { ev.preventDefault(); dz.classList.add('is-over'); } });
+    document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget) dz.classList.remove('is-over'); });
+    document.addEventListener('drop', function (ev) { if (!files(ev)) return; ev.preventDefault(); dz.classList.remove('is-over'); hf.value = ''; read(ev.dataTransfer.files[0]); });
     var demo = function () { turn++; hf.value = ''; show(JSON.stringify(ht.sample), ht.sname); };
     hs.addEventListener('click', demo);
     hd.addEventListener('click', function () {

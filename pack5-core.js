@@ -184,6 +184,33 @@
     return o.or ? [byDom, byDow] : null;  /* «и» по двум полям Quartz не умеет */
   };
 
+  /* строка cron словами; T — подписи на языке страницы */
+  C.say = function (o, T) {
+    var put = function (s, v) { return s.replace(/\{\w+\}/, v); };
+    var row = function (a) { var d = a[1] - a[0]; return a.every(function (x, k) { return !k || x - a[k - 1] === d; }) ? d : 0; };
+    /* 1, 2, 3 → 1–3; длинный ряд с равным шагом → 1, 3, 5 … 31 */
+    var pack = function (a) { if (a.length > 4 && row(a) > 1) return a.slice(0, 3).join(', ') + ' … ' + a[a.length - 1]; var r = []; for (var i = 0; i < a.length; i++) { var j = i; while (a[j + 1] === a[j] + 1) j++; if (j - i > 1) { r.push(a[i] + '–' + a[j]); i = j; } else r.push(a[i]); } return r.join(', '); };
+    var span = function (a, b) { return T.span.replace('{a}', a).replace('{b}', b); };
+    var names = function (a, n, k) { return a.map(function (x) { return n[x - k]; }).join(', '); };
+    var even = function (f, full) { var l = f.list, s = l[1] - l[0]; return l.length > 1 && l[0] === 0 && full % s === 0 && l.length === full / s ? s : 0; };
+    var mi = o.min.list, ho = o.hour.list, ms = even(o.min, 60), hs = even(o.hour, 24), free = ho.length === 24, time, often = false;
+    if (mi.length === 1 && ho.length <= 4) time = T.in_ + ' ' + ho.map(function (h) { return two(h) + ':' + two(mi[0]); }).join(', ');
+    else {
+      often = free || mi.length === 60 || ms > 1 || mi.length === 1 && (hs > 1 || row(ho) === 1);
+      time = mi.length === 60 ? T.mins : ms > 1 ? put(T.step, ms) : mi.length === 1 && hs > 1 ? put(T.hstep, hs) + (mi[0] ? ', ' + put(T.at1, mi[0]) : '') : mi.length === 1 && free ? T.hour + (mi[0] ? ', ' + put(T.at1, mi[0]) : '') : put(T.atm, pack(mi));
+      if (!free && !(mi.length === 1 && hs > 1)) {
+        var line = ho.length === 1 || row(ho) === 1, h1 = two(ho[0]), h2 = two(ho[ho.length - 1]);
+        if (mi.length === 1 && line) time = T.hour + ' ' + span(h1 + ':' + two(mi[0]), h2 + ':' + two(mi[0]));
+        else time += ', ' + (line ? span(h1 + ':00', h2 + ':59') : put(T.hrs, pack(ho)));
+      }
+    }
+    var dl = o.dow.list, ad = dl.length === 7, am = o.dom.list.length === 31, w = dl.join('') === '12345' ? T.wd : dl.join('') === '06' ? T.we : put(T.on, names(dl, T.d, 0)), n = put(T.dom, pack(o.dom.list));
+    var low = function (x) { return /^On (?=[A-Z])/.test(x) ? 'on ' + x.slice(3) : x[0].toLowerCase() + x.slice(1); };
+    var any = o.or ? ad || am : ad && am, day = any ? T.every : o.or ? n + T.or_ + low(w) : ad ? n : am ? w : n + T.and_ + low(w);
+    var s = any && often ? cap(time) : day + ' ' + time;
+    return s + (o.mon.list.length < 12 ? ', ' + put(T.mon, names(o.mon.list, T.m, 1)) : '');
+  };
+
   /* ── пароли ── */
   C.SETS = { full: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{};:,.?', hand: 'abcdefghjkmnpqrstuvwxyz23456789' };
   C.bits = function (len, size) { return Math.floor(len * Math.log(size) / Math.LN2 + 1e-9); };
@@ -191,6 +218,13 @@
   C.pick = function (len, set, rnd) {
     var out = '', top = 256 - 256 % set.length;
     while (out.length < len) { var b = rnd(64); for (var i = 0; i < b.length && out.length < len; i++) if (b[i] < top) out += set[b[i] % set.length]; }
+    return out;
+  };
+
+  /* слова: 16 случайных бит, лишний хвост отбрасываем */
+  C.words = function (n, list, rnd) {
+    var out = [], top = 65536 - 65536 % list.length;
+    while (out.length < n) { var b = rnd(2), v = b[0] * 256 + b[1]; if (v < top) out.push(list[v % list.length]); }
     return out;
   };
 

@@ -669,23 +669,31 @@ def main_html(key, lang):
         <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
         <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
       </form>'''
-    return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
-  {sb.concept(lang, *proto, st.switcher(lang))}
-  <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
-
-  <section class="hero sl__hero" aria-labelledby="h1">
-    <div class="hero__txt">
-      <h1 id="h1">{e(t['h1'])}</h1>
-      <p class="lead">{e(t['lead'])}</p>
-      {pack5.form(t, tt, url) if 'own' in t else form}
-      <ul class="trust">{trust}</ul>
-    </div>
-    <div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + name)}">
+    tool1 = key in pack5.BENCH
+    t['_ex'] = tt['ex_l']
+    sample = f'''<div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + name)}">
       <div class="frame__bar"><span class="url sx__host">{sm(t['icon'] if subj else 'globe')}{name}</span><span class="tag">{e(tt['tag'])}</span></div>
       <div class="sx__top">{head}<div><p class="sx__st"><span class="dot dot--{t['dot']}" aria-hidden="true"></span>{e(stn)}</p><p class="sx__by">{e(t['by'])}</p></div></div>
       <div class="sx__v">{hero(t, s)}</div>
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
+    </div>'''
+    more = '' if tool1 else f'''  <section class="sec band" id="more" aria-labelledby="sg-h">
+    <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
+    {sig(t, s)}
+  </section>
+'''
+    return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
+  {sb.concept(lang, *proto, st.switcher(lang))}
+  <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
+
+  <section class="hero sl__hero{' hero--b' if tool1 else ''}" aria-labelledby="h1">
+    <div class="hero__txt">
+      <h1 id="h1">{e(t['h1'])}</h1>
+      <p class="lead">{e(t['lead'])}</p>
+      {'' if 'own' in t else form}
+      {'' if tool1 else f'<ul class="trust">{trust}</ul>'}
     </div>
+    {sig(t, s) if tool1 else sample}
   </section>
 {as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally)}
   {nav_html(key, i)}
@@ -694,11 +702,7 @@ def main_html(key, lang):
     {t.get('rep_top', '')}<div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
   </section>
 {demote(st.result_more(lang, L, s))}
-{td.export_html(key, i, host, L('/pricing'), L('/register'))}  <section class="sec band" id="more" aria-labelledby="sg-h">
-    <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
-    {sig(t, s)}
-  </section>
-
+{td.export_html(key, i, host, L('/pricing'), L('/register'))}{more}
   {ace_html(key, t, s, i, host, tt['bw_new'], H.get('ace'))}
 
   {tasks_html(key, i, host, H.get('tasks'))}
@@ -799,7 +803,7 @@ def page(key, lang):
     if key in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS):  # следующий пакет берет и стили предыдущих
         n = 5 if key in pack5.KEYS else 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
         css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in range(2, n + 1))
-        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n' + ('<script src="pack5-core.js"></script>\n' if n == 5 else '') + f'<script src="pack{n}.js"></script>')
+        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n' + (('<script src="pack5-words.js"></script>\n' if key == 'password-generator' else '') + '<script src="pack5-core.js"></script>\n' if n == 5 else '') + f'<script src="pack{n}.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
