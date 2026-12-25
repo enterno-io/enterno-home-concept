@@ -33,8 +33,7 @@
     var at = txt(ac), ai = $('#ac-ip'), demo = ai.defaultValue; /* адрес из примера отчета: он из диапазона для документации */
     live(ac, function () {
       var raw = ai.value.trim(), ok = pub(raw) || raw === demo, deny = val('aca', ac) === 'deny', c24 = val('acn', ac) === '24', srv = val('acs', ac), p = raw.split('.').slice(0, 3).join('.');
-      say('ac-e', raw && !ok ? ai : null, ok ? '' : at.bad);
-      if (!raw || ok) ai.setAttribute('aria-invalid', 'false');
+      say('ac-e', ai, ok ? '' : at.bad);
       $('[data-r]', ac).textContent = ok ? at.rng + ': ' + (c24 ? p + '.0 – ' + p + '.255' : raw) : '';
       if (!ok) { put('ac-out', '', at.bad); return; }
       var net = c24 ? p + '.0/24' : raw, out;
@@ -217,34 +216,78 @@
       for (var i = 0; i < part.length; i++) { var at = path.indexOf(part[i], pos); if (at < 0) return false; pos = at + part[i].length; }
       return end ? path.length - tail.length >= pos && path.slice(path.length - tail.length) === tail : path.indexOf(tail, pos) > -1;
     };
-    live(rb, function () {
-      $('[data-own]', rb).hidden = bb.value !== '';
-      var bot = (bb.value || bo.value.trim()).toLowerCase(), raw = bp.value.trim(), path = raw.replace(/^[a-z]+:\/\/[^\/?#]+/i, '').replace(/#.*$/, '') || (/^[a-z]+:\/\//i.test(raw) ? '/' : '');
-      var okB = /^[a-z][a-z0-9_-]*$/.test(bot), okP = path[0] === '/', h = $('[data-h]', rb), c = $('[data-c]', rb), li = [];
-      bo.setAttribute('aria-invalid', String(!okB)); bp.setAttribute('aria-invalid', String(!okP));
-      $('#rt-e').textContent = !okB ? bt.bad : !okP ? bt.path : '';
-      c.textContent = '';
-      if (!okB || !okP) { h.textContent = '—'; h.dataset.k = ''; list($('[data-l]', rb), []); return; }
-      path = dec(path);
-      var f = rules(bv.value), names = [bot], pick = [], own = '';
+    /* example.ru/cart/ копируют без https: первую часть с точкой и зоной считаем сайтом, page.html оставляем страницей */
+    var FILE = /\.(html?|php|aspx?|jsp|pdf|css|js|json|xml|txt|jpe?g|png|gif|svg|webp|ico|docx?|xlsx?|zip|csv|md)$/i;
+    var norm = function (raw) {
+      var x = raw.trim(), h = /^[a-z]+:\/\//i.test(x) ? null : x.match(/^((?:[\p{L}\d-]+\.)+\p{L}{2,}|(?:[a-z\d-]+\.)+xn--[a-z\d-]+)(?::\d+)?(?=[\/?#]|$)/iu);
+      if (h && x[h[0].length] !== '/' && FILE.test(h[1])) h = null;
+      x = (h ? x.slice(h[0].length) : x.replace(/^[a-z]+:\/\/[^\/?#]+/i, '')).replace(/#.*$/, '') || '/';
+      return x[0] === '/' ? x : '/' + x; /* catalog и /catalog это один адрес */
+    };
+    /* путь, который проверяли на деле, показываем, если он отличается от введенного без схемы */
+    var guess = function (raw, path) { return !/^([a-z]+:\/)?\//i.test(raw.trim()) && dec(raw.trim()) !== path; };
+    var botName = function () { var b = (bb.value || bo.value.trim()).toLowerCase(); return /^[a-z][a-z0-9_-]*$/.test(b) ? b : ''; };
+    /* какая группа действует на робота: своя, запасная или общая */
+    var group = function (f, bot) {
+      var names = [bot], pick = [], own = '';
       if (/^yandex./.test(bot)) names.push('yandex');
       if (/^googlebot-/.test(bot)) names.push('googlebot');
       /* рекламные роботы Google общую группу не читают */
       var ads = /^(adsbot-google|mediapartners-google)/.test(bot);
       if (!ads) names.push('*');
       names.some(function (n) { pick = f.g.filter(function (x) { return x.ua.indexOf(n) > -1; }); own = n; return pick.length; });
-      var got = pick.reduce(function (a, x) { return a.concat(x.r); }, []).filter(function (r) { return hit(r.p, path); }).sort(function (a, b) { return b.w - a.w || b.ok - a.ok; });
-      var ok = !got.length || got[0].ok;
+      return { pick: pick, own: own, ads: ads, r: pick.reduce(function (a, x) { return a.concat(x.r); }, []) };
+    };
+    /* подошедшие правила, первое решает: длиннее, при равенстве разрешение */
+    var match = function (rs, path) { return rs.filter(function (r) { return hit(r.p, path); }).sort(function (a, b) { return b.w - a.w || b.ok - a.ok; }); };
+    live(rb, function () {
+      $('[data-own]', rb).hidden = bb.value !== '';
+      var bot = botName(), okP = !!bp.value.trim(), h = $('[data-h]', rb), c = $('[data-c]', rb), li = [];
+      bo.setAttribute('aria-invalid', String(!bot)); bp.setAttribute('aria-invalid', String(!okP));
+      $('#rt-e').textContent = !bot ? bt.bad : !okP ? bt.path : '';
+      c.textContent = '';
+      if (!bot || !okP) { h.textContent = '—'; h.dataset.k = ''; list($('[data-l]', rb), []); return; }
+      var path = dec(norm(bp.value)), f = rules(bv.value), g = group(f, bot), got = match(g.r, path), ok = !got.length || got[0].ok;
+      if (guess(bp.value, path)) li.push(fill(bt.as, { p: path }));
       if (path === '/robots.txt') { ok = true; li.push(bt.self); }
       else if (!bv.value.trim()) li.push(bt.empty);
       else {
-        li.push(pick.length ? bt.grp + ': ' + own : ads ? bt.ads : bt.nogrp);
-        if (got.length) { c.textContent = got[0].l; li.push(fill(bt.rule, { n: got[0].n })); if (got.length > 1) li.push(got[1].w === got[0].w && got[1].ok !== got[0].ok ? bt.tie : bt.lose); } else if (pick.length) li.push(bt.none);
-        if (pick.length && own !== '*' && f.g.some(function (x) { return x.ua.indexOf('*') > -1; })) li.push(bt.own);
+        li.push(g.pick.length ? bt.grp + ': ' + g.own : g.ads ? bt.ads : bt.nogrp);
+        if (got.length) { c.textContent = got[0].l; li.push(fill(bt.rule, { n: got[0].n })); if (got.length > 1) li.push(got[1].w === got[0].w && got[1].ok !== got[0].ok ? bt.tie : bt.lose); } else if (g.pick.length) li.push(bt.none);
+        if (g.pick.length && g.own !== '*' && f.g.some(function (x) { return x.ua.indexOf('*') > -1; })) li.push(bt.own);
       }
       if (f.odd) li.push(fill(bt.odd, { n: f.odd }));
       h.textContent = ok ? bt.yes : bt.no; h.dataset.k = ok ? 'yes' : 'no';
       list($('[data-l]', rb), li);
+    });
+
+    /* список адресов: те же правила и тот же робот, что выше */
+    var rm = $('[data-rbm]'), mt2 = txt(rm), cols = JSON.parse(rm.dataset.cols), ml = $('#rt-m'), body = $('tbody', rm), MAX = 200, csv = [];
+    var many = function () {
+      var bot = botName(), all = ml.value.split(/\r\n|\r|\n/).map(function (x) { return x.trim(); }).filter(Boolean), rs = bot ? group(rules(bv.value), bot).r : [], no = 0;
+      body.textContent = ''; csv = [];
+      if (bot) all.slice(0, MAX).forEach(function (raw) {
+        var path = dec(norm(raw)), self = path === '/robots.txt', got = self ? [] : match(rs, path), ok = !got.length || got[0].ok;
+        var why = self ? mt2.self : got.length ? fill(mt2.line, { n: got[0].n }) + ': ' + got[0].l : mt2.none;
+        var tr = document.createElement('tr'), th = document.createElement('th'), code = document.createElement('code'), d = document.createElement('td'), w = document.createElement('td'), b = document.createElement('b');
+        if (!ok) no++;
+        th.scope = 'row'; code.textContent = guess(raw, path) ? raw + ' → ' + path : raw; th.appendChild(code);
+        b.className = 'p3d'; b.dataset.k = ok ? 'yes' : 'no'; b.textContent = ok ? bt.yes : bt.no; d.dataset.l = cols[1]; d.appendChild(b);
+        w.dataset.l = cols[2]; w.textContent = why;
+        tr.appendChild(th); tr.appendChild(d); tr.appendChild(w); body.appendChild(tr);
+        csv.push([code.textContent, b.textContent, why]);
+      });
+      var n = csv.length;
+      $('[data-s]', rm).textContent = !bot ? mt2.bot : !n ? mt2.empty : fill(mt2.sum, { b: bb.value || bo.value.trim(), y: n - no, n: no }) + (all.length > MAX ? '. ' + fill(mt2.cut, { n: MAX }) : '');
+      $('[data-w]', rm).hidden = $('[data-csv]', rm).disabled = !n;
+    };
+    live(rm, many); rb.addEventListener('input', many); rb.addEventListener('change', many);
+    $('[data-csv]', rm).addEventListener('click', function () {
+      /* ячейка, похожая на формулу, получает апостроф: иначе таблица ее выполнит */
+      var cell = function (x) { return '"' + x.replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"'; };
+      var u = URL.createObjectURL(new Blob(['\ufeff' + [cols].concat(csv).map(function (r) { return r.map(cell).join(mt2.sep); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+      a.href = u; a.download = 'robots-check.csv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
     });
   }
 

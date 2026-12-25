@@ -492,6 +492,22 @@ def nav_html(key, i):
     return f'<nav class="tnav" aria-label="{e(tm.NAV[i])}"><ul>' + ''.join(f'<li><a href="#{a}">{e(n[i])}</a></li>' for a, n in it) + '</ul></nav>'
 
 
+# инструменты, которым нужен только домен: из ссылки или почты берем его сами
+HOST_KEYS = ('dns', 'whois', 'ping', 'ip', 'mx-lookup', 'subdomain-enum', 'traceroute', 'email-check', 'spam', 'port-scanner', 'propagation')
+HOST_ERR = ('Это адрес внутренней сети: снаружи его не проверить. Введите внешний адрес или домен.', 'This is a private network address and cannot be checked from outside. Enter a public address or a domain.')
+NX = (('Начните с этого', 'К плану правок'), ('Start here', 'See the fix plan'))
+
+
+def next_step(key, i, host, t):
+    """Первый шаг плана прямо в карточке вердикта: сам план ниже на два-три экрана."""
+    if key in td.DEEP:
+        _, _, h, why, *_ = loc(td.DEEP[key], i, host)['plan'][0]
+        to = 'plan'
+    else:
+        (_, _, h, why, *_), to = t['seo']['plan'][0], 'seo-plan'
+    return f'<div class="nx"><p><span>{e(NX[i][0])}</span><b>{e(h)}</b><small>{e(why)}</small></p><a class="btn btn--primary btn--sm" href="#{to}">{e(NX[i][1])}{sm("arrow-right")}</a></div>'
+
+
 def guide_html(lang, key, link):
     """Справочник под поисковые запросы: таблица и короткие ответы со ссылками на соседние инструменты."""
     g = seo.SEO[lang][key]['guide']
@@ -631,7 +647,7 @@ def main_html(key, lang):
     <div class="hero__txt">
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
-      <form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk{" data-raw" if key == "redirects" else ""}>
+      <form class="chk" id="check" action="{e(url)}" method="get" novalidate data-chk{" data-raw" if key == "redirects" else ""}{f' data-host="{e(HOST_ERR[i])}"' if key in HOST_KEYS else ""}>
         <input type="hidden" name="autorun" value="1">
         <label class="chk__l" for="chk-url">{e(t.get('f_l', tt['f_l']))}</label>
         <div class="chk__row"><div class="chk__f">{ico('globe', 'ico chk__ic')}<input class="chk__in" id="chk-url" name="{t.get('arg', 'url')}" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="{e(tt['f_ph'])}" aria-describedby="chk-hint chk-err" required></div>
@@ -649,7 +665,7 @@ def main_html(key, lang):
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', '', s, head, 'globe', t['dot'], '', key)}
+{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, 'globe', t['dot'], '', key)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>

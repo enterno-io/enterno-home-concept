@@ -407,7 +407,7 @@
     <div class="hero__txt">
       <h1 id="h1"><n-t>Проверка <n-b>DNS-записей</n-b> домена</n-t></h1>
       <p class="lead">Куда ведет домен, кто принимает почту и что мешает письмам доходить. Переезжаете на другой сервер? Разложим смену записи по датам с учетом TTL.</p>
-      <form class="chk" id="check" action="https://enterno.io/dns" method="get" novalidate data-chk>
+      <form class="chk" id="check" action="https://enterno.io/dns" method="get" novalidate data-chk data-host="Это адрес внутренней сети: снаружи его не проверить. Введите внешний адрес или домен.">
         <input type="hidden" name="autorun" value="1">
         <label class="chk__l" for="chk-url">Домен или адрес сайта</label>
         <div class="chk__row"><div class="chk__f"><svg class="ico chk__ic" aria-hidden="true"><use href="#i-globe"></use></svg><input class="chk__in" id="chk-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ваш-сайт.ru" aria-describedby="chk-hint chk-err" required></div>
@@ -462,7 +462,7 @@
           <p class="sx__by">Найдено 9 записей, 1 замечание. Проверено 22.12.2026 в 14:32</p>
         </div>
       </div>
-      
+      <div class="nx"><p><span>Начните с этого</span><b>Начните получать отчеты DMARC</b><small>Политика p=none без адреса для отчетов ничего не дает: письма не блокируются, и вы не знаете о подделках. Замените запись целиком: с двумя записями DMARC не работает.</small></p><a class="btn btn--primary btn--sm" href="#plan">К плану правок<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
       <div class="rh__bar">
         <p class="rh__share"><span>Отчет по ссылке, хранится 90 дней:</span> <b id="rh-link">https://enterno.io/result/7Kq2mX9pLr4T</b></p>
         <ul class="rh__acts">

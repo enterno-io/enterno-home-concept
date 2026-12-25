@@ -66,3 +66,19 @@
   .hm.tx--traceroute .cmp.p2t tr>td:nth-child(-n+3){grid-column:span 3}
 }
 .tx .dot--bad{background:var(--danger);box-shadow:0 0 0 4px var(--danger-ring)}
+
+/* robots: список адресов */
+.p3l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;margin-top:16px}
+.p3s{color:var(--text);font-size:.9375rem;font-weight:600;line-height:1.5}
+.p3l .cmp{margin-top:10px}
+.p3l [data-w][hidden]{display:none}
+.p3l td{overflow-wrap:anywhere}
+/* ИИ: с чего начать */
+.p3t{display:grid;margin-top:8px}
+.p3t li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--border)}
+.p3t li:first-child{border-top:0}
+.p3t b{color:var(--text);font-size:.9375rem;font-weight:600;line-height:1.5}
+.p3n{color:var(--text);font-size:.875rem;font-weight:600;line-height:1.7}
+.p3t small{grid-column:1/-1;color:var(--text-2);font-size:.8125rem;line-height:1.5}
+@media (max-width:900px){.p3l{grid-template-columns:minmax(0,1fr)}}
+.rp__w>.frame+.frame{margin-top:0}

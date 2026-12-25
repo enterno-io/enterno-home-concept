@@ -1,7 +1,7 @@
 // Рабочие блоки третьего пакета: ввод → ожидаемый вывод. node tests/pack3-blocks.js <база>
 const { chromium } = require('playwright');
 const base = process.argv[2]; let ok = 0; const bad = [];
-const t = (n, c, got) => c ? ok++ : bad.push(n + ' → ' + JSON.stringify(got).slice(0, 300));
+const t = (n, c, got) => c ? ok++ : bad.push(n + ' → ' + String(JSON.stringify(got)).slice(0, 300));
 (async () => {
   const br = await chromium.launch({ executablePath: process.env.CHROME || '/root/.cache/ms-playwright/chromium-1140/chrome-linux/chrome' });
   const open = async k => { const p = await br.newPage(); p.on('pageerror', e => bad.push(k + ' ' + e)); await p.goto(`${base}/${k}.html?view=result&acct=guest`); return p; };
@@ -33,6 +33,20 @@ const t = (n, c, got) => c ? ok++ : bad.push(n + ' → ' + JSON.stringify(got).s
   has('gptbot своя группа', await V('GPTBot', '/cart/'), ['Можно', 'своя группа']); has('claude', await V('ClaudeBot', '/x'), ['Закрыто']); has('robots.txt', await V('ClaudeBot', '/robots.txt'), ['Можно']);
   await p.fill('#rt-v', 'User-agent: Yandex\nDisallow: /*.pdf$\nAllow: /p\nDisallow: /p\n\nUser-Agent: *\nDisallow: /я/'); has('yandex pdf', await V('YandexBot', '/a/b.pdf'), ['Закрыто']); has('pdf?x', await V('YandexBot', '/a/b.pdf?x'), ['Можно']); has('ничья', await V('YandexBot', '/p'), ['Можно', 'Allow: /p']); has('кириллица', await V('Googlebot', '/%D1%8F/1'), ['Закрыто']);
   await p.fill('#rt-v', 'Disallow: /\nUser-agent: a\nUser-agent: Googlebot\nDisallow: /z'); has('без группы', await V('Googlebot', '/z'), ['Закрыто', 'Строка 1 не относится']); await p.fill('#rt-v', ''); has('пусто', await V('Googlebot', '/z'), ['Можно', 'пустой']);
+  /* список адресов и CSV */
+  p = await open('robots-checker'); const M = () => tx(p, '[data-rbm]'), rowsM = () => p.$$eval('[data-rbm] tbody tr', a => a.map(r => [...r.children].map(c => c.textContent)));
+  has('список итог', await tx(p, '[data-rbm] [data-s]'), ['Googlebot: открыто 3, закрыто 3']); o = await rowsM(); t('список строки', o.length === 6 && o[4][1] === 'Закрыто' && o[4][2].includes('строка 4: Disallow: /assets/') && o[5][2].includes('Allow: /assets/img/') && o[0][2] === 'правила нет', o);
+  await p.selectOption('#rt-b', 'ClaudeBot'); has('список следует за роботом', await tx(p, '[data-rbm] [data-s]'), ['ClaudeBot: открыто 0, закрыто 6']);
+  await p.selectOption('#rt-b', ''); has('список без имени', await tx(p, '[data-rbm] [data-s]'), ['Сначала введите имя']); t('CSV закрыт', await p.$eval('[data-csv]', b => b.disabled)); await p.selectOption('#rt-b', 'Googlebot');
+  await p.fill('#rt-m', '/robots.txt\n\nhttps://example.ru/cart/?a=1#x\n=cmd()\n/q"w;e\n<img src=x onerror=alert(1)>'); o = await rowsM(); t('список: ссылка, пустые строки, разметка', o.length === 5 && o[0][2] === 'всегда открыт' && o[1][1] === 'Закрыто' && o[4][0].startsWith('<img') && !(await p.$('[data-rbm] img')), o);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-csv]')]), csv = require('fs').readFileSync(await dl.path(), 'utf8'); t('CSV', csv.startsWith('\ufeff"Адрес";"Решение"') && csv.includes('"\'=cmd() → /=cmd()"') && csv.includes('"/q""w;e"') && csv.trim().split('\r\n').length === 6, csv);
+  await p.fill('#rt-m', Array(250).fill('/cart/1').join('\n')); has('список обрезан', await M(), ['первые 200', 'закрыто 200']); await p.fill('#rt-m', ''); has('список пуст', await M(), ['хотя бы один адрес']); t('таблица скрыта', await p.$eval('[data-rbm] [data-w]', x => x.hidden));
+  await p.fill('#rt-m', 'example.ru/cart/\nwww.example.ru/assets/a.css\npage.html\nexample.ru\nсайт.рф/cart/\nexample.ru:443/cart/\ncart/'); o = await rowsM(); t('адрес без https', o.map(r => r[1][0]).join('') === 'ЗЗММЗЗЗ' && o[0][0].endsWith('→ /cart/') && o[2][0].endsWith('→ /page.html') && o[3][0].endsWith('→ /'), o);
+  has('одиночный без https', await V('Googlebot', 'example.ru/cart/'), ['Закрыто', 'строка 2', 'Проверяем путь /cart/']); no('с https без пометки', await V('Googlebot', 'https://example.ru/cart/'), ['Проверяем путь']);
+  p = await open('traceroute'); await p.goto(`${base}/traceroute.html`); await p.route('**/*', r => r.abort()); const send = async v => p.evaluate(v => { const f = document.querySelector('[data-chk]'), i = f.querySelector('.chk__in'); i.value = v; let sent = true; const h = e => { sent = !e.defaultPrevented; e.preventDefault(); }; window.addEventListener('submit', h, { once: true }); f.requestSubmit(); return sent ? i.value : 'нет'; }, v);
+  for (const v of ['10.0.0.1:80', '0.0.0.0', '100.64.0.1', '::1', '2001:db8::1', '192.168.0.1']) t('не уходит ' + v, await send(v) === 'нет', await send(v)); for (const [v, w] of [['https://example.ru:443/x', 'example.ru'], ['info@example.ru', 'example.ru'], ['8.8.8.8', '8.8.8.8'], ['100.128.0.1', '100.128.0.1']]) t('уходит ' + v, await send(v) === w, await send(v));
+  p = await open('robots-checker');
+  await p.fill('#rt-p', ''); has('пустой путь', await tx(p, '#rt-e'), ['Введите путь']);
   p = await open('ai-check'); o = await tx(p, '#po-out'); has('ии обучение', o, ['User-agent: GPTBot', 'Disallow: /', 'search=yes, ai-input=yes, ai-train=no']); no('ии поиск открыт', o, ['OAI-SearchBot']);
   await p.click('.tk:has([data-pol=train])'); no('все открыто', await tx(p, '#po-out'), ['Disallow']); await p.click('.tk:has([data-pol=search])'); has('поиск закрыт', await tx(p, '#po-out'), ['OAI-SearchBot', 'search=yes, ai-input=no']);
   /* случаи из независимого ревью 25.12.2026 */

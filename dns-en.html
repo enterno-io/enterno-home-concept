@@ -407,7 +407,7 @@
     <div class="hero__txt">
       <h1 id="h1">DNS lookup for any domain</h1>
       <p class="lead">See where a domain points, who handles its mail and what blocks delivery. Moving servers? Get a dated plan for the record change based on TTL.</p>
-      <form class="chk" id="check" action="https://enterno.io/en/dns" method="get" novalidate data-chk>
+      <form class="chk" id="check" action="https://enterno.io/en/dns" method="get" novalidate data-chk data-host="This is a private network address and cannot be checked from outside. Enter a public address or a domain.">
         <input type="hidden" name="autorun" value="1">
         <label class="chk__l" for="chk-url">Domain or website address</label>
         <div class="chk__row"><div class="chk__f"><svg class="ico chk__ic" aria-hidden="true"><use href="#i-globe"></use></svg><input class="chk__in" id="chk-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="your-site.com" aria-describedby="chk-hint chk-err" required></div>
@@ -462,7 +462,7 @@
           <p class="sx__by">9 records found, 1 issue. Checked on 22 Dec 2026 at 14:32</p>
         </div>
       </div>
-      
+      <div class="nx"><p><span>Start here</span><b>Start receiving DMARC reports</b><small>p=none without a report address does nothing: mail is not blocked and you never hear about forgeries. Replace the record: two records switch DMARC off.</small></p><a class="btn btn--primary btn--sm" href="#plan">See the fix plan<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
       <div class="rh__bar">
         <p class="rh__share"><span>Report link, kept for 90 days:</span> <b id="rh-link">https://enterno.io/result/7Kq2mX9pLr4T</b></p>
         <ul class="rh__acts">

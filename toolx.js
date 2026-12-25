@@ -16,6 +16,27 @@
       return h.length <= 253 && /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+(xn--[a-z0-9-]+|[a-z]{2,})$/.test(h) ? { host: h, text: v.toLowerCase().replace(/\.$/, '') } : null;
     } catch (er) { return null; /* не адрес */ }
   };
+  /* справочник, возможности и границы на телефоне свернуты; переход по ссылке раздел раскрывает */
+  if (matchMedia('(max-width:600px)').matches) {
+    var folds = ['guide', 'caps', 'limits'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    var flip = function (sec, on) { sec.classList.toggle('fold--shut', !on); sec.querySelector('.fold__b').setAttribute('aria-expanded', String(on)); };
+    folds.forEach(function (sec) {
+      var h = sec.querySelector('h2'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'fold__b';
+      while (h.firstChild) b.appendChild(h.firstChild);
+      h.appendChild(b);
+      b.addEventListener('click', function () { flip(sec, sec.classList.contains('fold--shut')); });
+      flip(sec, false);
+    });
+    var reveal = function (hash) {
+      var el = hash.length > 1 && document.getElementById(hash.slice(1));
+      folds.forEach(function (sec) { if (el && sec.contains(el)) flip(sec, true); });
+    };
+    document.addEventListener('click', function (ev) { var a = ev.target.closest('a[href^="#"]'); if (a) reveal(a.getAttribute('href')); }, true);
+    window.addEventListener('hashchange', function () { reveal(location.hash); });
+    reveal(location.hash);
+  }
+
   var qs = new URLSearchParams(location.search);
   var param = domain(qs.get('url') || qs.get('domain') || qs.get('q') || qs.get('host'));
   /* готовый текст: пока ничего не выбрано, вместо него подсказка, а кнопка копирования выключена */

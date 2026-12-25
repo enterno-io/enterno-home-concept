@@ -13,7 +13,7 @@ KEYS = list(_F)
 
 
 def setup(g):
-    globals().update({k: g[k] for k in ('sm', 'ico', 'bars', 'checks', 'facts', 'frame', 'table')})
+    globals().update({k: g[k] for k in ('sm', 'ico', 'bars', 'checks', 'facts', 'frame', 'table', 'hdr')})
 
 
 def data(x):
@@ -90,24 +90,26 @@ def rep_ip(t, s, link):
 
 
 def rep_subs(t, s, link):
-    return frame(t['sum_h'], split(t['split'], t['split_h']) + para(t['sum_p'])), frame(t['src_h'], checks(t['src'])), wide(t, 'names')
+    return frame(t['sum_h'], split(t['split'], t['split_h']) + para(t['sum_p'])), frame(t['src_h'], checks(t['src'])), wide(t, 'names') + wide(t, 'hosts')
 
 
 def rep_status(t, s, link):
-    return frame(t['ans_h'], facts(t['ansf'])), frame(t['who_h'], checks(t['who'])), wide(t, 'cls')
+    return frame(t['ans_h'], facts(t['ansf'])), frame(t['who_h'], checks(t['who'])), wide(t, 'way') + wide(t, 'cls')
 
 
 def rep_mx(t, s, link):
     li = ''.join(f'<li><span class="pth__i pth__i--{k}">{ico(i)}</span><div><b>{e(h)}</b><span>{e(p)}</span></div></li>' for k, i, h, p in t['ord'])
-    return frame(t['ord_h'], f'<ol class="pth">{li}</ol>'), frame(t['def_h'], checks(t['deff']) + para(t['def_p'])), wide(t, 'srv')
+    return frame(t['ord_h'], f'<ol class="pth">{li}</ol>'), frame(t['def_h'], checks(t['deff']) + para(t['def_p'])), wide(t, 'srv') + wide(t, 'svc')
 
 
 def rep_trace(t, s, link):
-    return frame(t['hops_h'], hops(t)), frame(t['read_h'], checks(t['read'])) + frame(t['sum_h'], facts(t['sumf'])), wide(t, 'tab')
+    return frame(t['hops_h'], hops(t)), frame(t['read_h'], checks(t['read'])) + frame(t['sum_h'], facts(t['sumf'])), wide(t, 'nets') + wide(t, 'tab')
 
 
 def rep_cms(t, s, link):
-    return frame(t['stk_h'], stack(t)), frame(t['sgn_h'], checks(t['sgn'])), wide(t, 'vis')
+    miss = f'<div class="frame">{hdr(t["miss_h"], t)}{facts(t["miss"])}{para(t["miss_p"])}</div>'
+    sgn = f'<div class="frame">{hdr(t["sgn_h"], t)}{checks(t["sgn"])}</div>'
+    return frame(t['stk_h'], stack(t)), sgn, miss + wide(t, 'vis')
 
 
 def rep_robots(t, s, link):
@@ -115,7 +117,9 @@ def rep_robots(t, s, link):
 
 
 def rep_ai(t, s, link):
-    return frame(t['bal_h'], bars(t['parts']) + para(t['bal_p'])), frame(t['cit_h'], checks(t['cit']) + para(t['cit_p'])), wide(t, 'need')
+    top = ''.join(f'<li><b>{e(h)}</b><span class="p3n">{e(v)}</span><small>{e(p)}</small></li>' for h, v, p in t['top'])
+    top = f'<div class="frame">{hdr(t["top_h"], t)}<ol class="p3t">{top}</ol></div>'
+    return frame(t['bal_h'], bars(t['parts']) + para(t['bal_p'])) + top, frame(t['cit_h'], checks(t['cit']) + para(t['cit_p'])), wide(t, 'need')
 
 
 # ── рабочие блоки ──
@@ -161,7 +165,10 @@ def sig_robots(t, s):
     op = ''.join(f'<option>{e(b)}</option>' for b in c['bots']) + f'<option value="">{e(c["own"])}</option>'
     q = area('rt-v', c['l'], c['v'], 14)
     o = f'<div class="frame p2q"><p class="tin"><label for="rt-b">{e(c["bot"])}</label><select id="rt-b">{op}</select></p><div data-own hidden>{field("rt-o", c["own"], "", "text", """placeholder="AhrefsBot" aria-describedby="rt-e" """)}</div>{field("rt-p", c["path"], c["pv"], "text", """aria-describedby="rt-e" """)}{err("rt-e")}<div aria-live="polite"><p class="mos__l">{e(c["out"])}</p><p class="p2r p3d" data-h></p><p class="p3w"><code data-c></code></p><ul class="p3o" data-l></ul></div><p class="pl__note">{e(c["note"])}</p></div>'
-    return block('rbt', c, q, o)
+    m = t['rbm']
+    th = ''.join(f'<th scope="col">{e(x)}</th>' for x in m['cols'])
+    m = f'<div class="frame p3l" data-rbm data-t="{data(m["txt"])}" data-cols="{data(m["cols"])}"><div class="p2q"><h3 class="rp__h">{e(m["h"])}</h3>{area("rt-m", m["l"], m["v"], 8)}</div><div><p class="p3s" data-s aria-live="polite"></p><div class="cmp p2t" data-w><table><caption class="sr">{e(m["h"])}</caption><thead><tr>{th}</tr></thead><tbody></tbody></table></div><p class="gen__b"><button class="btn btn--primary" type="button" data-csv>{sm("download")}<span>{e(m["csv"])}</span></button></p></div></div>'
+    return block('rbt', c, q, o) + m
 
 
 def sig_ai(t, s):

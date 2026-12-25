@@ -408,7 +408,7 @@
     <div class="hero__txt">
       <h1 id="h1">Проверка почты домена: SPF, DKIM, DMARC</h1>
       <p class="lead">Проверим SPF, DKIM, DMARC и еще 7 настроек домена, поставим балл и покажем, что исправить первым. Записи для DNS соберем за вас.</p>
-      <form class="chk" id="check" action="https://enterno.io/email-check" method="get" novalidate data-chk>
+      <form class="chk" id="check" action="https://enterno.io/email-check" method="get" novalidate data-chk data-host="Это адрес внутренней сети: снаружи его не проверить. Введите внешний адрес или домен.">
         <input type="hidden" name="autorun" value="1">
         <label class="chk__l" for="chk-url">Домен или адрес почты</label>
         <div class="chk__row"><div class="chk__f"><svg class="ico chk__ic" aria-hidden="true"><use href="#i-globe"></use></svg><input class="chk__in" id="chk-url" name="domain" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ваш-сайт.ru" aria-describedby="chk-hint chk-err" required></div>
@@ -463,7 +463,7 @@
           <p class="sx__by">48 из 100. SPF и DKIM есть, DMARC только наблюдает. Проверено 23.12.2026 в 14:32</p>
         </div>
       </div>
-      
+      <div class="nx"><p><span>Начните с этого</span><b>Включите отчеты о шифровании</b><small>Самый простой шаг: одна запись и никакого риска.</small></p><a class="btn btn--primary btn--sm" href="#plan">К плану правок<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
       <div class="rh__bar">
         <p class="rh__share"><span>Отчет по ссылке, хранится 90 дней:</span> <b id="rh-link">https://enterno.io/result/7Kq2mX9pLr4T</b></p>
         <ul class="rh__acts">

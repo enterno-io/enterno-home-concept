@@ -11,9 +11,14 @@
       var v = input.value.trim();
       /* редиректам важны схема и слеш в конце: там адрес уходит как введен */
       if (!form.hasAttribute('data-raw')) v = v.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-      if (!v || v.indexOf('.') < 1 || /\s/.test(v)) {
+      var priv = form.getAttribute('data-host'), inner = false;
+      if (priv) {
+        v = v.replace(/^[a-z]+:\/\//i, '').split(/[\/?#]/)[0].split('@').pop().replace(/:\d*$/, '');
+        inner = /^(0|10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.[\d.]+$/.test(v);
+      }
+      if (inner || !v || v.indexOf('.') < 1 || priv && v.indexOf(':') > -1 || /\s/.test(v)) {
         ev.preventDefault();
-        err.textContent = err.getAttribute('data-msg');
+        err.textContent = inner ? priv : err.getAttribute('data-msg');
         input.setAttribute('aria-invalid', 'true');
         input.focus();
         return;
