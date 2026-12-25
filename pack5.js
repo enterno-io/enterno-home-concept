@@ -8,7 +8,8 @@
   var val = function (n, r) { return $('input[name="' + n + '"]:checked', r).value; };
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); };
   var txt = function (el) { return JSON.parse(el.dataset.t); };
-  var put = function (id, text, empty) { $('#' + id).textContent = text || empty; $('[data-copy="' + id + '"]').disabled = !text; };
+  var put = function (id, text, empty) { $('#' + id).textContent = text || empty; $('[data-copy="' + id + '"]').disabled = !text; Promise.resolve().then(function () { mirror(!!text); }); };
+  var mirror = function () {}, unshow = function () {};  /* карточка результата на первом экране, см. ниже */
   var list = function (r, rows) {
     var ul = $('[data-l]', r); ul.textContent = '';
     rows.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
@@ -25,13 +26,75 @@
     try { var u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname) && !u.username && !/["'`$\\]/.test(u.href) ? u : null; } catch (er) { return null; /* не адрес */ }
   };
 
-  /* рабочий блок и есть первый экран: ответ обновляется при вводе, страница никуда не уходит */
-  var own = $('form[data-own]'), oi = own && $('[data-main]', own);
-  if (own) own.addEventListener('submit', function (ev) { ev.preventDefault(); });
-  var set = function (v) { oi.value = v; oi.dispatchEvent(new Event('input', { bubbles: true })); };
-  $$('[data-ex]', own || document.createElement('i')).forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.ex); }); });
-  /* ссылка на готовый расчет: ?q= */
-  if (oi && oi.type === 'text' && qs.get('q')) oi.value = qs.get('q').slice(0, oi.maxLength > 0 ? oi.maxLength : 200);
+  /* первый экран: кнопка отдает ввод рабочему блоку, а ответ встает на место примера справа. Страница никуда не уходит */
+  var own = $('form[data-own]'), card = $('[data-mine]');
+  if (own) {
+    var oi = $('#own-in'), oe = $('#chk-err'), kind = own.dataset.own, goal = $('#' + own.dataset.to), work = $('#more'), demo0 = card.previousElementSibling;
+    var asked = false, quietly = false, on = false;  /* on: карточка с ответом пользователя открыта */
+    var T0 = function (q) { var x = $(q, work); return x ? x.textContent : ''; };
+    var lis = function () { return $$('[data-l] li', work).map(function (x) { return x.textContent; }); };
+    var hide = function () { card.hidden = true; demo0.hidden = false; };
+    unshow = function () { on = asked = false; hide(); };
+    var fail = function (msg) { unshow(); oe.textContent = msg || oe.dataset.msg; oi.setAttribute('aria-invalid', 'true'); if (!quietly) oi.focus(); quietly = false; };
+    var doc = function () { var x = txt($('[data-upx]')), p = real(goal.value); return fill(x.doc, { p: num(p, 5), d: 30, t: P.dur(P.budget(p, 2592000), x.u) }); };
+    /* ответ карточки по видам: главное, пояснение, строки */
+    var view = {
+      place: function () { return { v: $('#pw-out'), s: [T0('[data-h]'), T0('[data-crack]')], r: lis() }; },
+      pct: function () { return { v: P.dur(P.budget(real(goal.value), 2592000), txt($('[data-upx]')).u), s: [], r: $$('[data-tab] div', work).map(function (d) { return [d.firstChild.textContent, d.lastChild.textContent]; }), t: doc() }; },
+      net: function () { var r = lis(); if (+$('#ip-n').value > 0) r.pop(); /* подбор маски под число устройств спрашивают ниже, здесь его не вводили */ return { v: T0('[data-big]'), s: [T0('[data-h]'), T0('[data-bt]')], r: r, t: goal.value.trim() + '\n' + T0('[data-h]') + '\n' + r.join('\n') }; },
+      cron: function () { var r = lis(), z = $('#cr-z'), tz = z.options[z.selectedIndex].text; return { v: T0('[data-big]'), s: [T0('[data-h]'), tz], r: r, t: goal.value.trim() + '\n' + T0('[data-big]') + '\n' + tz + '\n' + r.join('\n') }; },
+      file: function () { return { v: T0('[data-h]'), s: [], r: lis() }; }
+    }[kind];
+    mirror = function (good) {
+      if (kind === 'place' && !asked) oi.value = val('pwp', work);
+      if (!asked && !on) return;
+      /* ответ есть, даже если ниже не сложилась выгрузка (путь к скрипту, правило для /0) */
+      if (kind !== 'place' && kind !== 'file') good = !!T0('[data-big]');
+      if (!good) { hide(); if (asked) fail($$('.chk__err', work).map(function (x) { return x.textContent; }).filter(Boolean)[0]); return; }
+      if (!asked && kind !== 'place' && kind !== 'file') { oi.value = goal.value; }
+      on = true;
+      var o = view(), v = $('#own-v'), ul = $('[data-rows]', card);
+      oe.textContent = ''; oi.removeAttribute('aria-invalid');
+      v.textContent = '';
+      if (o.v.nodeType) $$('*', o.v).length ? $$('*', o.v).forEach(function (x) { v.appendChild(x.cloneNode(true)); }) : v.textContent = o.v.textContent; else v.textContent = o.v;
+      v.classList.toggle('is-text', v.textContent.length > 140); if (v.classList.contains('is-text')) v.tabIndex = 0; else v.removeAttribute('tabindex');  /* длинный текст прокручивают и с клавиатуры */
+      $('#own-s').textContent = o.s.filter(Boolean).join('. ');
+      ul.textContent = '';
+      o.r.slice(0, kind === 'file' ? 10 : 6).forEach(function (x) {
+        var li = document.createElement('li'), k = kind === 'net' ? x.split(/: (.*)/) : x;
+        if (Array.isArray(k) && k.length > 1) { var a = document.createElement('span'), b = document.createElement('b'); a.textContent = k[0]; b.textContent = k[1]; li.appendChild(a); li.appendChild(b); } else li.textContent = x;
+        ul.appendChild(li);
+      });
+      $('#own-t').textContent = o.t || '';
+      $('[data-in]', card).textContent = kind === 'place' ? $('option[value="' + val('pwp', work) + '"]', oi).textContent : kind === 'file' ? T0('[data-name]') : kind === 'pct' ? 'SLA ' + goal.value.trim().replace(/\s*%$/, '') + '%' : goal.value.trim();
+      if (kind === 'place') { var rules = val('pwp', work) === 'site', hh = $('#own-h'); hh.textContent = rules ? hh.dataset.rules : hh.dataset.pw; again.hidden = rules; }
+      card.hidden = false; demo0.hidden = true;
+      if (!asked) return;
+      asked = false;
+      if (quietly) { quietly = false; return; }
+      $('#own-h').focus({ preventScroll: true });
+      var top = card.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * .4) card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    var give = function () {
+      if (kind === 'file' ? !oi.files.length : !oi.value.trim()) { fail(); return; }
+      var land = $('.stw [data-view="landing"]');
+      if (land && document.body.dataset.view !== 'landing') { var keep = oi.value; land.click(); if (kind !== 'file') oi.value = keep; }
+      asked = true;
+      if (kind === 'file') { goal.dispatchEvent(new CustomEvent('p5file', { detail: oi.files[0] })); return; }
+      if (kind === 'place') { var r = $('input[name="pwp"][value="' + oi.value + '"]'); if (r.checked) $('[data-new]', work).click(); else { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+      goal.value = oi.value.trim(); goal.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    own.addEventListener('submit', function (ev) { ev.preventDefault(); quietly = false; give(); });
+    oi.addEventListener('input', function () { oi.removeAttribute('aria-invalid'); oe.textContent = ''; });
+    /* пример из подсказки сразу дает ответ */
+    $$('[data-ex]', own).forEach(function (b) { b.addEventListener('click', function () { oi.value = b.dataset.ex; quietly = false; give(); }); });
+    var again = $('[data-again-own]', card), dlo = $('[data-dl-own]', card);
+    if (again) again.addEventListener('click', function () { $('[data-new]', work).click(); });
+    if (dlo) dlo.addEventListener('click', function () { $('[data-dl]', work).click(); });
+    /* ссылка на готовый расчет: ?q= */
+    if (qs.get('q') && kind !== 'file' && kind !== 'place') { oi.value = qs.get('q').slice(0, 200); setTimeout(function () { quietly = true; give(); }, 0); }
+  }
   var big = function (r, v, sub) { $('[data-big]', r).textContent = v || ''; var x = $('[data-sub]', r); if (x) x.textContent = sub || ''; };
 
   /* Доступность: уложились ли в обещание */
@@ -93,7 +156,7 @@
       var lv = b < 80 ? 2 : b < 112 ? 3 : 4;
       $('.pwm', pw).dataset.lvl = lv;
       head(pw, pt.lvl[lv - 2] + ': ' + num(b) + ' ' + pt.bit[plural.select(b)]); $('[data-crack]', pw).textContent = crack(b);
-      put('pw-out', s); paint(s);
+      put('pw-out', s); if (k !== 'srv') paint(s);
       clearTimeout(quiet); quiet = setTimeout(function () { $('[data-say]', pw).textContent = pt.made + '. ' + $('[data-h]', pw).textContent; }, 700);
     };
     var kind0 = function () {
@@ -247,17 +310,18 @@
       if (!file) return;
       var me = ++turn;
       if (file.size > 52428800) { say('hr-e', hf, ht.err.big); clean = null; hd.disabled = true; $('[data-name]', hr).textContent = file.name; head(hr); list(hr, []); put('hr-out', '', ht.err.big); return; }
-      file.text().then(function (t) { if (me === turn) show(t, file.name); }, function () { if (me === turn) { clean = null; hd.disabled = true; say('hr-e', hf, ht.err.read); } });
+      file.text().then(function (t) { if (me === turn) show(t, file.name); }, function () { if (me === turn) { clean = null; hd.disabled = true; say('hr-e', hf, ht.err.read); put('hr-out', '', ht.err.read); } });
     };
     hf.addEventListener('click', function () { hf.value = ''; });  /* тот же файл можно выбрать повторно */
     hf.addEventListener('change', function () { read(hf.files[0]); });
+    hf.addEventListener('p5file', function (ev) { read(ev.detail); });
     var dz = $('[data-drop]', hr);
     /* файл принимаем в любом месте страницы: промах мимо рамки не должен уводить на другую страницу */
     var files = function (ev) { return ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types, 'Files') >= 0; };
     document.addEventListener('dragover', function (ev) { if (files(ev)) { ev.preventDefault(); dz.classList.add('is-over'); } });
     document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget) dz.classList.remove('is-over'); });
     document.addEventListener('drop', function (ev) { if (!files(ev)) return; ev.preventDefault(); dz.classList.remove('is-over'); hf.value = ''; read(ev.dataTransfer.files[0]); });
-    var demo = function () { turn++; hf.value = ''; show(JSON.stringify(ht.sample), ht.sname); };
+    var demo = function () { turn++; unshow(); hf.value = ''; show(JSON.stringify(ht.sample), ht.sname); };
     hs.addEventListener('click', demo);
     hd.addEventListener('click', function () {
       if (!clean) return;

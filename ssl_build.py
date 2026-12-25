@@ -485,7 +485,7 @@ def main_html(lang):
       <a class="sx__more" href="#report">{e(t['sx_more'])}{ico('arrow-right', 'ico ico--sm')}</a>
     </div>
   </section>
-{ssl_states.error_block(lang, L)}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt)}
+{ssl_states.error_block(lang, L)}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt, strip=tool_deep.fx.strip_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', t['mon_h'], t['mon_p'], L('/register'), L('/pricing')))}
   {nav}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>

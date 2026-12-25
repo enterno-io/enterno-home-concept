@@ -636,9 +636,3 @@ n-b{white-space:nowrap}
 .tx .fold__b:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:4px}
 @media screen{.tx .fold--shut>:not(.sec__head,h2),.tx .fold--shut>.sec__head>:not(h2){display:none!important}}
 @media (max-width:600px){.tx .nx .btn{width:100%}}
-
-/* служебная плашка концепта на телефоне в две строки: не отодвигает инструмент вниз */
-@media (max-width:760px){
-  .cpt{margin-bottom:16px}.cpt .stw{gap:4px;padding:6px 10px}.cpt .stw__g{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none}
-  .cpt .stw .stw__l{display:none}.cpt .stw .stw__b{flex:none}
-}

@@ -165,7 +165,7 @@ def _host(lang):
     return 'example.ru' if lang == 'ru' else 'example.com'
 
 
-def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl', tally=None):
+def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up', port=':443', key='ssl', tally=None, strip=''):
     """s, tile, icon, dot, port — для остальных инструментов (tool_build.py); по умолчанию страница SSL."""
     s = s or S[lang]
     host = e(s.get('subj') or _host(lang) + port)
@@ -182,6 +182,7 @@ def result_head(lang, L, score, bt='', s=None, tile=None, icon='lock', dot='up',
       </div>
       {tally or tool_deep.tally(key, 0 if lang == 'ru' else 1, _host(lang))}
       {bt}
+      {strip}
       <div class="rh__bar">
         <p class="rh__share"><span>{e(s['share_l'])}</span> <b id="rh-link">{e(s['share_url'])}</b></p>
         <ul class="rh__acts">

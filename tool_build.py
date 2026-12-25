@@ -632,6 +632,7 @@ def main_html(key, lang):
     left, right, *wide = rep(t, s, link)
     mh, mp, _c, mn = loc(tm.MON[key], i, host)
     offer = fx.offer_html(key, i, host, mh, mp, mn, L('/register'), tt['bw_new'])
+    strip = fx.strip_html(key, i, host, mh, mp, L('/register'), L('/pricing'))
     if key in td.DEEP:
         plan, rest = td.blocks(key, i, host, loc(sr.PHASE, i, host), s, offer)
         wide = [plan, *wide, rest]
@@ -669,15 +670,13 @@ def main_html(key, lang):
         <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
         <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>
       </form>'''
-    tool1 = key in pack5.BENCH
-    t['_ex'] = tt['ex_l']
     sample = f'''<div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + name)}">
       <div class="frame__bar"><span class="url sx__host">{sm(t['icon'] if subj else 'globe')}{name}</span><span class="tag">{e(tt['tag'])}</span></div>
       <div class="sx__top">{head}<div><p class="sx__st"><span class="dot dot--{t['dot']}" aria-hidden="true"></span>{e(stn)}</p><p class="sx__by">{e(t['by'])}</p></div></div>
       <div class="sx__v">{hero(t, s)}</div>
       <a class="sx__more" href="#report">{e(tt['sx_more'])}{sm('arrow-right')}</a>
     </div>'''
-    more = '' if tool1 else f'''  <section class="sec band" id="more" aria-labelledby="sg-h">
+    more = f'''  <section class="sec band" id="more" aria-labelledby="sg-h">
     <div class="sec__head">{f'<p class="tag tag--new">{e(tt["bw_new"])}</p>' if t.get('sig_prop') or key in ('health', 'dns', 'ping', 'speed', 'whois') else ''}<h2 id="sg-h"{f' data-res="{e(t["sig_res"])}"' if 'sig_res' in t else ''}>{e(t['sig_h'])}</h2><p class="sec__p">{e(t['sig_p'])}</p></div>
     {sig(t, s)}
   </section>
@@ -686,16 +685,16 @@ def main_html(key, lang):
   {sb.concept(lang, *proto, st.switcher(lang))}
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
 
-  <section class="hero sl__hero{' hero--b' if tool1 else ''}" aria-labelledby="h1">
+  <section class="hero sl__hero" aria-labelledby="h1">
     <div class="hero__txt">
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
-      {'' if 'own' in t else form}
-      {'' if tool1 else f'<ul class="trust">{trust}</ul>'}
+      {pack5.form(t, tt, url) if 'own' in t else form}
+      <ul class="trust">{trust}</ul>
     </div>
-    {sig(t, s) if tool1 else sample}
+    {sample}{pack5.mine(t, s, strip) if 'own' in t else ''}
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally)}
+{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally, strip)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>

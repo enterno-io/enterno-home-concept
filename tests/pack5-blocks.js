@@ -6,7 +6,7 @@ const ok = (c, m, x) => { n++; if (!c) { bad++; console.log('НЕТ', m, x === u
 const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
-  for (const l of ['', '-en']) {
+  for (const l of process.env.P5_LANG ? [process.env.P5_LANG === 'en' ? '-en' : ''] : ['', '-en']) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }), errs = [], out = [];
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) out.push(r.url()); });
@@ -15,7 +15,7 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
 
     await go('uptime-calc');
     ok(/43 (мин|min) 12/.test(await T('[data-big]')), 'sla: 43:12 сразу', await T('[data-big]')); await p.fill('#up-l', '38\n14'); ok(/8 (мин|min) 48/.test(await T('[data-h]')), 'sla: нарушение на 8:48', await T('[data-h]'));
-    await p.fill('#up-p', '99.5'); await p.press('#up-p', 'Enter');
+    await p.fill('#own-in', '99.5'); await p.press('#own-in', 'Enter');
     ok(await p.inputValue('#up-p') === '99.5' && /2 (ч|h) 44/.test(await T('[data-h]')), 'sla: форма передала 99.5, запас 2:44', await T('[data-h]'));
     ok(p.url().endsWith(`uptime-calc${l}.html`), 'sla: страница не ушла', p.url());
     await p.fill('#up-p', '120');
@@ -33,13 +33,53 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
 
     await pick('pwp', 'mgr'); await p.uncheck('[data-sym]', { force: true }); ok(/^[A-Za-z0-9]{24}$/.test(await T('#pw-out')), 'пароль: без знаков');
     await p.$eval('[data-r]', x => { x.value = 40; x.dispatchEvent(new Event('input', { bubbles: true })); }); ok((await T('#pw-out')).length === 40 && await p.inputValue('#pw-n') === '40', 'пароль: ползунок');
-    /* первый экран: ответ виден без прокрутки и нажатий */
-    for (const [w, h] of [[1440, 900], [390, 844], [360, 740]]) for (const [k, sel] of [['uptime-calc', '[data-big]'], ['password-generator', '[data-copy="pw-out"]'], ['ip-calc', '[data-big]'], ['cron-tester', '[data-big]'], ['har', '#hr-f'], ['schema-checker', '#check button']]) {
-      await p.setViewportSize({ width: w, height: h }); await go(k); const r = await p.$eval(sel, x => ({ b: Math.round(x.getBoundingClientRect().bottom), t: x.textContent })); ok(r.b <= h && (k === 'har' || r.t), `первый экран ${k} ${w}`, r);
+    /* первый экран: до кнопки пример, после кнопки свой ответ на экране, без прокрутки руками */
+    const har = path.join(os.tmpdir(), `p5-own${l}.har`), press = '#check button[type="submit"]';
+    fs.writeFileSync(har, JSON.stringify({ log: { entries: [{ time: 5, request: { url: 'https://a.example/?token=SEKRET1', headers: [{ name: 'Cookie', value: 'SEKRET2' }] }, response: { status: 200, headers: [], content: {} }, timings: {} }] } }));
+    const IN = [['uptime-calc', '99.95', /21 (мин|min) 36/], ['password-generator', 'wifi', /^.{23}$/], ['ip-calc', '10.0.0.0/8', /16[\s ,]777[\s ,]214/], ['cron-tester', '0 9 * * 1-5', /По будням|On weekdays/], ['har', har, /./]];
+    for (const [w, h] of [[1440, 900], [390, 844], [360, 740]]) for (const [k, v, re] of IN) {
+      await p.setViewportSize({ width: w, height: h }); await go(k);
+      ok(await p.isVisible('.sl__hero .sx:not(#mine)') && !(await p.isVisible('#mine')), `${k} ${w}: до кнопки пример`);
+      const b0 = await p.$eval(press, x => Math.round(x.getBoundingClientRect().bottom)); ok(b0 <= h, `${k} ${w}: кнопка на первом экране`, b0);
+      if (k === 'har') await p.setInputFiles('#own-in', v); else if (k === 'password-generator') await p.selectOption('#own-in', v); else await p.fill('#own-in', v);
+      await p.click(press); await p.waitForSelector('#mine', { state: 'visible' });
+      await p.waitForFunction(() => { const y = document.querySelector('#own-v').getBoundingClientRect().top; const was = window.__y; window.__y = y; return was === y; }, null, { polling: 120 });
+      const r = await p.evaluate(() => { const q = s => document.querySelector('#mine ' + s), a = q('.own__b .btn').getBoundingClientRect(), hd = document.querySelector('header').getBoundingClientRect(); return { v: q('#own-v').textContent, top: Math.round(q('#own-v').getBoundingClientRect().top), act: Math.round(a.bottom), rows: q('[data-rows]').children.length, f: document.activeElement.id, reg: !!q('.a-guest a[href*="/register"]') }; });
+      ok(re.test(r.v), `${k} ${w}: ответ`, r); ok(r.top >= 60 && r.act <= h, `${k} ${w}: ответ и кнопка действия видны`, r); ok(r.rows > 0 && r.f === 'own-h' && r.reg, `${k} ${w}: подробности, фокус, регистрация`, r);
+      ok(!(await p.isVisible('.sl__hero .sx:not(#mine)')), `${k} ${w}: примера больше нет`);
     }
     await p.setViewportSize({ width: 1280, height: 900 });
-
-    for (const k of ['password-generator', 'cron-tester']) for (const v of ['progress', 'error']) { await p.goto(`${base}/${k}${l}.html?view=${v}`); ok(!(await p.isVisible('#more')) && await p.isVisible(v === 'error' ? '.v-err' : '.v-prg'), `${k} ${v}: без готового ответа`); }
+    const [dw] = await Promise.all([p.waitForEvent('download'), p.click('[data-dl-own]')]); ok(!/SEKRET/.test(fs.readFileSync(await dw.path(), 'utf8')), 'har: чистая копия из карточки'); fs.unlinkSync(har);
+    await go('password-generator'); await p.click(press); const w1 = await p.textContent('#own-v'); await p.click('[data-again-own]'); await p.waitForFunction(x => document.querySelector('#own-v').textContent !== x, w1); ok(await p.textContent('#own-v') === await T('#pw-out'), 'пароль: карточка и блок ниже совпадают');
+    await p.click(press); ok(await p.textContent('#own-v') !== w1, 'пароль: повторное нажатие дает новый');
+    for (const v of ['phr', 'hand', 'srv', 'site', 'mgr']) { await p.selectOption('#own-in', v); await p.click(press); await p.waitForTimeout(30); ok(await p.textContent('#own-v') === await T('#pw-out'), 'пароль: первый экран ' + v); }
+    await p.selectOption('#own-in', 'site'); await p.click(press); await p.waitForTimeout(30); ok(/Правила|rules/.test(await p.textContent('#own-h')) && !(await p.isVisible('[data-again-own]')), 'пароль: правила сайта без «создать другой»');
+    for (const [k, v] of [['uptime-calc', '120'], ['ip-calc', '1.2.3.4/33'], ['cron-tester', '0 0 * * * *'], ['cron-tester', '']]) { await go(k); await p.fill('#own-in', v); await p.click(press); await p.waitForTimeout(30); ok(await p.textContent('#chk-err') && !(await p.isVisible('#mine')) && await p.getAttribute('#own-in', 'aria-invalid') === 'true', `${k}: ошибка у поля «${v}»`); }
+    await go('har'); await p.click(press); ok(await p.textContent('#chk-err') && !(await p.isVisible('#mine')), 'har: без файла'); await p.setInputFiles('#own-in', { name: 'b.har', mimeType: 'application/json', buffer: Buffer.from('{') }); await p.click(press); await p.waitForFunction(() => document.querySelector('#chk-err').textContent); ok(!(await p.isVisible('#mine')), 'har: битый файл у поля');
+    await go('ip-calc'); await p.click('[data-ex="10.0.0.0/8"]'); await p.waitForTimeout(30); ok(/10\.0\.0\.0\/8/.test(await p.textContent('[data-in]')), 'сеть: пример сразу дает ответ');
+    await p.goto(`${base}/ip-calc${l}.html?q=10.0.0.0/8`); await p.waitForTimeout(60); ok(await p.isVisible('#mine'), 'сеть: ссылка открывает ответ');
+    await p.goto(`${base}/cron-tester${l}.html?view=result`); await p.fill('#own-in', '*/5 * * * *'); await p.click(press); await p.waitForTimeout(60); ok(await p.isVisible('#mine') && await p.inputValue('#own-in') === '*/5 * * * *', 'cron: ответ с экрана «после проверки»');
+    /* успех, затем ошибка: прошлый ответ не остается */
+    const seen = () => p.isVisible('#mine'), wait = () => p.waitForTimeout(40);
+    for (const [k, good, wrong] of [['ip-calc', '10.0.0.0/8', '1.2.3.4/33'], ['uptime-calc', '99', ''], ['cron-tester', '0 3 * * *', '61 * * * *']]) {
+      await go(k); await p.fill('#own-in', good); await p.click(press); await wait(); ok(await seen(), k + ': ответ');
+      await p.fill('#own-in', wrong); await p.click(press); await wait(); ok(!(await seen()) && await p.isVisible('.sl__hero .sx:not(#mine)') && await p.textContent('#chk-err'), k + ': после ошибки старого ответа нет');
+      await p.fill('#own-in', good); await p.click(press); await wait();
+      const f0 = { 'ip-calc': '#ip-q', 'uptime-calc': '#up-p', 'cron-tester': '#cr-e' }[k];
+      await p.fill(f0, 'x'); await wait(); ok(!(await seen()), k + ': ошибка в блоке ниже убирает ответ');
+      await p.fill(f0, good); await wait(); ok(await seen() && await p.inputValue('#own-in') === good, k + ': исправили, ответ вернулся');
+      for (const v of ['progress', 'error']) { await p.click(`.stw [data-view="${v}"]`); ok(!(await seen()), `${k} ${v}: без готового ответа`); }
+    }
+    await go('cron-tester'); await p.fill('#cr-c', 'x;y'); await p.fill('#own-in', '0 3 * * *'); await p.click(press); await wait(); ok(await seen() && !(await p.textContent('#chk-err')), 'cron: путь ниже не мешает расписанию');
+    await go('ip-calc'); await pick('ipo', 'nginx'); await p.fill('#own-in', '0.0.0.0/0'); await p.click(press); await wait(); ok(await seen(), 'сеть: /0 считается и при выбранном nginx');
+    const one = { name: 'my.har', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ log: { entries: [{ time: 5, request: { url: 'https://a.example/', headers: [] }, response: { status: 500, headers: [], content: {} }, timings: {} }] } })) };
+    await go('har'); await p.setInputFiles('#own-in', one); await p.click(press); await p.waitForSelector('#mine', { state: 'visible' }); await p.click('[data-sample]'); await wait(); ok(!(await seen()), 'har: пример не выдаем за файл пользователя');
+    await p.setInputFiles('#own-in', one); await p.click(press); await p.waitForSelector('#mine', { state: 'visible' }); await p.setInputFiles('#own-in', { name: 'b.har', mimeType: 'application/json', buffer: Buffer.from('{') }); await p.click(press); await p.waitForFunction(() => document.querySelector('#chk-err').textContent); ok(!(await seen()), 'har: битый второй файл убирает прошлый отчет');
+    await p.goto(`${base}/ip-calc${l}.html?q=10.0.0.0/8`); await p.waitForTimeout(80); ok(await seen() && await p.evaluate(() => document.activeElement.id !== 'own-h' && scrollY === 0), 'сеть: ссылка не уводит фокус');
+    await go('password-generator'); await p.fill('#pw-n', '40'); await p.click(press); await wait(); ok((await p.textContent('#own-v')).length === 40, 'пароль: своя длина сохраняется');
+    await pick('pwp', 'wifi'); await wait(); ok(await p.inputValue('#own-in') === 'wifi', 'пароль: место совпадает с блоком ниже'); ok(await p.getAttribute('#own-h', 'aria-describedby') === 'own-s', 'пароль: вслух не зачитываем');
+    for (const [a, re] of [['free', /pricing/], ['guest', /register/]]) { await p.goto(`${base}/dns${l}.html?view=result&acct=${a}`); ok(re.test(await p.$eval(`.rh .sbs.a-${a} a`, x => x.offsetParent ? x.href : '')), 'предложение в карточке: ' + a); }
+    await p.goto(`${base}/dns${l}.html?view=result&acct=paid`); ok(await p.$$eval('.rh .sbs', x => x.every(y => !y.offsetParent)), 'предложение: платному не показываем');
 
     await go('protocol-test');
     for (const s of ['new', 'old', 'apache']) { await pick('prs', s); save(`pr-${s}${l}.conf`, await T('#pr-out')); ok(/http2|h2/.test(await T('#pr-out')), 'протокол: ' + s); }
