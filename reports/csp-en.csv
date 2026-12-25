@@ -1,0 +1,25 @@
+﻿Check,Status,Found,What it means
+Policy,passed,"present, enforced",5 lines
+script-src,failed,'unsafe-inline',An injected script will run
+form-action,passed,'self',Forms cannot go to another site
+object-src,needs work,missing,Add ‘none’
+base-uri,needs work,missing,Add ‘self’
+frame-ancestors,tip,missing,The site can be framed
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Turn on a strict policy in report mode,High,Right away,you see what to fix,"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src * data:; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"" always;",curl -sI https://example.com/ | grep -i content-security
+Add three safe lines,Medium,Right away,nobody can frame the site,; object-src 'none'; base-uri 'self'; frame-ancestors 'self',curl -sI https://example.com/ | grep -i content-security
+Give your scripts a nonce,High,This week,inline code is under control,"<?php
+$nonce = base64_encode(random_bytes(16));
+header(""Content-Security-Policy-Report-Only: default-src 'self'; ""
+    . ""script-src 'self' 'nonce-$nonce' https://www.googletagmanager.com; ""
+    . ""style-src 'self' 'unsafe-inline'; ""
+    . ""img-src * data:; ""
+    . ""connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; ""
+    . ""object-src 'none'; ""
+    . ""base-uri 'self'; ""
+    . ""form-action 'self'; ""
+    . ""frame-ancestors 'self'"");
+?>
+<script nonce=""<?= $nonce ?>"">initMenu();</script>",The browser console shows no Report Only lines
+Enforce the strict policy,High,This month,injected scripts do not run,"1. Drop -Report-Only from the name in the PHP line. 2. Remove the old Content-Security-Policy from nginx: otherwise the browser applies both. 3. For static HTML files put the policy from step one in their location, also without -Report-Only.",curl -sI https://example.com/ | grep -i content-security

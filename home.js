@@ -16,7 +16,8 @@
         v = v.replace(/^[a-z]+:\/\//i, '').split(/[\/?#]/)[0].split('@').pop().replace(/:\d*$/, '');
         inner = /^(0|10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.[\d.]+$/.test(v);
       }
-      if (inner || !v || v.indexOf('.') < 1 || priv && v.indexOf(':') > -1 || /\s/.test(v)) {
+      var asn = form.hasAttribute('data-asn') && /^(as)?\d{1,10}$/i.test(v); /* номер сети точки не содержит */
+      if (inner || !v || !asn && v.indexOf('.') < 1 || priv && v.indexOf(':') > -1 || /\s/.test(v)) {
         ev.preventDefault();
         err.textContent = inner ? priv : err.getAttribute('data-msg');
         input.setAttribute('aria-invalid', 'true');

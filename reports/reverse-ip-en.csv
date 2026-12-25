@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+Names on the address,passed,37,"From an open database, may be incomplete"
+Clean among checked,passed,18 of 20,Not on spam or malware lists
+bonus-mail.example,failed,Spamhaus DBL,The domain was seen in spam
+old-promo.example,needs work,parked,An empty page
+Other names,tip,17 not checked,We check the first 20
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Find out which IP sends your mail,High,Right away,you know if there is a risk,Send a message from example.com to another mailbox of yours. Open “Show original” and find the Received line with your server’s address.,The address in Received is not 203.0.113.10
+Report the neighbour to the host,Medium,Right away,a cleaner address,Hello. bonus-mail.example on IP 203.0.113.10 is on Spamhaus DBL. Please check this customer.,In a week the name is gone from the report
+Refuse unknown names,Medium,This week,no stray copies,"server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+    return 444;
+}","curl -sI http://203.0.113.10/ || echo closed
+curl -skI https://203.0.113.10/ || echo closed"
+Move mail to its own address,Nice to have,This month,mail arrives,Use a mail service or order a separate IP for the mail server.,SPF no longer lists the shared address

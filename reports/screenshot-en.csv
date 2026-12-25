@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+Desktop,passed,1280 × 800,Everything important is visible
+Phone,needs work,375 × 812,A banner covers the button
+Final address,passed,https://example.com/,No redirects
+Capture time,tip,3.4 s,The limit is 20 seconds
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Uncover the button on phones,High,Right away,more orders from phones,"@media (max-width: 600px) {
+  .cookie { left: 8px; right: 8px; bottom: 8px; max-height: 30vh; overflow: auto; }
+}",The button is visible at 375 px
+Give images a size and background,Nice to have,This week,the page looks complete,"<img src=""/img/latte.jpg"" width=""640"" height=""420""
+     loading=""lazy"" alt=""Latte"" class=""ph"">
+<style>.ph { background: #eee; height: auto; max-width: 100%; }</style>",The layout does not jump on scroll
+Turn on visual comparison,Medium,This month,you know before customers do,Create a “Visual check” monitor for https://example.com/ and send a test alert.,The test message arrived

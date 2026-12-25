@@ -1,0 +1,23 @@
+﻿Check,Status,Found,What it means
+Network number,passed,AS64500,Example Hosting
+Address blocks,passed,4,Three IPv4 and one IPv6
+Exchanges,tip,3,According to PeeringDB
+Spamhaus ASN-DROP,passed,not listed,The network is not known for attacks
+Announced,passed,yes,Visible on the internet
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Limit the rate instead of blocking,Medium,Right away,less load from bots,"geo $slow_net {
+    default 0;
+    198.51.100.0/24 1;
+}
+map $slow_net $slow_key {
+    0 """";
+    1 $binary_remote_addr;
+}
+limit_req_zone $slow_key zone=slow:10m rate=1r/s;
+
+limit_req zone=slow burst=10 nodelay;
+limit_req_status 429;",grep ' 429 ' /var/log/nginx/access.log | tail
+Compare the ping from your cities,Medium,This week,you know whether to move,ping -c 10 example.com,The average is below 60 ms
+Check the route signature,Nice to have,This week,addresses are harder to hijack,curl -s 'https://stat.ripe.net/data/rpki-validation/data.json?resource=AS64500&prefix=203.0.113.0/24',"The answer has ""status"": ""valid"""
+Write down where the site lives,Nice to have,This month,faster reaction to an outage,"Network AS64500, Example Hosting, IP 203.0.113.10, support phone, contract number, date checked.",Two people have the document

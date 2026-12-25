@@ -79,6 +79,14 @@ STEPS = {
     'cms': 'sh sh panel html',
     'robots-checker': 'file file file',
     'ai-check': 'file text file html',
+    'keywords': 'text text text text',
+    'reverse-ip': 'web svc nginx panel',
+    'abuse': 'diag diag svc svc',
+    'ttl-calc': 'dns dns diag dns',
+    'csp': 'nginx nginx html html',
+    'asn': 'nginxh pc pc plan',
+    'screenshot': 'html html own',
+    'tech-detect': 'html sh panel nginx',
 }
 STEPS = {k: v.split() for k, v in STEPS.items()}
 # поправки к отдельным шагам, где общего вида мало: where, apply, cmd, who, undo — вместо общих; ins — заголовок пункта с кодом;
@@ -159,6 +167,23 @@ FIX = {
     ('port-scanner', 0): dict(undo=P('Верните прежнюю строку bind-address и перезапустите MySQL.', 'Restore the old bind-address line and restart MySQL.')),
     ('port-scanner', 2): dict(undo=P('Через открытое второе подключение верните PasswordAuthentication yes и перезагрузите SSH.', 'In the second open session set PasswordAuthentication yes again and reload SSH.')),
     ('port-scanner', 4): dict(ins=P('Если SSH работает не на порту 22, сначала исправьте первую строку, иначе потеряете вход. Выполните', 'If SSH does not use port 22, fix the first line first or you will lock yourself out. Run'), undo=P('Через открытое второе подключение выполните ufw disable.', 'In the second open session run ufw disable.')),
+    ('reverse-ip', 2): dict(where=P('Подходит для своего сервера, не для общего хостинга. Найдите нынешний блок с default_server: grep -rn default_server /etc/nginx/. Скопируйте его файл в /root/nginx-backup/. Не ставьте, если перед сервером балансировщик: он проверяет сервер по IP и сочтет его упавшим.', 'For your own server only, not shared hosting. Find the current default_server block: grep -rn default_server /etc/nginx/. Copy its file to /root/nginx-backup/. Skip this behind a load balancer: it probes the server by IP and would mark it down.'),
+        ins=P('Уберите слово default_server у прежнего блока и создайте файл /etc/nginx/conf.d/00-default.conf. Нет IPv6 — удалите строки с [::]. Если у сайтов в listen указан IP, укажите его и здесь', 'Remove the word default_server from the old block and create /etc/nginx/conf.d/00-default.conf. No IPv6? Delete the [::] lines. If your sites use an IP in listen, use it here too'),
+        undo=P('Удалите новый файл, верните копию прежнего и примените настройку еще раз. Нужен nginx 1.19.4 или новее.', 'Delete the new file, restore the old one and apply the config again. Requires nginx 1.19.4 or newer.')),
+    ('reverse-ip', 3): dict(where=P('Войдите в панель хостинга или почтовой службы.', 'Log in to your hosting or mail service panel.')),
+    ('abuse', 2): dict(where=P('Сначала исправьте причину из шагов выше.', 'Fix the cause from the steps above first.')),
+    ('abuse', 3): dict(where=P('Откройте https://www.abuseipdb.com/check/203.0.113.10 и нажмите Takedown Request.', 'Open https://www.abuseipdb.com/check/203.0.113.10 and click Takedown Request.'), ins=P('Отправьте текст, дополнив его: что нашли и когда исправили', 'Send this text and add what you found and when you fixed it')),
+    ('ttl-calc', 1): dict(ins=P('Поменяйте в SOA последнее число и увеличьте номер зоны. Многие панели ведут SOA сами: тогда напишите в поддержку', 'Change the last SOA number and raise the serial. Many panels manage SOA themselves: then ask support')),
+    ('ttl-calc', 3): dict(where=P('Через сутки после переезда откройте панель DNS.', 'A day after the move open the DNS panel.')),
+    ('csp', 0): dict(ins=P('Добавьте строку рядом с нынешней Content-Security-Policy. Прежнюю не трогайте', 'Add this line next to the current Content-Security-Policy. Leave the old one alone'), undo=P('Удалите новую строку. Режим наблюдения ничего не блокирует, посетители разницы не увидят.', 'Delete the new line. Report mode blocks nothing, visitors see no difference.')),
+    ('csp', 1): dict(ins=P('Найдите строку Content-Security-Policy и допишите это перед закрывающей кавычкой', 'Find the Content-Security-Policy line and add this before the closing quote')),
+    ('csp', 2): dict(ins=P('Добавьте в начало шаблона, до любого вывода. Наблюдающую строку из nginx уберите: ее заменит эта', 'Add this at the top of the template, before any output. Remove the report-only line from nginx: this one replaces it')),
+    ('csp', 3): dict(where=P('Откройте шаблон страницы и файл сайта в nginx. Сохраните копии обоих.', 'Open the page template and the nginx site file. Back up both.'), undo=P('Верните в название заголовка -Report-Only: блокировки сразу прекратятся.', 'Put -Report-Only back into the header name: blocking stops at once.'), who=P('Разработчик и администратор сервера', 'Developer and server administrator')),
+    ('asn', 0): dict(where=P('Подключитесь к серверу по SSH. Скопируйте nginx.conf и файл сайта в /root/nginx-backup/.', 'Connect to the server over SSH. Copy nginx.conf and the site file to /root/nginx-backup/.'), ins=P('Первые три части — в блок http. Последние две строки — в тот location, где стоит fastcgi_pass или proxy_pass, чтобы не задеть картинки и стили', 'The first three parts go into http. The last two lines go into the location with fastcgi_pass or proxy_pass, so images and styles are not limited'), undo=P('Удалите добавленные строки и примените настройку еще раз.', 'Delete the added lines and apply the config again.')),
+    ('screenshot', 0): dict(ins=P('Добавьте в файл стилей', 'Add this to the stylesheet')),
+    ('screenshot', 2): dict(undo=P('Удалите монитор: на сайт он не влияет.', 'Delete the monitor: it does not affect the site.')),
+    ('tech-detect', 0): dict(ins=P('Скачайте оба файла с code.jquery.com, положите на сайт и замените ими строку со старой версией', 'Download both files from code.jquery.com, put them on the site and replace the line with the old version')),
+    ('tech-detect', 2): dict(undo=P('Верните прежнюю версию PHP в той же панели: данные сайта не меняются.', 'Switch PHP back in the same panel: the site data does not change.')),
     ('health', 0): dict(ins=P('Добавьте строку в location, который отдает страницы, а не картинки и стили', 'Add this line to the location that serves pages, not images and styles')),
 }
 
@@ -240,8 +265,9 @@ O = dict(
 MK = dict(http=P('Монитор доступности @H создадим сразу', 'We set up an uptime monitor for @H right away'), dns=P('Монитор DNS-адреса @H создадим сразу', 'We set up a DNS address monitor for @H right away'),
           dns_change=P('Монитор «DNS-изменения» для @H создадим сразу', 'We set up a “DNS changes” monitor for @H right away'),
           ping=P('Монитор пинга @H создадим сразу', 'We set up a ping monitor for @H right away'), ssl=P('Монитор сертификата @H создадим сразу', 'We set up a certificate monitor for @H right away'),
+          visual=P('Визуальный монитор @H создадим сразу', 'We set up a visual monitor for @H right away'),
           domain=P('Напоминания о сроке @H включим сразу', 'We turn on expiry reminders for @H right away'), port=P('Монитор порта создадим сразу, номер порта укажите в нем сами', 'We set up a port monitor right away, you set the port number'))
-MTYPE = dict(ssl='ssl', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'mx-lookup': 'dns', 'email-check': 'dns', 'port-scanner': 'port'})
+MTYPE = dict(ssl='ssl', abuse='dns', screenshot='visual', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'ttl-calc': 'dns_change', 'mx-lookup': 'dns', 'email-check': 'dns', 'port-scanner': 'port'})
 # страницы, где обещание блока #mon включают в кабинете отдельно: здесь это сказано прямо
 OF = {
     'health': (None, P('Обычно это случается после релиза или смены хостинга. Включите в кабинете слежение за оценкой, и мы назовем категорию, которая просела.', 'It usually happens after a release or a hosting change. Turn on grade watching in your account and we name the category that dropped.'), None),

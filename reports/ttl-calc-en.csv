@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+A,needs work,"86400, one day",Long for a move
+MX,passed,"3600, one hour",Fine
+NS,passed,"86400, one day",Rarely changes
+TXT,passed,"3600, one hour",Fine
+“No such name” answer,needs work,"86400, one day",Lower the last SOA number
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Lower the address TTL to 300,High,Right away,a 5-minute switch,example.com.  300  IN  A  203.0.113.10,dig @ns1.example.com example.com A +noall +answer
+Shorten the “no such name” answer,Medium,This week,subdomains appear within an hour,"example.com.  3600  IN  SOA  ns1.example.com. admin.example.com. (
+    2026122501 7200 3600 1209600 3600 )",dig @ns1.example.com example.com SOA +short
+Check the old server before switching it off,Medium,This week,nobody sees an error,tail -n 200 /var/log/nginx/access.log | grep -vi bot | awk '{print $1}' | sort | uniq -c | sort -rn | head,Only your own addresses remain
+Set the TTL back to 3600,Nice to have,This month,a cushion for DNS outages,example.com.  3600  IN  A  198.51.100.20,dig @ns1.example.com example.com A +noall +answer

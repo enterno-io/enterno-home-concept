@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+Words on the page,passed,642,"Without header, menu and footer"
+Most frequent word,passed,"shoes, 14 times",Matches the topic
+Unnatural repeat,needs work,3 times,Rewrite the phrase
+Title,passed,phrase present,Comes first
+H1,failed,phrase missing,Add the topic to the heading
+First paragraph,needs work,phrase missing,Open with the answer
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Name the topic in the H1,High,Right away,the topic is clear at once,<h1>Running shoes for road and trail</h1>,Check again: the phrase is in the H1
+Rewrite the unnatural repeat,Medium,Right away,people read the text,"Before: “Best running shoes cheap online”. After: “Running shoes from $64, free returns for 30 days”.",The phrase is gone from the repeats
+Open with the answer,Medium,This week,fewer people leave,Running shoes start at $64. We ship the same day and accept returns for 30 days.,The main phrase is in the first paragraph
+Answer questions from suggestions,Nice to have,This month,more queries,"Add a questions block: how long shoes last, how to pick a size, how to wash them.",New phrases appear in the report

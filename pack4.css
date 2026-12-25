@@ -1,0 +1,47 @@
+/* Четвертый пакет инструментов: keywords, reverse-ip, abuse, ttl-calc, csp, asn, screenshot, tech-detect. Поверх pack2.css и pack3.css, только токены. */
+.kwb{display:grid;margin-top:8px}
+.kwb li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 28px minmax(0,.8fr);gap:12px;align-items:center;padding:7px 0;color:var(--text);font-size:.9375rem;line-height:1.5}
+.kwb li>span{overflow-wrap:anywhere}
+.kwb svg{display:block;width:100%;height:8px}
+.kwb b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.kwb small{color:var(--text-2);font-size:.8125rem;line-height:1.5}
+
+.p4c{margin-top:8px}
+.p4c pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.p4h{margin-top:14px}
+
+/* порядок событий */
+.tl4{display:grid;margin-top:8px}
+.tl4 li{position:relative;display:grid;gap:2px;padding:0 0 16px 24px}
+.tl4 li:last-child{padding-bottom:0}
+.tl4 li::before{content:"";position:absolute;top:calc(.75rem - 5px);left:2px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.tl4 li:not(:last-child)::after{content:"";position:absolute;top:calc(.75rem + 9px);bottom:calc(-.75rem + 9px);left:6px;width:2px;background:var(--border)}
+.tl4 .tl4--bad::before{background:var(--danger)}.tl4 .tl4--warn::before{background:var(--warn)}.tl4 .tl4--ok::before{background:var(--success)}
+.tl4 b{color:var(--text);font-size:.9375rem;font-weight:600;line-height:1.5}
+.tl4 span{color:var(--text-2);font-size:.875rem;line-height:1.5}
+
+/* перевод секунд */
+.cv4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:end;margin-bottom:12px}
+.cv4 .tin{margin:0}
+.cv4__o{display:flex;align-items:center;min-height:44px;color:var(--text);font-size:1.0625rem;font-weight:600;line-height:1.4}
+
+/* два размера снимка */
+.shs{display:flex;gap:24px;align-items:flex-end;margin-top:8px}
+.shs figure{display:grid;gap:8px;margin:0;min-width:0}
+.shs figure:first-child{flex:160 1 0}.shs figure:last-child{flex:46 1 0;min-width:76px}
+.shs svg{display:block;width:100%;height:auto}
+.shs figcaption{display:grid;color:var(--text-2);font-size:.8125rem;line-height:1.5}
+.shs figcaption b{color:var(--text);font-weight:600}
+.shs figcaption span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sh-p{fill:var(--surface);stroke:var(--border)}.sh-a{fill:var(--text-2)}.sh-b{fill:var(--border)}.sh-i{fill:var(--surface-4)}.sh-c{fill:var(--primary)}.sh-w{fill:var(--warn-bg)}
+
+.tx [data-l]:empty,.tx [data-h]:empty{display:none}
+@media (max-width:600px){
+  .kwb li{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 24px minmax(0,.75fr);gap:8px}
+  .shs{gap:16px}
+}
+@media (max-width:420px){.cv4{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media (forced-colors:active){.tl4 li::before{background:CanvasText}.sh-a,.sh-b,.sh-c{fill:CanvasText}.sh-p,.sh-i,.sh-w{fill:Canvas;stroke:CanvasText}}
+
+.tx .fcts+.spx{margin-top:20px}
+.tx--abuse .gr__l{font-size:1.75rem}

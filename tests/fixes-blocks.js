@@ -2,7 +2,7 @@
 // node tests/fixes-blocks.js http://127.0.0.1:8831 [страницы через запятую]
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8831';
-const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
+const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
 let ok = 0; const bad = [];
 const t = (n, v) => { v ? ok++ : bad.push(n); };
 (async () => {

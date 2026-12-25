@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+AbuseIPDB confidence,needs work,34%,Medium: 26 to 75
+Reports in 90 days,needs work,12 from 7 people,The last on 22 December
+Address type,tip,hosting,Example Hosting
+Spamhaus ZEN,passed,not listed,The list answered
+Barracuda,failed,listed,Mail may bounce
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Find out what the server is doing,High,Right away,you see the cause,"ss -tnp state established | head -30
+ps aux --sort=-%cpu | head
+crontab -l; ls -la /etc/cron.d",Only familiar programs are listed
+Check outgoing mail,High,Right away,spam is stopped,"mailq | tail -1
+grep -oh 'sasl_username=[^, ]*' /var/log/mail.log* | sort | uniq -c | sort -rn | head","The queue is empty, no strange senders"
+Ask Barracuda for removal,Medium,This week,mail arrives,"Open barracudacentral.org/rbl/removal-request and enter 203.0.113.10, your email and the reason.",Check again: “not listed”
+Ask AbuseIPDB to review the reports,Medium,This week,fewer blocks,"Hello, we are responsible for the IP address 203.0.113.10. We found and fixed the cause of the reports. Please review them.",The percentage fell below 25

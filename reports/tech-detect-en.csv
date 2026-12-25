@@ -1,0 +1,16 @@
+﻿Check,Status,Found,What it means
+nginx,failed,1.18.0,CVE-2021-23017 is known for this version
+jQuery,failed,1.12.4,CVE-2020-11022 is known for this version
+PHP,needs work,7.4.33,Support ended on 28 Nov 2022
+WordPress,passed,version hidden,CMS
+Google Analytics,passed,found,Analytics
+Google Fonts,tip,found,Fonts from Google servers
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Update jQuery,High,Right away,a known hole is closed,"<script src=""/js/jquery-3.7.1.min.js""></script>
+<script src=""/js/jquery-migrate-3.5.2.min.js""></script>","Menus, gallery and forms work, the console is clean"
+Install nginx updates,High,Right away,a patched server,"apt update && apt install --only-upgrade nginx
+nginx -t && systemctl restart nginx",apt list --upgradable 2>/dev/null | grep -i nginx || echo ok
+Move to PHP 8.3,High,This week,holes get fixed in time,"Make a staging copy, switch it to PHP 8.3 and walk through a purchase. Then switch the live site in the hosting panel.",The check shows PHP 8.3 or nothing
+Hide version numbers,Nice to have,This week,the site is harder to find by version,"server_tokens off;
+fastcgi_hide_header X-Powered-By;",curl -sI https://example.com/ | grep -iE '^(server|x-powered-by)'

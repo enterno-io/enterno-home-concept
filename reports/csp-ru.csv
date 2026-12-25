@@ -1,0 +1,25 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Политика;в порядке;есть, боевой режим;5 строк
+script-src;ошибка;'unsafe-inline';Вставленный скрипт выполнится
+form-action;в порядке;'self';Формы не уйдут на чужой сайт
+object-src;замечание;нет;Добавьте 'none'
+base-uri;замечание;нет;Добавьте 'self'
+frame-ancestors;совет;нет;Сайт можно показать в рамке
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Включите строгую политику в режиме наблюдения;Важно;Сразу;видно, что исправлять;"add_header Content-Security-Policy-Report-Only ""default-src 'self'; script-src 'self' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src * data:; connect-src 'self' https://mc.yandex.ru wss://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://metrika.yandex.ru"" always;";curl -sI https://example.ru/ | grep -i content-security
+Добавьте три безопасные строки;Средне;Сразу;сайт не показать в чужой рамке;"; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://metrika.yandex.ru";curl -sI https://example.ru/ | grep -i content-security
+Дайте своим скриптам nonce;Важно;На этой неделе;встроенный код под контролем;"<?php
+$nonce = base64_encode(random_bytes(16));
+header(""Content-Security-Policy-Report-Only: default-src 'self'; ""
+    . ""script-src 'self' 'nonce-$nonce' https://mc.yandex.ru https://yastatic.net; ""
+    . ""style-src 'self' 'unsafe-inline'; ""
+    . ""img-src * data:; ""
+    . ""connect-src 'self' https://mc.yandex.ru wss://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.com; ""
+    . ""object-src 'none'; ""
+    . ""base-uri 'self'; ""
+    . ""form-action 'self'; ""
+    . ""frame-ancestors 'self' https://metrika.yandex.ru"");
+?>
+<script nonce=""<?= $nonce ?>"">initMenu();</script>";В консоли браузера нет строк Report Only
+Включите строгую политику;Важно;В течение месяца;вставленный скрипт не сработает;1. В строке PHP удалите из названия -Report-Only. 2. Уберите старый Content-Security-Policy из nginx: иначе браузер применит обе политики. 3. Для готовых HTML-файлов поставьте в их location политику из первого шага, тоже без -Report-Only.;curl -sI https://example.ru/ | grep -i content-security
