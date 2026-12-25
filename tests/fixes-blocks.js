@@ -32,6 +32,8 @@ const t = (n, v) => { v ? ok++ : bad.push(n); };
     t(id + ' у каждого шага кто и откат', r.meta === r.steps);
     t(id + ' гость видит предложение', r.offer);
     t(id + ' кнопка создает монитор', r.reg);
+    if (k === 'dns') t(id + ' кнопка создает монитор DNS-изменений', /DNS-изменения|DNS changes/.test(await p.locator('#offer .ofr__c').innerText()) && !/Добавьте в кабинете|in your account/.test(await p.locator('#offer').innerText()));
+    if (k === 'email-check') t(id + ' DKIM и DMARC не обещаны', /DKIM и DMARC он не видит|does not see DKIM and DMARC/.test(await p.locator('#offer').innerText()));
     t(id + ' замки ведут на регистрацию', r.lock);
     t(id + ' id не повторяются: ' + r.dup, !r.dup.length);
     if (r.rows) {
