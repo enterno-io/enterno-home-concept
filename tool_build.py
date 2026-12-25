@@ -11,6 +11,8 @@ from html import escape as e
 import build
 import pack2
 import pack2_data  # noqa: F401  добавляет второй пакет в TOOLS, tool_more, tool_seo и tool_deep
+import pack3
+import pack3_data  # noqa: F401  то же для третьего пакета
 import ssl_build as sb
 import ssl_states as st
 import tool_deep as td
@@ -543,8 +545,9 @@ def rel_html(key, i, t, link, host):
     return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
-R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in pack2.KEYS} | pack2.R
+R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS)} | pack2.R | pack3.R
 pack2.setup(globals())
+pack3.setup(globals())
 
 
 def faq_ld(qa):
@@ -577,7 +580,7 @@ def main_html(key, lang):
     t['h1'] = x.get('h1', t['h1'])
     t['rep_h'], t['sig_h'] = H.get('rep', t['rep_h']), H.get('sig', t['sig_h'])
     t['faq'] = [*t['faq'], *x['faq']]
-    day = 23 if key in pack2.KEYS else 22
+    day = 25 if key in pack3.KEYS else 23 if key in pack2.KEYS else 22
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
@@ -754,8 +757,10 @@ def page(key, lang):
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
     if key != 'tools':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="deep.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="deep.js"></script>')
-    if key in pack2.KEYS:
-        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">\n<link rel="stylesheet" href="pack2.css">').replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n<script src="pack2.js"></script>')
+    if key in (*pack2.KEYS, *pack3.KEYS):  # третий пакет берет и стили второго
+        n = 3 if key in pack3.KEYS else 2
+        css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in range(2, n + 1))
+        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', f'<script src="deep.js"></script>\n<script src="pack{n}.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':

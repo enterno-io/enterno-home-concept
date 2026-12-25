@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+CMS,passed,WordPress 6.4.2,The /wp-content/ folder and generator tag
+Language,tip,PHP 8.1.12,X-Powered-By
+Server,tip,nginx,Version hidden
+Analytics,tip,"Google Tag Manager, Google Analytics",Found in the code
+CDN,tip,not found,No signs in the response
+Login,needs work,/wp-login.php,Open to all
+WordPress version,needs work,visible,Generator tag
+PHP version,needs work,visible,X-Powered-By header
+readme.html,passed,closed,Does not respond
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Update WordPress and plugins,High,Right away,known holes are closed,"wp db export backup.sql
+wp core update
+wp plugin update --all",wp core check-update
+Turn on two-factor login for admins,High,Right away,guessing passwords is useless,"wp plugin install two-factor --activate
+wp user list --role=administrator",The login asks for a code
+Move to a supported PHP version,Medium,This week,security fixes,"In the hosting panel choose PHP 8.3 or newer, on a copy first",php -v
+Hide the versions,Nice to have,This month,less unwanted attention,"remove_action('wp_head', 'wp_generator');",curl -s https://example.com/ | grep -c 'generator'

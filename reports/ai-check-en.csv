@@ -1,0 +1,27 @@
+﻿Check,Status,Found,What it means
+Bots are not blocked,passed,3 / 3,None of the 15 bots is blocked
+Meta robots,passed,1 / 1,No bans
+X-Robots-Tag,passed,2 / 2,The header is present and allows
+Sitemap in robots.txt,passed,1 / 1,Listed
+Content-Signal,needs work,0 / 1,No such line
+Author,passed,2 / 2,Present in the markup
+Link header,passed,1 / 1,Present
+llms.txt,needs work,0 / 2,No file
+The ai-content link,tip,0 / 2,"None, benefit unproven"
+Speakable,tip,0 / 1,No markup
+Markdown response,tip,0 / 1,The server returns HTML only
+"Agent cards: MCP, A2A, Skills, agents.json",tip,0 / 6,For services with an API
+"OpenAPI, API Catalog, ai-plugin",tip,0 / 3,For services with an API
+OAuth and bot signatures,tip,0 / 2,For services with an API
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add Content-Signal,Nice to have,Right away,1 point,"User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no",curl -s https://example.com/robots.txt | grep -i content-signal
+Open key pages with the answer,High,This week,a better chance of a link,Take your 5 most visited pages and rewrite the first paragraph,The first paragraph answers the question in the heading
+Add llms.txt if you have documentation,Nice to have,This month,2 points,"# example.com
+
+> https://example.com/
+
+## Docs
+- [Start](https://example.com/docs/)",curl -sI https://example.com/llms.txt | head -1
+"The rest, for a full score",Nice to have,This month,4 points,"<link rel=""ai-content"" href=""https://example.com/llms.txt"">",A repeat check shows 17 of 28

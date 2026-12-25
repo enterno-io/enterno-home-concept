@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+Status code,failed,503,The server cannot answer right now
+Redirects,passed,1,From http to https
+Response time,passed,214 ms,Including the redirect
+Server,tip,nginx,The version is hidden
+Content-Type,tip,text/html,An error page came back
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Bring the page back,High,Right away,the page opens again,"grep 'limiting' /var/log/nginx/error.log | tail -n 20
+tail -n 50 /var/log/php-fpm/error.log",curl -so /dev/null -w '%{http_code}\n' https://example.com/catalog/
+Check nearby pages,Medium,Right away,you know where to look,"for p in / /catalog/ /contacts/; do
+  curl -so /dev/null -w ""$p %{http_code}\n"" https://example.com$p
+done",Each page shows its code
+Adjust the request limit,Medium,This week,room for peaks,"limit_req zone=site burst=40 nodelay;
+limit_req_status 429;",grep 'limiting requests' /var/log/nginx/error.log | tail -1
+Add a maintenance page with Retry-After,Nice to have,This month,pages stay in search,"fastcgi_intercept_errors on;
+error_page 503 @work;
+location @work {
+    add_header Retry-After 3600 always;
+    root /var/www/errors;
+    rewrite ^ /503.html break;
+}",curl -sI https://example.com/ | grep -i retry-after

@@ -1,0 +1,20 @@
+﻿Check,Status,Found,What it means
+Address,passed,203.0.113.24,Public IPv4
+Country,tip,Germany,GDPR applies
+City,tip,Frankfurt,Where the data centre is
+Name in DNS,tip,web24.hosting.example,Given by the owner
+Hosting,needs work,yes,A server is behind it
+VPN or proxy,passed,not marked,The database has no such mark
+Tor,passed,not listed,Not an exit node
+AS,tip,AS64500,Example Hosting GmbH
+Abuse contact,passed,abuse@hosting.example,Listed in the registry
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+See what the address does on your site,Medium,Right away,you know if it does harm,grep '203.0.113.24' /var/log/nginx/access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head,You see the pages and request counts
+Check the address name,Medium,Right away,tell a bot from a fake,dig -x 203.0.113.24 +short,dig web24.hosting.example +short
+Limit the rate instead of blocking,Medium,This week,fewer useless requests,"limit_req_zone $binary_remote_addr zone=site:10m rate=10r/s;
+
+server {
+    limit_req zone=site burst=40 nodelay;
+}",grep 'limiting requests' /var/log/nginx/error.log | tail
+Report it to the host,Nice to have,This month,the source is shut down,"A message to abuse@hosting.example: the address, time, 10–20 log lines and what you ask for.",

@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+MX records,passed,2,Main and backup
+mx1.example.com,passed,priority 10,"Responds, version hidden"
+mx2.example.com,needs work,priority 20,"Responds, Exim 4.94"
+SPF,passed,v=spf1 mx ~all,Record found
+DMARC,failed,not found,Add a _dmarc record
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add DMARC in monitoring mode,High,Right away,you see forgeries,"_dmarc.example.com.  TXT  ""v=DMARC1; p=none; rua=mailto:dmarc@example.com""",dig _dmarc.example.com TXT +short
+Update Exim on mx2,Medium,This week,known holes are closed,"exim --version | head -1
+apt update && apt install --only-upgrade exim4",exim --version | head -1
+Make sure the backup knows your mailboxes,Medium,This week,no mail is lost,exim -bt info@example.com,"It shows a route, not an error"
+Tighten DMARC,Medium,This month,forgeries go to spam,"_dmarc.example.com.  TXT  ""v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com""",dig _dmarc.example.com TXT +short

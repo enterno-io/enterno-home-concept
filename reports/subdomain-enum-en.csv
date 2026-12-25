@@ -1,0 +1,17 @@
+﻿Check,Status,Found,What it means
+Names found,tip,24,"From two sources, the third did not answer"
+Respond,passed,15,They have an IPv4 record
+Not in DNS,tip,8,Traces of old certificates
+Catch-all record (*),passed,none,The list is not distorted
+promo.example.com,failed,target does not exist,High takeover risk
+test.example.com,needs work,open to all,Needs a password
+shop.example.com,passed,returns 200,No risk
+Checked for takeover,tip,20 of 24,Check the other four by hand
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Delete the promo record,High,Right away,the name cannot be claimed,"In the DNS panel delete the CNAME for promo.example.com. If you need the name, create the new target first, then the record.",dig promo.example.com +short
+Put test behind a password,High,Right away,only your team sees the copy,"# server { } test.example.com, listen 443
+auth_basic ""test"";
+auth_basic_user_file /etc/nginx/.htpasswd;",curl -sI https://test.example.com | head -1
+Give every name an owner,Medium,This week,no more forgotten names,"A table: name, purpose, owner, last checked.",
+Let only your authority issue certificates,Nice to have,This month,fewer rogue certificates,"example.com.  CAA  0 issue ""letsencrypt.org""",dig example.com CAA +short

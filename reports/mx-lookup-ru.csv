@@ -1,0 +1,13 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Записей MX;в порядке;2;Основной и запасной
+mx1.example.ru;в порядке;приоритет 10;Отвечает, версия скрыта
+mx2.example.ru;замечание;приоритет 20;Отвечает, Exim 4.94
+SPF;в порядке;v=spf1 mx ~all;Запись найдена
+DMARC;ошибка;не найден;Добавьте запись _dmarc
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Добавьте DMARC в режиме наблюдения;Важно;Сразу;видно подделки;"_dmarc.example.ru.  TXT  ""v=DMARC1; p=none; rua=mailto:dmarc@example.ru""";dig _dmarc.example.ru TXT +short
+Обновите Exim на mx2;Средне;На этой неделе;закрыты известные дыры;"exim --version | head -1
+apt update && apt install --only-upgrade exim4";exim --version | head -1
+Проверьте, что запасной сервер знает ваши ящики;Средне;На этой неделе;письма не теряются;exim -bt info@example.ru;Показан маршрут, а не ошибка
+Ужесточите DMARC;Средне;В течение месяца;подделки уходят в спам;"_dmarc.example.ru.  TXT  ""v=DMARC1; p=quarantine; rua=mailto:dmarc@example.ru""";dig _dmarc.example.ru TXT +short

@@ -25,14 +25,18 @@ def side(x, i):
     return type(x)(side(v, i) for v in x) if isinstance(x, (list, tuple)) else x
 
 
-for key, mod in ALL.items():
-    d = mod.D
-    TOOLS[key] = d['tool'] | {'rep_h': '', 'title': d['seo']['title'], 'desc': d['seo']['desc']}
-    for name, part in (('TASKS', 'tasks'), ('TASKS_H', 'tasks'), ('CAPS', 'caps'), ('MON', 'mon'), ('FIN', 'fin'), ('NEXT', 'next'), ('NAV_SIG', 'nav_sig'), ('NAV_ACE', 'nav_ace'), ('ACE', 'ace')):
-        getattr(tm, name)[key] = d['seo']['h']['tasks'] if name == 'TASKS_H' else d[part]
-    if 'api' in d:
-        tm.API[key], tm.API_H[key] = d['api'], d['api_h']
-    td.DEEP[key] = d['deep']
-    for i, lang in enumerate(('ru', 'en')):
-        seo.SEO[lang][key] = side(d['seo'], i)
-        seo.GUIDE_NAME[lang][key] = d['guide_name'][i]
+def spread(mods):
+    for key, mod in mods.items():
+        d = mod.D
+        TOOLS[key] = d['tool'] | {'rep_h': '', 'title': d['seo']['title'], 'desc': d['seo']['desc']}
+        for name, part in (('TASKS', 'tasks'), ('TASKS_H', 'tasks'), ('CAPS', 'caps'), ('MON', 'mon'), ('FIN', 'fin'), ('NEXT', 'next'), ('NAV_SIG', 'nav_sig'), ('NAV_ACE', 'nav_ace'), ('ACE', 'ace')):
+            getattr(tm, name)[key] = d['seo']['h']['tasks'] if name == 'TASKS_H' else d[part]
+        if 'api' in d:
+            tm.API[key], tm.API_H[key] = d['api'], d['api_h']
+        td.DEEP[key] = d['deep']
+        for i, lang in enumerate(('ru', 'en')):
+            seo.SEO[lang][key] = side(d['seo'], i)
+            seo.GUIDE_NAME[lang][key] = d['guide_name'][i]
+
+
+spread(ALL)

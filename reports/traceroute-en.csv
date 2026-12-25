@@ -1,0 +1,11 @@
+﻿Check,Status,Found,What it means
+Target reached,passed,"yes, hop 9",203.0.113.24
+Delay at the last hop,passed,52.3 ms,Normal for Moscow to Frankfurt
+Biggest rise,needs work,"hop 6, +44.6 ms",Holds to the end: distance
+Loss,passed,"hop 7, 1 of 3",No loss further on
+Silent,tip,hop 4,Ignores probes
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Save this trace as your normal,Nice to have,Right away,faster diagnosis,mtr -rwnc 100 example.com > route-ok.txt,tail -1 route-ok.txt
+Serve images and styles from a CDN,Medium,This week,connections about 40 ms faster,In the CDN panel add cdn.example.com with example.com as the origin,curl -so /dev/null -w '%{time_connect}\n' https://cdn.example.com/
+Compare sites closer to your visitors,Medium,This month,less waiting on every page,mtr -rwnc 50 198.51.100.24,The average at the last hop

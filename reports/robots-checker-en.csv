@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+File,passed,200,"193 bytes, 3 groups"
+Syntax,passed,no mistakes,13 lines
+Styles and scripts,failed,blocked,Line 4: /assets/
+Sitemap,passed,opens,https://example.com/sitemap.xml
+GPTBot,failed,403,"The rules allow, the server refuses"
+OAI-SearchBot,passed,200,Allowed
+PerplexityBot,passed,200,Allowed
+ClaudeBot,tip,blocked,Banned by the rules
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Unblock the /assets/ folder,High,Right away,search engines see the whole page,"User-agent: *
+Disallow: /cart/
+Disallow: /search",curl -s https://example.com/robots.txt | grep -c assets
+Decide what to do with GPTBot,Medium,Right away,rules and server agree,"User-agent: GPTBot
+Disallow: /",curl -sI -A 'GPTBot' https://example.com/ | head -1
+Repeat common bans in separate groups,Medium,This week,fewer pointless requests,"User-agent: GPTBot
+Disallow: /cart/
+Disallow: /search",Testing /cart/ for GPTBot shows “blocked”

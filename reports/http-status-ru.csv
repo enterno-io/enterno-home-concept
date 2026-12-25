@@ -1,0 +1,22 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Код ответа;ошибка;503;Сервер временно не может ответить
+Переходов;в порядке;1;С http на https
+Время ответа;в порядке;214 мс;Вместе с переходом
+Server;совет;nginx;Версия скрыта
+Content-Type;совет;text/html;Пришла страница ошибки
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Верните страницу в работу;Важно;Сразу;страница снова открывается;"grep 'limiting' /var/log/nginx/error.log | tail -n 20
+tail -n 50 /var/log/php-fpm/error.log";curl -so /dev/null -w '%{http_code}\n' https://example.ru/catalog/
+Проверьте соседние страницы;Средне;Сразу;понятно, где искать;"for p in / /catalog/ /contacts/; do
+  curl -so /dev/null -w ""$p %{http_code}\n"" https://example.ru$p
+done";У каждой страницы виден код
+Поправьте лимит запросов;Средне;На этой неделе;запас на пик;"limit_req zone=site burst=40 nodelay;
+limit_req_status 429;";grep 'limiting requests' /var/log/nginx/error.log | tail -1
+Сделайте страницу работ с Retry-After;Желательно;В течение месяца;страницы не выпадут из поиска;"fastcgi_intercept_errors on;
+error_page 503 @work;
+location @work {
+    add_header Retry-After 3600 always;
+    root /var/www/errors;
+    rewrite ^ /503.html break;
+}";curl -sI https://example.ru/ | grep -i retry-after

@@ -1,0 +1,68 @@
+/* Третий пакет инструментов: ip, subdomain-enum, http-status, mx-lookup, traceroute, cms, robots-checker, ai-check. Поверх pack2.css, только токены. */
+.tx .p3a{font:400 .8125rem/1.6 var(--mono);overflow-x:auto;white-space:pre}
+.tx :is(.p3g,.p3o){margin-top:10px}
+.tx .fcts dd{min-width:0;overflow-wrap:anywhere}
+.p3m{margin-top:14px!important}
+[data-ip][hidden],[data-own][hidden]{display:none}
+
+/* traceroute: задержка по узлам */
+.hos{display:grid;margin-top:8px}
+.ho{display:grid;grid-template-columns:20px minmax(0,116px) minmax(0,1fr) 76px;gap:12px;align-items:center;padding:6px 0}
+.ho code{overflow:hidden;color:var(--text);font:400 .8125rem/1.5 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+.ho__n,.ho b{color:var(--text-2);font:500 .8125rem/1.5 var(--mono)}
+.ho b{color:var(--text);text-align:right}
+.ho svg{display:block;width:100%;height:8px}
+.ho__t{fill:var(--surface-4)}.ho__f{fill:var(--primary)}.ho--warn .ho__f{fill:var(--warn)}
+.ho--warn b{color:var(--warn)}.ho--off :is(code,b){color:var(--text-2);font-weight:400}
+
+/* cms: из чего сделан сайт */
+.stk{display:grid}
+.stk li{display:grid;grid-template-columns:20px minmax(0,auto) minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--border);color:var(--text-2);font-size:.875rem;line-height:1.5}
+.stk li:first-child{border-top:0}
+.stk__i{display:grid;place-items:center;height:1lh;color:var(--primary)}
+.stk__i .ico{width:18px;height:18px}
+.stk b{color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
+
+/* robots: правила и сервер */
+.tx .p3b :is(th,td){padding-block:9px}
+
+/* рабочие блоки */
+.p3v{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.p3v .tseg,.p3v .tseg span{width:100%}
+.p3g{display:grid}
+.p3g li{padding:10px 0;border-top:1px solid var(--border)}
+.p3g li:first-child{border-top:0;padding-top:0}
+.p3g b{color:var(--text);font-size:.875rem;font-weight:600}
+.p3g small{display:block;color:var(--text-2);font-size:.8125rem;line-height:1.5}
+.p3g code{display:block;margin-top:2px;color:var(--text);font:400 .8125rem/1.6 var(--mono);overflow-wrap:anywhere}
+.p3o{display:grid;gap:8px}
+.p3o li{position:relative;padding-left:18px;color:var(--text);font-size:.9375rem;line-height:1.5}
+.p3o li::before{content:"";position:absolute;top:calc(.5lh - 3px);left:2px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.p3d[data-k=no]{color:var(--danger)}.p3d[data-k=yes]{color:var(--success)}
+.p3w{margin-top:8px!important}
+.p3w code{color:var(--text);font:400 .875rem/1.5 var(--mono);overflow-wrap:anywhere}
+.p3w:has(code:empty){display:none}
+
+@media (max-width:600px){
+  .p3v{grid-template-columns:minmax(0,1fr)}
+  .ho{grid-template-columns:18px minmax(0,104px) minmax(0,1fr) 74px;gap:8px}
+}
+@media (forced-colors:active){.ho__f{fill:CanvasText}.p3o li::before{background:CanvasText}}
+/* плитка: красный вариант и три знака без вылета за рамку */
+.gr--bad{border-color:var(--danger-line);background:var(--danger-bg)}
+.gr--bad .gr__l{color:var(--danger)}
+:is(.tx--http-status,.tx--cms) .gr__l{font-size:2.125rem}
+/* короткие списки не растягиваем на всю высоту соседней карточки */
+@media (min-width:601px){.tx:is(.tx--ip,.tx--cms,.tx--ai-check,.tx--traceroute) .rp .rp__side>.frame:last-child>:is(.pts,.cks){flex-grow:0;align-content:start}}
+.p2q>.tin:has(.p3a){display:flex;flex-direction:column;flex-grow:1}
+.p2q>.tin .p3a{flex-grow:1}
+.tx p.p2r{font-weight:600}
+.p2t td .ps,.p2t th code{vertical-align:middle}
+@media (max-width:600px){
+  :is(.tx--http-status,.tx--cms) .gr__l{font-size:1.75rem}
+  /* узлы маршрута: две строки вместо трех */
+  .hm.tx--traceroute .cmp.p2t:not(.dt,.sdt--w,.sdt--b,.bw__t,.mx) tr:has(>td:is(:nth-child(5),:nth-child(6)):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hm.tx--traceroute .cmp.p2t tr>td{grid-column:span 2}
+  .hm.tx--traceroute .cmp.p2t tr>td:nth-child(-n+3){grid-column:span 3}
+}
+.tx .dot--bad{background:var(--danger);box-shadow:0 0 0 4px var(--danger-ring)}
