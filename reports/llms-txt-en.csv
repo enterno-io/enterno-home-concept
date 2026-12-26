@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+The file opens,passed,200,"text/plain, UTF-8"
+Title,passed,yes,The first line
+Summary,passed,yes,One sentence
+Sections,passed,2,None empty
+Links without the site address,failed,2,They do not open outside the site
+Without a note,needs work,5,Of 7 links
+Repeats,passed,0,Every link is unique
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add the site address to two links,Medium,Right away,links work anywhere,"- [uPVC windows](https://example.com/windows): sizes, profiles, prices
+- [Doors](https://example.com/doors): front and interior",Every link in the file starts with https://
+Add the fitting and warranty pages,Nice to have,This week,AI answers with your terms,"- [Fitting](https://example.com/fitting): how it goes and how long it takes
+- [Warranty](https://example.com/warranty): duration and coverage",Both pages are in the file and open
+Write notes for the other links,Nice to have,This month,easier to pick the right page,- [Prices](https://example.com/price): cost of windows with fitting,Every link is followed by a colon and a phrase

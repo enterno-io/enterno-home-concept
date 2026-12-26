@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+PHP version,failed,8.3.30,Fixed since 8.3.36
+Source,tip,X-Powered-By,Reported by the site itself
+System package,tip,unlikely,8.3.30 is not in Ubuntu or Debian
+CVE-2026-109618,failed,9.2 of 10,Not fixed
+CVE-2026-109619,failed,9.2 of 10,Not fixed
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Update PHP to 8.3.38,High,Right away,the hole is closed,"apt-get update
+apt-get install --only-upgrade php8.3-common php8.3-cli php8.3-fpm
+systemctl restart php8.3-fpm",php-fpm8.3 -v shows 8.3.38
+Look for planted files,High,Right away,no foreign code on the site,find /var/www \( -name '*.php' -o -name '*.phtml' -o -name '.htaccess' \) -newermt '2026-10-17' -ls,The list has only your own changes
+Turn on security updates,Medium,This week,fixes install themselves,"apt-get install unattended-upgrades
+dpkg-reconfigure -plow unattended-upgrades",unattended-upgrade --dry-run runs without errors

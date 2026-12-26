@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+Title,failed,Home,Does not say what you sell
+Description,failed,none,The competitor has 107 characters
+H1,needs work,Welcome,No service name
+Canonical,needs work,none,The competitor has one
+Structured data,needs work,none,LocalBusiness
+Server response,passed,240 ms,The competitor takes 610 ms
+HTML size,passed,48 KB,The competitor has 131 KB
+HSTS,passed,yes,The competitor has none
+CSP,tip,no,Neither has it
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Rewrite the title,High,Right away,a clear headline in search,"<title>uPVC windows in Leeds, fitted from £490</title>",The browser tab shows the new line
+Answer the customer’s questions,High,This week,something for search and people to find,"How much a fitted window costs
+How long it takes
+What is included
+What the warranty covers",The page has a section with prices and timing
+Add a description and a canonical,Medium,This week,more clicks from search,"<meta name=""description"" content=""uPVC windows supplied and fitted in Leeds. A price in one minute, free survey, 5-year warranty."">
+<link rel=""canonical"" href=""https://example.com/"">",Both lines are in the page source
+Add business markup,Nice to have,This month,search knows more about you,"<script type=""application/ld+json"">
+{""@context"":""https://schema.org"",""@type"":""LocalBusiness"",""name"":""Company name"",""url"":""https://example.com/"",""telephone"":""+44 113 496 0000"",""address"":""Leeds, street and number""}
+</script>",The schema checker finds no errors

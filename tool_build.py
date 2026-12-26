@@ -20,6 +20,8 @@ import pack5
 import pack5_data  # noqa: F401  то же для пятого пакета
 import pack6
 import pack6_data  # noqa: F401  то же для шестого пакета
+import pack7
+import pack7_data  # noqa: F401  то же для седьмого пакета
 import ssl_build as sb
 import ssl_states as st
 import tool_deep as td
@@ -569,12 +571,13 @@ def rel_html(key, i, t, link, host):
     return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
-R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS)} | pack2.R | pack3.R | pack4.R | pack5.R | pack6.R
+R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS, *pack7.KEYS)} | pack2.R | pack3.R | pack4.R | pack5.R | pack6.R | pack7.R
 pack2.setup(globals())
 pack3.setup(globals())
 pack4.setup(globals())
 pack5.setup(globals())
 pack6.setup(globals())
+pack7.setup(globals())
 
 
 def faq_ld(qa):
@@ -594,6 +597,8 @@ def opts_html(t):
 
 # подпись кнопки «начать заново» там, где проверяют не адрес
 AGAIN = {
+    'downtime-calc': ('Посчитать другой простой', 'Calculate another outage'),
+    'formatter': ('Вставить другой JSON', 'Paste another JSON'),
     'email-header': ('Разобрать другое письмо', 'Analyse another message'),
     'jwt': ('Разобрать другой токен', 'Decode another token'),
     'dkim': ('Создать ключ для другого домена', 'Create a key for another domain'),
@@ -617,7 +622,7 @@ def main_html(key, lang):
     t['h1'] = x.get('h1', t['h1'])
     t['rep_h'], t['sig_h'] = H.get('rep', t['rep_h']), H.get('sig', t['sig_h'])
     t['faq'] = [*t['faq'], *x['faq']]
-    day = 25 if key in (*pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS) else 23 if key in pack2.KEYS else 22
+    day = 26 if key in pack7.KEYS else 25 if key in (*pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS) else 23 if key in pack2.KEYS else 22
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
@@ -687,6 +692,8 @@ def main_html(key, lang):
         <div class="chips"><span>{e(tt['ex_l'])}</span><ul>{exs}</ul></div>
         <p class="chk__hint" id="chk-hint">{e(t.get('hint', tt['f_hint']))}</p>{f'<p class="chk__alt"><a href="#more">{e(t["alt"])}{sm("arrow-right")}</a></p>' if 'alt' in t else ''}
       </form>'''
+    if key in ('http-compare', 'compare-sites'):  # два адреса подряд, кнопка после обоих
+        form = pack7.two(form, opts_html(t), t)
     sample = f'''<div class="frame sx" role="group" aria-label="{e(('Пример отчета для ' if ru else 'Sample report for ') + name)}">
       <div class="frame__bar"><span class="url sx__host">{sm(t['icon'] if subj else 'globe')}{name}</span><span class="tag">{e(tt['tag'])}</span></div>
       <div class="sx__top">{head}<div><p class="sx__st"><span class="dot dot--{t['dot']}" aria-hidden="true"></span>{e(stn)}</p><p class="sx__by">{e(t['by'])}</p></div></div>
@@ -706,10 +713,10 @@ def main_html(key, lang):
     <div class="hero__txt">
       <h1 id="h1">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
-      {(pack6 if key in pack6.KEYS else pack5).form(t, tt, url) if 'own' in t else form}
+      {(pack7 if key in pack7.KEYS else pack6 if key in pack6.KEYS else pack5).form(t, tt, url) if 'own' in t else form}
       <ul class="trust">{trust}</ul>
     </div>
-    {sample}{(pack6 if key in pack6.KEYS else pack5).mine(t, s, strip) if 'own' in t else ''}
+    {sample}{(pack6 if key in (*pack6.KEYS, *pack7.KEYS) else pack5).mine(t, s, strip) if 'own' in t else ''}
   </section>
 {as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally, strip)}
   {nav_html(key, i)}
@@ -816,8 +823,8 @@ def page(key, lang):
     out = out.replace('<script src="home.js"></script>', f'<script src="home.js"></script>\n{js}<script src="toolx.js"></script>')
     if key != 'tools':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="deep.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="deep.js"></script>')
-    if key in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS):  # следующий пакет берет и стили предыдущих
-        n = 6 if key in pack6.KEYS else 5 if key in pack5.KEYS else 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
+    if key in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS, *pack7.KEYS):  # следующий пакет берет и стили предыдущих
+        n = 7 if key in pack7.KEYS else 6 if key in pack6.KEYS else 5 if key in pack5.KEYS else 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
         css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in range(2, n + 1))
         out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n' + (('<script src="pack5-words.js"></script>\n' if key == 'password-generator' else '') + f'<script src="pack{n}-core.js"></script>\n' if n >= 5 else '') + f'<script src="pack{n}.js"></script>')
     if key == 'seo-audit':

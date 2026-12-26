@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+One hour down,tip,"$1,644","1,200,000 / 730"
+Lost orders,failed,"$2,466",In 1.5 hours
+Team time,needs work,$360,"2 people, 3 hours each"
+Noticed after,failed,40 minutes,"$1,096 was lost by then"
+Repair took,tip,50 minutes,From 11:40 to 12:30
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Monitor the home page and the order form,High,Right away,up to $959 from each such outage,"Home page: every 5 minutes
+Order form: every 5 minutes
+Alert: the on-call Telegram",A test alert arrived
+Write down what to do in an outage,Medium,This week,fewer hours of repair,"1. Check whether it is down for everyone
+2. Look at disk space and the error log
+3. Call the host: contract number
+4. After 15 minutes tell the manager",A new colleague understands it without help
+Compare the yearly loss with the cost of protection,Nice to have,This month,you know how much is worth spending,"Loss per year: $11,303
+Monitor: yearly plan price
+Standby server: yearly price
+Decision and deadline",The decision is recorded with a date

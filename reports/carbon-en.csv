@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+Page weight,needs work,2.4 MB,Grade D needs under 1.87 MB
+Images,failed,"1,480 KB",More than half the weight
+Scripts,needs work,540 KB,"app.js, 310 KB"
+Fonts,passed,230 KB,WOFF2
+Green hosting,tip,not found,By the Green Web Foundation database
+Compression,passed,br,On
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Compress hero.jpg,Medium,Right away,"610 KB less, grade D",cwebp -q 78 -resize 1600 0 hero.jpg -o hero.webp,The file is under 250 KB and looks the same
+Compress team.png and load it later,Medium,This week,220 KB less,"<img src=""team.webp"" width=""800"" height=""450"" loading=""lazy"" alt=""Our team"">",In the Network tab the file appears after scrolling
+Agree on a weight limit,Nice to have,This month,the grade will not drop,"Home page: at most 1.4 MB
+Product page: at most 1.2 MB
+Check before each release",The limit is in the team’s rules

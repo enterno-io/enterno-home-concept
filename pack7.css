@@ -1,0 +1,52 @@
+/* Седьмой пакет инструментов: http-compare, compare-sites, php2shell, nginx2root, llms-txt, carbon, downtime-calc, formatter. Поверх pack2–pack6, только токены. */
+/* два ответа: было и стало */
+.tx .df7,.tx .cv7,.tx .fl7,.tx .mo7{display:grid;margin:8px 0 12px;padding:0;list-style:none}
+.df7 li{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--border);font-size:.9375rem;line-height:1.45}.df7 li:first-child{border-top:0}
+.df7 b{display:flex;gap:8px;align-items:center;min-width:0;color:var(--text);font-weight:600;overflow-wrap:anywhere}.df7 b .ico{flex:none}
+.tx .df7 p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;margin:0;padding-left:28px}.df7 i{color:var(--text-2);font-style:normal}.df7 code{color:var(--text-2);font-size:.875rem;white-space:normal;overflow-wrap:anywhere}.df7 p:last-child code{color:var(--text)}
+.df7--bad .ico,.cv7--bad .ico,.fl7--bad span{color:var(--danger)}.df7--warn .ico,.cv7--warn .ico,.fl7--warn span{color:var(--warn)}.df7--ok .ico,.cv7--ok .ico,.fl7--ok span{color:var(--success)}.df7--info .ico,.cv7--info .ico{color:var(--text-2)}
+/* сравнение и ветки: таблицы */
+.vs7,.br7{width:100%;margin:8px 0 12px;border-collapse:collapse;table-layout:fixed;font-size:.9375rem;line-height:1.4}
+.vs7 th,.vs7 td,.br7 th,.br7 td{padding:9px 8px;border-top:1px solid var(--border);color:var(--text);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.vs7 tr>:first-child{width:30%;padding-left:0}.vs7 tbody th{color:var(--text-2);font-weight:500}
+.vs7 thead th,.vs7 thead td,.br7 thead th{border-top:0;color:var(--text-2);font-size:.875rem;font-weight:500}
+.vs7 .is-win{color:var(--success);font-weight:600}.vs7 .is-win:has(.ico){position:relative;padding-left:30px}.vs7 .is-win .ico{position:absolute;left:8px;top:11px}
+.br7 tr>:first-child{padding-left:12px}.br7 small{display:block;color:var(--danger);font-size:.8125rem;font-weight:600}.br7 .is-me>*{background:var(--bg)}.br7 .is-me>:first-child{box-shadow:inset 3px 0 0 var(--danger)}.br7 td{font-variant-numeric:tabular-nums}
+/* дыры nginx */
+.cv7 li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--border)}.cv7 li:first-child{border-top:0}.cv7 .ico{margin-top:2px}
+.cv7 div{display:grid;gap:2px;font-size:.9375rem;line-height:1.45}.cv7 b{color:var(--text);font-weight:600}.cv7 span{color:var(--text-2)}
+/* файл построчно */
+.tx .fl7{gap:2px;padding:10px 12px;border:1px solid var(--border-2);border-radius:var(--r-base);background:var(--bg)}
+.fl7 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:5px 0;font-size:.875rem;line-height:1.45}.fl7 code{color:var(--text);font-size:.875rem;white-space:normal;overflow-wrap:anywhere}.fl7 span{display:inline-flex;gap:6px;align-items:center}
+/* шкала оценок */
+.tx .sc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 8px;padding:0;list-style:none}
+.sc7 li{padding:8px 0;border:1px solid var(--border-2);border-radius:6px;background:var(--bg);color:var(--text-2);font-size:.9375rem;text-align:center}.sc7 .is-me{border-color:var(--primary);background:var(--primary);color:var(--on-primary,#fff)}
+.tx .sc7__c{margin:0 0 12px;color:var(--text-2);font-size:.9375rem}
+/* деньги */
+.tx .mo7{gap:12px}.mo7 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:.9375rem;line-height:1.4}.mo7 b{font-variant-numeric:tabular-nums}
+.mo7 meter{appearance:none;grid-column:1/-1;display:block;width:100%;height:8px;border:0;border-radius:4px;background:var(--border-2);overflow:hidden}
+.mo7 meter::-webkit-meter-inner-element{display:block;height:100%}.mo7 meter::-webkit-meter-bar{height:100%;border:0;border-radius:4px;background:var(--border-2)}
+.mo7 meter::-webkit-meter-optimum-value{background:var(--primary)}.mo7 meter::-moz-meter-bar{background:var(--primary)}
+.mo7 .mo7--b::-webkit-meter-optimum-value{background:var(--accent)}.mo7 .mo7--b::-moz-meter-bar{background:var(--accent)}.mo7 .mo7--c::-webkit-meter-optimum-value{background:var(--danger)}.mo7 .mo7--c::-moz-meter-bar{background:var(--danger)}
+.pr7{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:end}.tx .pr7 .tin{margin:0}.pr7 .chk__in{width:100%;padding-inline:14px}.pr7 .btn{grid-column:1/-1;justify-self:start}
+.gr7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px;align-items:end;margin-top:12px}.tx .gr7 .tin{margin:0}
+/* итог и текст друг под другом */
+.rt7{display:grid;gap:16px;align-content:start;min-width:0}.rt7>.p2o:last-child{align-self:stretch}
+.tx .own--cost .own__v{font-size:2rem}
+/* JSON: строка с указателем и результат */
+.js7__b,.js7__g{margin:8px 0;padding:10px 12px;overflow:auto;border:1px solid var(--border-2);border-radius:var(--r-base);background:var(--bg);color:var(--text);font:400 .875rem/1.55 var(--mono,ui-monospace,monospace);white-space:pre}
+.js7__b{border-left:3px solid var(--danger)}.js7__g{max-height:280px;border-left:3px solid var(--success)}.js7__b mark{background:none;color:var(--danger);font-weight:700}.js7__b[hidden]{display:none}
+.tx .js7 p{display:flex;gap:8px;margin:0;color:var(--text);font-size:.9375rem;line-height:1.45}.js7 p .ico{flex:none;margin-top:2px;color:var(--warn)}
+/* доли веса страницы */
+.sp-a{fill:var(--primary)}.sp-b{fill:var(--accent)}.sp-c{fill:var(--success)}.sp-d{fill:var(--muted)}.sw--a{background:var(--primary)}.sw--b{background:var(--accent)}.sw--c{background:var(--success)}.sw--d{background:var(--muted)}
+/* два адреса и кнопка после них */
+.tx .chk--two .opts{margin-top:12px}.tx .chk--two .opts input{width:100%;height:54px;border-radius:16px}.chk--two .chk__row{padding:0}.chk--two>.btn{margin-top:14px}
+@media (forced-colors:active){.sc7 .is-me{outline:2px solid CanvasText}.mo7 meter{border:1px solid CanvasText}}
+@media (max-width:760px){.pr7,.gr7{grid-template-columns:1fr}.pr7 .btn{justify-self:stretch}.chk--two>.btn{width:100%}.fl7 li{grid-template-columns:1fr}.vs7,.br7{font-size:.875rem}.vs7 th,.vs7 td,.br7 th,.br7 td{padding-inline:4px}.vs7 .is-win:has(.ico){padding-left:24px}.vs7 .is-win .ico{left:2px}.sc7 li{padding:8px 0}}
+/* форма калькулятора занимает всю высоту карточки */
+@media (min-width:1100px){[data-dcx] .frame:has(>.gr7){display:flex;flex-direction:column;justify-content:space-between}}
+/* carbon: строки под полосой веса делят высоту карточки поровну */
+.tx.tx--carbon .rp__side>.frame:has(>.spx)>dl{margin-top:16px}
+@media (min-width:1100px){.tx.tx--carbon .rp__side>.frame:has(>.spx){display:flex;flex-direction:column}.tx.tx--carbon .rp__side>.frame:has(>.spx)>dl{flex-grow:1}.tx.tx--carbon .rp__side>.frame:has(>.spx)>dl>div{align-items:center}}
+/* версия — короткое поле, место отдаем настройке */
+.p2q>.tin:has(#ng-v){flex-grow:0}

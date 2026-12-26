@@ -2,7 +2,7 @@
 // node tests/fixes-blocks.js http://127.0.0.1:8831 [страницы через запятую]
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8831';
-const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect uptime-calc password-generator protocol-test ip-calc schema-checker api-latency cron-tester har cookie cors mixed-content email-header smtp-test dkim og-preview jwt'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
+const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect uptime-calc password-generator protocol-test ip-calc schema-checker api-latency cron-tester har cookie cors mixed-content email-header smtp-test dkim og-preview jwt http-compare compare-sites php2shell nginx2root llms-txt carbon downtime-calc formatter'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
 let ok = 0; const bad = [];
 const t = (n, v) => { v ? ok++ : bad.push(n); };
 (async () => {

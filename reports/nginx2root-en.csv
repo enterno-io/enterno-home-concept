@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+nginx version,failed,1.28.0,"Fixed since 1.30.7, latest is 1.30.9"
+HTTP/2,needs work,on,Needed for the main hole
+HTTP/3,passed,no,One hole does not apply
+CVE-2026-123007,failed,affects you,HTTP/2 is on
+CVE-2026-123633,needs work,check,If you use proxy_pass
+CVE-2026-121810,passed,not yours,No HTTP/3 seen
+CVE-2026-123634,tip,not visible,"resolver, SSI, mirror"
+CVE-2026-113425,tip,not visible,mail
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Update nginx to 1.30.9,High,Right away,all five holes are closed,"apt-get update
+apt-get install --only-upgrade nginx
+nginx -t && systemctl restart nginx","nginx -v shows 1.30.9, or the package matches the table"
+Cannot update? Turn HTTP/2 off for now,Medium,Right away,the main hole is out of reach,"# nginx 1.25.1 and newer
+http2 off;
+
+# older: without the word http2
+listen 443 ssl;",curl -sI --http2 https://example.com/ starts with HTTP/1.1
+See whether nginx crashed,Medium,This week,shows whether anyone tried,zgrep -hE 'exited on signal (11|6)' /var/log/nginx/error.log* | tail -n 20,"No lines, or they have an explanation"
+Hide the version number,Nice to have,This month,less unwanted attention,server_tokens off;,The response says Server: nginx with no number

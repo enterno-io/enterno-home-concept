@@ -1,0 +1,13 @@
+﻿Check,Status,Found,What it means
+First error,failed,"line 1, character 2",A single quote
+"True, None",needs work,2,Became true and null
+Extra comma,needs work,1,Removed
+Comment,needs work,1,Removed
+Repeated keys,passed,none,No data is lost
+Large numbers,passed,none,Nothing gets rounded
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Fix the code that writes the JSON,Medium,Right away,files are valid from the start,"import json
+print(json.dumps(order, ensure_ascii=False))",python3 -m json.tool file.json prints no errors
+Validate JSON before sending,Nice to have,This week,a bad file is not sent,python3 -m json.tool order.json > /dev/null && echo ok,The command prints ok
+Send long ids as strings,Nice to have,This month,orders do not get mixed up,"{""order_id"": ""12345678901234567890""}",The id on the site matches the database

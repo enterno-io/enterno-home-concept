@@ -1,0 +1,18 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Код ответа;в порядке;200 / 200;Совпадает
+X-Robots-Tag;ошибка;noindex;Только на копии B
+Content-Type;в порядке;text/html;Совпадает
+Strict-Transport-Security;ошибка;пропал;На рабочем сайте есть
+Cookie PHPSESSID;ошибка;без HttpOnly;Флаги пропали
+X-Content-Type-Options;в порядке;nosniff;Совпадает
+Cache-Control;ошибка;public;Было private, no-store
+Сжатие;в порядке;br;Совпадает
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Уберите noindex с новой копии перед выкладкой;Важно;Сразу;страницы остаются в поиске;grep -rn -i 'x-robots-tag' /etc/nginx/;curl -sSI https://new.example.ru/ не показывает X-Robots-Tag
+Запретите общий кеш для страниц;Важно;Сразу;личные данные не попадут в кеш;"proxy_hide_header Cache-Control;
+add_header Cache-Control ""private, no-store"" always;";В ответе B снова private, no-store
+Верните HSTS;Важно;Сразу;защита как раньше;"add_header Strict-Transport-Security ""max-age=31536000"" always;";Заголовок есть в обоих ответах
+Верните флаги cookie входа;Средне;На этой неделе;украсть вход сложнее;"session.cookie_secure = 1
+session.cookie_httponly = 1
+session.cookie_samesite = ""Lax""";В Set-Cookie есть HttpOnly и SameSite=Lax

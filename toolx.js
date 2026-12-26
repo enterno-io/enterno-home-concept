@@ -52,7 +52,7 @@
   };
 
   /* домен в ссылке на инструмент: страницы продукта читают разные параметры, часть домен не принимает */
-  var ARG = { 'uptime-calc': '', 'password-generator': '', 'cron-tester': '', 'ip-calc': '', traceroute: 'host', propagation: 'domain', 'email-check': 'domain', 'broken-links': '', 'ai-visibility': 'domain', malware: 'q', 'subdomain-enum': 'q', carbon: 'q', dkim: '', har: '', 'seo-guard': '', 'brand-protect': '', 'reverse-ip': 'ip', asn: 'q', abuse: 'domain', 'ttl-calc': 'domain', 'compare-sites': 'a' };
+  var ARG = { 'uptime-calc': '', 'password-generator': '', 'cron-tester': '', 'ip-calc': '', traceroute: 'host', propagation: 'domain', 'email-check': 'domain', 'broken-links': '', 'ai-visibility': 'domain', malware: 'q', 'subdomain-enum': 'q', carbon: 'q', dkim: '', har: '', 'seo-guard': '', 'brand-protect': '', 'reverse-ip': 'ip', asn: 'q', abuse: 'domain', 'ttl-calc': 'domain', 'compare-sites': 'a', 'http-compare': 'urlA', php2shell: '', nginx2root: '', 'llms-txt': '', 'downtime-calc': '', formatter: '' };
   var take = function (a, h) {
     var u = new URL(a.href), k = u.pathname.replace(/\.html$/, '').replace(/-en$/, '').split('/').pop();
     k = k in ARG ? ARG[k] : 'url';

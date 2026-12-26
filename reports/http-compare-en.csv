@@ -1,0 +1,18 @@
+﻿Check,Status,Found,What it means
+Status code,passed,200 / 200,The same
+X-Robots-Tag,failed,noindex,Only on B
+Content-Type,passed,text/html,The same
+Strict-Transport-Security,failed,gone,Present on the live site
+Cookie PHPSESSID,failed,no HttpOnly,The flags are gone
+X-Content-Type-Options,passed,nosniff,The same
+Cache-Control,failed,public,"Was private, no-store"
+Compression,passed,br,The same
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Remove noindex before the release,High,Right away,pages stay in search,grep -rn -i 'x-robots-tag' /etc/nginx/,curl -sSI https://new.example.com/ shows no X-Robots-Tag
+Forbid shared caching of pages,High,Right away,private data stays out of caches,"proxy_hide_header Cache-Control;
+add_header Cache-Control ""private, no-store"" always;","Response B says private, no-store again"
+Restore HSTS,High,Right away,the same protection as before,"add_header Strict-Transport-Security ""max-age=31536000"" always;",Both responses have the header
+Restore the login cookie flags,Medium,This week,the session is harder to steal,"session.cookie_secure = 1
+session.cookie_httponly = 1
+session.cookie_samesite = ""Lax""",Set-Cookie has HttpOnly and SameSite=Lax

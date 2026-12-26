@@ -97,6 +97,8 @@ STEPS = {
     'har': 'web diag text',
     'cookie': 'php html html own', 'cors': 'nginx nginx pc', 'mixed-content': 'html panel pc nginx', 'email-header': 'panel svc plan',
     'smtp-test': 'pc diag pc', 'dkim': 'dns sh sh dns', 'og-preview': 'html web web', 'jwt': 'web html html',
+    'http-compare': 'diag nginx nginx php', 'compare-sites': 'html text html html', 'php2shell': 'sh diag sh', 'nginx2root': 'sh nginx diag nginx',
+    'llms-txt': 'file file file', 'carbon': 'pc html plan', 'downtime-calc': 'own plan plan', 'formatter': 'web pc web',
 }
 STEPS = {k: v.split() for k, v in STEPS.items()}
 # поправки к отдельным шагам, где общего вида мало: where, apply, cmd, who, undo — вместо общих; ins — заголовок пункта с кодом;
@@ -192,6 +194,14 @@ FIX = {
     ('mixed-content', 0): dict(ins=P('Найдите строку с theme.css и замените ее', 'Find the line with theme.css and replace it')),
     ('mixed-content', 1): dict(apply=P('Вставьте новый код в шаблон сайта вместо старого и сбросьте кеш', 'Paste the new code into the site template instead of the old one and clear the cache')),
     ('mixed-content', 3): dict(undo=P('Удалите строку и перезагрузите nginx: браузер снова возьмет адреса как есть.', 'Delete the line and reload nginx: the browser goes back to the addresses as written.')),
+    ('http-compare', 0): dict(li=[
+        (P('Подключитесь к новому серверу по SSH.', 'Connect to the new server over SSH.'), ''),
+        (P('Найдите строку, которая ставит запрет', 'Find the line that sets the ban'), "grep -rn -i 'x-robots-tag' /etc/nginx/"),
+        (P('Удалите строку с noindex в найденном файле и примените настройку', 'Delete the noindex line in that file and apply the config'), 'nginx -t && systemctl reload nginx')], undo=BAK),
+    ('http-compare', 1): dict(ins=P('Внесите правку. Если страницу отдает PHP, вместо proxy_hide_header напишите fastcgi_hide_header', 'Make the change. If PHP serves the page, write fastcgi_hide_header instead of proxy_hide_header')),
+    ('nginx2root', 1): dict(ins=P('Измените все блоки server на этом порту. Версию покажет nginx -v', 'Change every server block on this port. nginx -v shows the version'), cmd='nginx -t && systemctl restart nginx'),
+    ('formatter', 0): dict(where=P('Откройте код, который печатает заказ.', 'Open the code that prints the order.'), ins=P('Замените печать словаря', 'Replace the plain print'), apply=P('Проверьте на копии проекта, затем выложите', 'Test on a copy of the project, then deploy'), who=P('Разработчик', 'Developer'), undo=P('Верните прежний файл из git.', 'Restore the old file from git.')),
+    ('formatter', 2): dict(where=P('Откройте код, который собирает JSON.', 'Open the code that builds the JSON.'), ins=P('Возьмите номер в кавычки', 'Put the id in quotes'), apply=P('Предупредите тех, кто читает этот JSON: тип поля изменился', 'Tell everyone who reads this JSON: the field type changed'), who=P('Разработчик', 'Developer'), undo=P('Верните прежний файл из git.', 'Restore the old file from git.')),
     ('dkim', 1): dict(undo=P('Удалите папку с ключом: пока подпись не включена, почта работает как раньше.', 'Delete the key folder: until signing is on, mail works as before.')),
     ('dkim', 2): dict(undo=P('Уберите строки smtpd_milters и non_smtpd_milters из main.cf и перезагрузите Postfix: письма пойдут без подписи.', 'Remove smtpd_milters and non_smtpd_milters from main.cf and reload Postfix: mail goes out unsigned.')),
     ('cookie', 3): dict(where=P('Войдите в свой аккаунт Enterno и откройте эту страницу.', 'Log in to your Enterno account and open this page.')),
@@ -276,7 +286,7 @@ def tally_html(i, sts, sevs, to='all'):
     """sts — статусы всех проверок; если их нет (Health Score), считаем правки по важности."""
     rows = [(k, a, n[i], sts.count(k)) for k, a, n in TL] if sts else [(k, a, n[i], sevs.count(s)) for k, a, s, n in SV]
     to = to if sts else 'plan'
-    li = ''.join(f'<li class="tly__i tly__i--{k if c else "zero"}"><a href="#{to}"{f" data-dck-go=\"{'iss' if k in ('bad', 'warn') else k}\"" if sts and to == "all" else ""}>{sm(a)}<b>{c}</b><span>{e(n)}</span></a></li>' for k, a, n, c in rows if c or k in ('bad', 'ok'))
+    li = ''.join(f'<li class="tly__i tly__i--{k if c else "zero"}"><a href="#{to}"{f" data-dck-go=\"{'iss' if k in ('bad', 'warn') else k}\"" if sts and to == "all" and (c or k != "ok") else ""}>{sm(a)}<b>{c}</b><span>{e(n)}</span></a></li>' for k, a, n, c in rows if c or k in ('bad', 'ok'))
     return f'<ul class="tly" aria-label="{e(TL_H[i])}">{li}</ul>'
 
 
