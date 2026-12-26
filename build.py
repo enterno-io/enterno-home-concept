@@ -778,6 +778,9 @@ def footer_html(t):
 def shell(lang, main):
     t = T[lang]
     src = (HDR / t['file']).read_text(encoding='utf-8')
+    # у инструментов есть дневные лимиты (limits.py): «без ограничений» в меню неверно
+    src, n = re.subn(r'69(\s|&nbsp;)(?:инструментов\s+без\s+ограничений|tools,\s+no\s+limits)', lambda m: '69' + m[1] + ('инструментов' if 'инстр' in m[0] else 'tools') + (' бесплатно' if 'инстр' in m[0] else ' for free'), src)
+    assert n, 'строка меню про 69 инструментов изменилась'
     head, rest = src.split('<main id="main">', 1)
     tail = rest.split('</main>', 1)[1]
     head = re.sub(r'<title>.*?</title>', f'<title>{escape(t["title"])}</title>', head)

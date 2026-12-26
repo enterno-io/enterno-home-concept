@@ -83,4 +83,23 @@ for (const [c, w] of [['http { include /etc/nginx/vhosts/shop.conf; }', 'ask'], 
 const lz = C.llms('# A\n\n> Б\n\n## С\n- [q](www.a.ru/x)\n- [м](ya.ru/x)\n- [п](page.html)\n- [р](docs/v1.html)\n- [с](a.com)', 'a.ru'); t('ревью2 llms', (lz.fixed.match(/\]\(([^)]*)\)/g) || []).map(x => x.slice(2, -1)), ['https://www.a.ru/x', 'https://ya.ru/x', 'https://a.ru/page.html', 'https://a.ru/docs/v1.html', 'https://a.com']);
 for (const [v, w] of [['{"a":"\\v\\0"}', 'ошибка esc'], ["{'a': 'один\\\n два'}", '{"a":"один два"}'], ["{'a': 'D:\\new\\x41'}", 'ошибка esc'], ['{"p":"C:\\\\new"}', '{"p":"C:\\\\new"}'], ['{"re":"\\d+"}', '{"re":"\\\\d+"}']]) t('ревью2 JSON ' + v, JR(v), w);
 for (const [n, f] of [['пути JSON', () => C.parse('["' + '\\U'.repeat(200000) + '"]', true)], ['пустые строки', () => { const v = '\n'.repeat(100000); C.php(v); C.nginx(v, v); }], ['include', () => C.nginxPart('include a '.repeat(50000) + 'include mime.types;'.repeat(20000))], ['пробелы', () => { C.php('php' + ' '.repeat(100000) + 'x'); C.nginx('nginx' + ' '.repeat(100000) + 'x', ''); }]]) { const z = Date.now(); f(); t('ревью2 быстро ' + n + ' ', Date.now() - z < 1500, true); }
+/* остальная настройка nginx и секреты в JSON */
+const L = s => C.nginxLint(s).map(r => r.k + ':' + r.line);
+t('nginx: alias', L('server {\n location /img {\n  alias /data/img/;\n }\n}'), ['alias:2']);
+t('nginx: alias в порядке', [L('location /img/ { alias /data/img/; }'), L('location /img { alias /data/img; }'), L('location ~ ^/img(.*)$ { alias /d/$1/; }'), L('location = /img { alias /d/; }')], [[], [], [], []]);
+t('nginx: $uri', [L('return 301 https://$host$uri;'), L('return 301 https://$host$request_uri;'), L('return 200 $uri;'), L('try_files $uri $uri/ =404;'), L('return 302 https://a${uri};')], [['split:1'], [], [], [], ['split:1']]);
+t('nginx: замена $uri', C.nginxLint('return 301 https://$host$uri;')[0].b, 'return 301 https://$host$request_uri;');
+t('nginx: tls', [C.nginxLint('ssl_protocols TLSv1 TLSv1.1 TLSv1.2;')[0].a, L('ssl_protocols TLSv1.2 TLSv1.3;')], ['TLSv1 TLSv1.1', []]);
+t('nginx: заголовки', [L('server {\nadd_header X-A 1;\nlocation / {\nadd_header X-B 2;\n}\n}'), L('server { add_header X-A 1; location / { add_header x-a 2; } }'), L('server { add_header_inherit merge; add_header X-A 1; location / { add_header X-B 2; } }')], [['lost:4'], [], []]);
+t('nginx: tokens', [L('http {\n server_tokens off;\n}'), L('\nhttp {\n}'), L('server { listen 80; }'), L('# server_tokens on;\nserver_tokens "on";')], [[], ['tokens:2'], [], ['tokens:2']]);
+t('nginx: кавычки и комментарии', L("add_header A 'x; autoindex on; }'; # autoindex on;\nlog_format m '$uri\n';\nautoindex on;"), ['index:4']);
+t('nginx: запрос не удваивается', ['$uri$is_args$args', '$uri?$args', '${uri}?$query_string', '$uri'].map(x => C.nginxLint('return 301 https://$host' + x + ';')[0].b), Array(4).fill('return 301 https://$host$request_uri;'));
+t('nginx: rewrite', [L('rewrite ^ https://x$uri redirect;'), L('rewrite ^/a$ /b$uri last;')], [['split:1'], []]);
+t('nginx: merge только в своем блоке', L('server { add_header_inherit merge; }\nserver { add_header X-A 1;\nlocation / { add_header X-B 2; } }'), ['lost:3']);
+const Z = s => C.secrets(C.parse(s, true).tree);
+t('секреты', Z('{"password":"hunter2","accessToken":"abcd1","a":[{"x":"AKIAIOSFODNN7EXAMPLE"}],"db":{"api_key":"q1w2e3"}}'), ['password', 'accessToken', 'x', 'api_key']);
+t('секреты по ревью', Z('{"db_pass":"hunter22","password":123456,"key":"sk-proj-AbCdEf123456789012","h":"Bearer abcdef123456","url":"postgres://u:pa55word@h/db"}'), ['db_pass', 'password', 'key', 'h', 'url']);
+t('не секреты по ревью', Z('{"next_page_token":"abcdef","csrf_token":"abcdef","nextPageToken":"abcd","password":"Введите пароль","u":"https://a.ru:8080/x@y"}'), []);
+t('не секреты', Z('{"password":"***","token":"<token>","tokens":"abcd","secret":"","password_hint":"cat dog","token_type":"Bearer","api_key":12}'), []);
+for (const [n, f] of [['кавычки nginx', () => C.nginxLint("'".repeat(1) + 'a '.repeat(90000))], ['блоки nginx', () => C.nginxLint('a{add_header x 1;'.repeat(10000))]]) { const z = process.cpuUsage().user; f(); t('быстро ' + n, process.cpuUsage().user - z < 1.5e6, true); }
 console.log(`ок ${ok}, нет ${bad.length}`); bad.forEach(x => console.log('НЕТ', x)); process.exit(bad.length ? 1 : 0);

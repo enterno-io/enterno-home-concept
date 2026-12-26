@@ -134,7 +134,7 @@ NAV = P('На этой странице', 'On this page')
 NAV_SIG = {'health': P('Калькулятор', 'Calculator'), 'dns': P('План переезда', 'Move plan'), 'speed': P('Задание разработчику', 'Developer brief'), 'whois': P('Если не продлить', 'If you do not renew'), 'ping': P('Симулятор связи', 'Connection simulator'), 'seo-audit': P('Важность ошибок', 'Issue severity'), 'security': P('Сборка настройки', 'Config builder')}
 NAV_ACE = {'dns': P('Сбои DNSSEC', 'DNSSEC failures'), 'whois': P('Статусы домена', 'Domain statuses'), 'ping': P('Где сломалось', 'Where it broke'), 'seo-audit': P('Доступ AI-роботов', 'AI bot access'), 'security': P('Открытые файлы', 'Exposed files')}
 NAV_PLAN = P('План правок', 'Fix plan')
-NAV_L = {'report': P('Отчет', 'Report'), 'tasks': P('Задачи', 'Tasks'), 'caps': P('Возможности', 'Features'), 'api': P('API и AI', 'API and AI'), 'limits': P('Ограничения', 'Limits'), 'faq': P('Вопросы', 'Questions')}
+NAV_L = {'plans': P('Тарифы', 'Plans'), 'report': P('Отчет', 'Report'), 'tasks': P('Задачи', 'Tasks'), 'caps': P('Возможности', 'Features'), 'api': P('API и AI', 'API and AI'), 'limits': P('Ограничения', 'Limits'), 'faq': P('Вопросы', 'Questions')}
 
 PICK_L = {'mean': P('Что это значит', 'What it means'), 'do': P('Что делать', 'What to do'), 'who': P('К кому обращаться', 'Who to contact'), 'msg': P('Текст обращения', 'Message to send'),
           'cmd': P('Команда', 'Command'), 'conf': P('Настройка', 'Configuration'), 'url': P('Откройте в браузере', 'Open in your browser'), 'rec': P('Запись для DNS', 'DNS record')}

@@ -42,7 +42,7 @@ let ok = 0; const bad = []; const t = (n, v) => { v ? ok++ : bad.push(n); };
     },
     async nginx2root() {
       const p = await open('nginx2root'), H = '[data-ngx] [data-h]', k = () => p.$eval(H, e => e.dataset.k);
-      t('ng уязвим', await k() === 'bad'); t('ng 5 дыр', await p.n('[data-ngx] .r6') === 5);
+      t('ng уязвим', await k() === 'bad'); t('ng 5 дыр и 1 замечание к настройке', await p.n('[data-ngx] .r6') === 6 && (await p.locator('[data-ngx] .r6').allTextContents()).filter(x => /CVE-2026-/.test(x)).length === 5);
       /* вставка нескольких строк не должна склеиваться */ await p.fill('#ng-v', 'nginx\t1.24.0-2ubuntu7.20\nnginx-core\t1.24.0-2ubuntu7.5'); t('ng несколько пакетов', await k() === 'bad' && (await p.x(H)).includes('ubuntu7.5')); await p.fill('#ng-v', 'nginx/1.30.9'); t('ng закрыт', await k() === 'ok'); await p.fill('#ng-v', 'nginx/1.24.0 (Ubuntu)'); t('ng дистрибутив', await k() !== 'bad');
       await p.fill('#ng-v', 'nginx version: openresty/1.27.1.1'); t('ng форк', (await p.x(H)).length > 5); await p.fill('#ng-v', 'nginx/1.28.0'); await p.fill('#ng-c', 'мусор без настройки'); t('ng не настройка', (await p.x('#ng-e')).length > 5); await p.fill('#ng-c', '');
       for (const [v, r] of [['deb', /apt-get install --only-upgrade nginx/], ['rpm', /dnf upgrade nginx/], ['doc', /compose pull/], ['off', /http2/]]) { await p.pick('ngo', v); t('ng ' + v, r.test(await p.x('#ng-out')) && !/undefined|\{\w\}/.test(await p.x('#ng-out'))); }

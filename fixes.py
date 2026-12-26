@@ -6,6 +6,7 @@ import re
 from html import escape as e
 
 import build
+import limits
 from tool_data import P, SUBJ
 
 sm = lambda n: build.ico(n, 'ico ico--sm')
@@ -340,6 +341,7 @@ def offer_html(key, i, host, h, p, note, reg, new):
     <div class="ofr__c"><div><h4>{e(g("f_h"))}</h4>{ul("f")}</div><div class="ofr__p"><h4>{e(g("p_h"))}</h4>{ul("p")}</div><p class="ofr__n">{e(note)} {e(g("n"))}</p></div></section>'''
 
 
+# бесплатный тариф: ближайший платный шаг с числами этого инструмента — limits.strip()
 UP = (P('Проверяйте сайт каждую минуту', 'Check your site every minute'), P('На бесплатном тарифе мониторы проверяют раз в 5 минут, на «Штурмане» — раз в минуту и до 12 точек.', 'On the free plan monitors check every 5 minutes. Navigator checks every minute, from up to 12 locations.'), P('Сравнить тарифы', 'Compare plans'))
 
 
@@ -348,8 +350,8 @@ def strip_html(key, i, host, h, p, reg, pricing):
     h, p = (t_(b, i) if b else a for a, b in zip((h, p), OF.get(key, (None,) * 3)))
     m = '' if key in SUBJ else f' data-m="{host}"'
     row = lambda c, h, p, n, a: f'<div class="sbs {c}">{sm("bell")}<p><b>{e(h)}</b><span>{e(p)}</span>{f"<small>{e(n)}</small>" if n else ""}</p>{a}</div>'
-    return row('a-guest', h, p, o_('fin_p', i, host), f'<a class="btn btn--primary btn--sm" href="{reg}"{m}>{e(o_("btn", i, host))}</a>') + \
-        row('a-free', *(t_(x, i) for x in UP[:2]), '', f'<a class="btn btn--ghost btn--sm" href="{pricing}">{e(t_(UP[2], i))}</a>')
+    return limits.left(key, i) + row('a-guest', h, p, o_('fin_p', i, host), f'<a class="btn btn--primary btn--sm" href="{reg}"{m}>{e(o_("btn", i, host))}</a>') + \
+        row('a-free', *limits.strip(key, i), '', f'<a class="btn btn--ghost btn--sm" href="{pricing}">{e(t_(UP[2], i))}</a>')
 
 
 def unlock_html(i, host, reg, pricing):

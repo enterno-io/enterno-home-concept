@@ -13,7 +13,7 @@ S = {
     'ru': dict(
         sw_h='Показать страницу как', sw_who='Кто смотрит', sw_view='Экран',
         who=[('guest', 'Гость'), ('free', 'Вошел, «Разведчик»'), ('paid', 'Вошел, «Штурман»')],
-        views=[('landing', 'До проверки'), ('progress', 'Идет проверка'), ('result', 'После проверки'), ('error', 'Ошибка проверки')],
+        views=[('landing', 'До проверки'), ('progress', 'Идет проверка'), ('result', 'После проверки'), ('error', 'Ошибка проверки'), ('limit', 'Лимит на сегодня')],
         sw_note='Переключатель есть только в концепте. У каждого состояния своя ссылка, например ?acct=paid&view=result.',
         prop='Предложение',
         rh_aria='Результат проверки', rh_meta='Проверено 15.12.2026 в 14:32 за 0,8 с',
@@ -72,7 +72,7 @@ S = {
     'en': dict(
         sw_h='Show the page as', sw_who='Who is looking', sw_view='Screen',
         who=[('guest', 'Guest'), ('free', 'Signed in, Scout'), ('paid', 'Signed in, Navigator')],
-        views=[('landing', 'Before the check'), ('progress', 'Checking'), ('result', 'After the check'), ('error', 'Check failed')],
+        views=[('landing', 'Before the check'), ('progress', 'Checking'), ('result', 'After the check'), ('error', 'Check failed'), ('limit', 'Daily limit')],
         sw_note='The switcher exists only in the concept. Every state has its own link, for example ?acct=paid&view=result.',
         prop='Proposal',
         rh_aria='Check result', rh_meta='Checked on 15 Dec 2026 at 14:32 in 0.8 s',
@@ -147,10 +147,10 @@ def tag(t):
     return f'<span class="tag tag--prop">{e(t["prop"])}</span>'
 
 
-def switcher(lang):
+def switcher(lang, lim=True):
     s = S[lang]
     who = ''.join(f'<button type="button" class="stw__b" data-acct="{k}" aria-pressed="{str(k == "guest").lower()}">{e(v)}</button>' for k, v in s['who'])
-    vw = ''.join(f'<button type="button" class="stw__b" data-view="{k}" aria-pressed="{str(k == "landing").lower()}">{e(v)}</button>' for k, v in s['views'])
+    vw = ''.join(f'<button type="button" class="stw__b" data-view="{k}" aria-pressed="{str(k == "landing").lower()}">{e(v)}</button>' for k, v in s['views'] if lim or k != 'limit')
     return f'''  <div class="stw" role="group" aria-labelledby="stw-h">
     <p class="stw__h" id="stw-h">{e(s['sw_h'])}</p>
     <div class="stw__g" role="group" aria-label="{e(s['sw_who'])}"><span class="stw__l" aria-hidden="true">{e(s['sw_who'])}</span>{who}</div>
@@ -288,7 +288,7 @@ def progress_block(lang, s=None, port=':443'):
 '''
 
 
-def error_block(lang, L, s=None):
+def error_block(lang, L, s=None, kept=''):
     s = s or S[lang]
     host = _host(lang)
     li = ''.join(f'<li>{ico("check", "ico ico--sm")}<span>{e(x)}' + (f' <a href="{L(u + ("" if s.get("subj") else "?url=" + host))}">{e(a)}</a>' if u else '') + '</span></li>'
@@ -296,10 +296,10 @@ def error_block(lang, L, s=None):
     return f'''  <section class="sec v-err er-st" aria-labelledby="er-st-h">
     <div class="frame er-st__card">
       <div class="wt__top"><h2 id="er-st-h" class="rp__h">{ico('alert-triangle', 'ico ico--sm')}{e(s['er_h'])}</h2>{tag(s)}</div>
-      <p class="wt__p">{e(s['er_p'])}</p>
+      <p class="wt__p">{e(s['er_p'])}</p>{f'<p class="lim9k">{ico("circle-check", "ico ico--sm")}{e(kept)}</p>' if kept else ''}
       <ul class="er-st__li">{li}</ul>
       <a class="btn btn--primary" href="#check" data-recheck>{e(s['er_again'])}</a>
-      <p class="ai__n">{e(s['er_note'])}</p>
+      <p class="ai__n">{e(s['er_note'])}{e(('' if not kept else ' Возврат попытки после ошибки — предложение концепта: сейчас он работает только в ASN.' if lang == 'ru' else ' Returning the attempt after an error is a concept proposal: today only ASN does it.'))}</p>
     </div>
   </section>
 '''

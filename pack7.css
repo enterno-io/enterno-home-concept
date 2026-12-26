@@ -50,3 +50,7 @@
 @media (min-width:1100px){.tx.tx--carbon .rp__side>.frame:has(>.spx){display:flex;flex-direction:column}.tx.tx--carbon .rp__side>.frame:has(>.spx)>dl{flex-grow:1}.tx.tx--carbon .rp__side>.frame:has(>.spx)>dl>div{align-items:center}}
 /* версия — короткое поле, место отдаем настройке */
 .p2q>.tin:has(#ng-v){flex-grow:0}
+
+/* список находок nginx длинный: форма слева не тянется за ним, а остается на виду */
+@media (min-width:961px){.tcalc[data-ngx]{align-items:start}.tcalc[data-ngx]>.p2q{position:sticky;top:136px;align-self:start}}
+.tcalc[data-ngx] #ng-c{max-height:440px}

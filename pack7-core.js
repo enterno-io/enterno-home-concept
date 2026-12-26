@@ -72,7 +72,8 @@
   /* ── страница по исходному коду: что видит поиск до запуска скриптов ── */
   var ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', mdash: '—', ndash: '–' };
   var ent = function (s) { return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, function (m, e) { if (e.charAt(0) === '#') { var n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; } return has(ENT, e.toLowerCase()) ? ENT[e.toLowerCase()] : m; }); };
-  var clean = function (s) { return ent(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim(); };
+  /* хвост после последней «>» не трогаем: тегов в нем нет, а поиск по нему квадратичный */
+  var clean = function (s) { var z = s.lastIndexOf('>') + 1; return ent(s.slice(0, z).replace(/<[^>]*>/g, ' ') + s.slice(z)).replace(/\s+/g, ' ').trim(); };
   var attrs = function (t) { var o = Object.create(null), re = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g, m; t = t.replace(/^<\S+/, ''); while ((m = re.exec(t))) { var k = m[1].toLowerCase(); if (!(k in o)) o[k] = ent(m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4] || ''); } return o; };
   /* запрет индексации — отдельное слово, а не часть max-image-preview:none */
   var closed = function (s) { return String(s || '').split(',').some(function (x) { return /^(?:(?!max-)[\w-]+:\s*)?(noindex|none)$/i.test(x.trim()); }); };
@@ -83,7 +84,24 @@
     var ld = [], lm, lr = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, broken = 0;
     while ((lm = lr.exec(s))) { if (!/application\/ld\+json/i.test(lm[1])) continue; try { var walk = function (x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x['@type']) ld = ld.concat(x['@type']); if (x['@graph']) walk(x['@graph']); } }; walk(JSON.parse(lm[2])); } catch (e) { broken++; } }
     s = s.replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ');
-    var tags = function (n) { return (s.match(new RegExp('<' + n + '\\b(?:[^>"\']|"[^"]{0,4000}"|\'[^\']{0,4000}\'){0,300}>', 'gi')) || []).map(attrs); };
+    /* теги ищем проходом по тексту, а не выражением: на оборванных кавычках выражение зависало на секунды */
+    var tags = function (n) {
+      var out = [], re = new RegExp('<' + n + '\\b', 'gi'), stopAt = /["'>]/g, m;
+      while ((m = re.exec(s))) {
+        var a = m.index + m[0].length, plain = s.indexOf('>', a), k = a, q, c, stop = Math.min(s.length, a + 8000);
+        if (plain < 0) break;
+        if (plain >= stop) continue;
+        while (k < stop) {
+          stopAt.lastIndex = k; q = stopAt.exec(s);
+          if (!q || q.index >= stop) { k = stop; break; }
+          if (q[0] === '>') { k = q.index; break; }
+          c = s.indexOf(q[0], q.index + 1); k = c < 0 ? stop : c + 1;
+        }
+        if (k >= stop) k = plain;
+        out.push(attrs(s.slice(m.index, k + 1))); re.lastIndex = k + 1;
+      }
+      return out;
+    };
     var meta = tags('meta'), get = function (k, v) { var x = meta.filter(function (m) { return (m[k] || '').toLowerCase() === v; })[0]; return x ? (x.content || '').replace(/\s+/g, ' ').trim() : ''; };
     var t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(s), h1 = (s.match(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi) || []).map(clean), can = tags('link').filter(function (l) { return /(^|\s)canonical(\s|$)/i.test(l.rel || ''); })[0], img = tags('img');
     var body = clean(s.replace(/<head\b[\s\S]*?<\/head\s*>/i, ' ').replace(/<title\b[\s\S]*?<\/title\s*>/i, ' '));
@@ -161,6 +179,45 @@
   };
   /* Настройка подключает файл, а его в тексте нет: молчание о нем ничего не доказывает.
      Безобидны только стандартные файлы самого nginx. В выводе nginx -T у каждого файла есть строка с его путем. */
+  /* Остальная настройка nginx: только то, что видно в самом тексте и не зависит от включенных файлов.
+     Возвращает [{k, line, a, b}]: правило, строка, что нашли, что должно быть. */
+  C.nginxLint = function (text) {
+    var s = String(text), re = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#[^\n]*|[{};\n]|(?:\$\{\w+\}|[^\s{};"'\\]|\\[\s\S])+/g, m, line = 1, at = 0, w = [], out = [], root = { n: '', a: [], h: {}, up: null }, cur = root, tokens = 0, http = 0;
+    var bare = function (x) { return /^["']/.test(x) ? x.slice(1, -1) : x; }, add = function (k, l, a, b) { out.push({ k: k, line: l, a: a, b: b || '' }); };
+    while ((m = re.exec(s))) {
+      var x = m[0]; if (x === '\n') { line++; continue; } if (x.charAt(0) === '#') continue;
+      if (x === '{') { cur = { n: (w[0] || '').toLowerCase(), a: w.slice(1).map(bare), h: {}, up: cur, line: at || line }; if (cur.n === 'http') http = cur.line; w = []; at = 0; continue; }
+      if (x === '}') { if (cur.up) cur = cur.up; w = []; at = 0; continue; }
+      if (x !== ';') { if (!w.length) at = line; w.push(x); line += (x.match(/\n/g) || []).length; continue; }
+      var d = (w[0] || '').toLowerCase(), a = w.slice(1).map(bare), all = a.join(' ');
+      if (d === 'server_tokens') { tokens = 1; if (/^on$/i.test(a[0])) add('tokens', at, 'server_tokens on', 'server_tokens off;'); }
+      if (d === 'autoindex' && /^on$/i.test(a[0])) add('index', at, 'autoindex on', 'autoindex off;');
+      if (d === 'ssl_protocols') { var old = a.filter(function (p) { return /^(SSLv[23]|TLSv1|TLSv1\.1)$/i.test(p); }); if (old.length) add('tls', at, old.join(' '), 'ssl_protocols TLSv1.2 TLSv1.3;'); }
+      if (d === 'alias' && cur.n === 'location' && (cur.a.length === 1 || cur.a[0] === '^~')) { var p = cur.a[cur.a.length - 1]; if (/^\/./.test(p) && !/\/$/.test(p) && /\/$/.test(a[0] || '')) add('alias', cur.line, 'location ' + cur.a.join(' ') + ' + alias ' + a[0], 'location ' + cur.a.join(' ') + '/ {'); }
+      if (((d === 'return' && /^30[12378]$/.test(a[0])) || d === 'add_header' || (d === 'rewrite' && /^https?:|^\$scheme/i.test(a[1] || ''))) && /\$(\{(document_)?uri\}|(document_)?uri(?!\w))/.test(all)) add('split', at, w.join(' ').slice(0, 90), d === 'return' ? 'return ' + a[0] + ' ' + all.slice(a[0].length + 1).replace(/\$(\{(document_)?uri\}|(document_)?uri(?!\w))/g, '$request_uri').replace(/(\$request_uri)(\$is_args|\?)(\$args|\$query_string)/g, '$1') + ';' : '');
+      if (d === 'add_header_inherit' && /^merge$/i.test(a[0])) cur.merge = 1;
+      if (d === 'add_header' && a[0]) { cur.h['$' + a[0].toLowerCase()] = a[0]; if (!cur.seen) { cur.seen = at; (root.all = root.all || []).push(cur); } }
+      w = []; at = 0;
+    }
+    (root.all || []).forEach(function (b) { for (var g = b; g; g = g.up) if (g.merge) return; for (var u = b.up; u; u = u.up) if (u.seen) { var lost = Object.keys(u.h).filter(function (k) { return !b.h[k]; }).map(function (k) { return u.h[k]; }); if (lost.length) add('lost', b.seen, (b.n + ' ' + b.a.join(' ')).trim() + ': ' + lost.slice(0, 4).join(', '), ''); break; } });
+    if (http && !tokens) add('tokens', http, 'http', 'server_tokens off;');
+    var rank = { alias: 0, split: 1, tls: 2, index: 3, lost: 4, tokens: 5 };
+    return out.sort(function (a, b) { return rank[a.k] - rank[b.k] || a.line - b.line; });
+  };
+  /* Похоже на пароль или ключ: по имени поля или по виду значения. Возвращает имена полей */
+  C.secrets = function (tree) {
+    var out = [], go = function (x, name) {
+      if (x.t === 'o') x.v.forEach(function (y) { go(y[1], y[0]); }); else if (x.t === 'a') x.v.forEach(function (y) { go(Array.isArray(y) ? y[1] : y, name); });
+      else if (x.t === 's' || x.t === 'n') {
+        var v = String(x.v).trim(), k = name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+        var look = /^(AKIA|ASIA)[0-9A-Z]{16}$|^gh[pousr]_\w{30,}$|^eyJ[\w-]+\.eyJ[\w-]+\.|^-----BEGIN [A-Z ]*PRIVATE KEY|^(sk|rk)_live_\w+$|^sk-[\w-]{16,}$|^xox[baprs]-|^Bearer\s+[\w.~+\/=-]{8,}$|^[a-z][a-z0-9+.-]*:\/\/[^\s\/:@]*:[^\s\/@]+@/i.test(v);
+        /* слова с пробелами — это подпись в файле перевода; номера страниц и защита форм — не доступ */
+        var named = v.length > 3 && !/\s/.test(v) && !/^([*x.•]+|<.*>|\$?\{.*\}|string|null|none|true|false)$/i.test(v) && /(^|[_.-])(password|passwd|pass|pwd|secret|token|api_?key|access_?key|private_?key)$/.test(k) && !/(^|[_.-])(page|next|prev|previous|csrf|xsrf|sync|continuation|cancel)_?token$/.test(k);
+        if ((look || named) && out.indexOf(name) < 0) out.push(name);
+      }
+    };
+    go(tree, ''); return out;
+  };
   C.nginxPart = function (text) {
     var have = [], t = lines(String(text)).map(function (l) { var m = /^# configuration file (\S.*?):?\s*$/.exec(l); if (m) have.push(m[1]); return l.replace(/(^|[\s;{}])#.*$/, '$1'); }).join('\n'), re = /(?:^|[\s;{}])include\s+(?:"([^"]*)"|'([^']*)'|([^\s;]+))\s*;/g, m, n = 0;
     while ((m = re.exec(t)) && n++ < 2000) {

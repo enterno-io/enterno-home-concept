@@ -11,6 +11,7 @@ import re
 from html import escape as e
 
 import build
+import limits
 import ssl_states
 import tool_deep
 from tool_seo_report import PHASE
@@ -105,9 +106,9 @@ T = {
         mon_cta='Следить за сертификатом бесплатно', mon_cta2='Как работает мониторинг',
 
         pl_h='SSL-мониторинг бесплатный. Что дают платные тарифы',
-        pl_p='Срок, цепочку и смену сертификата мы проверяем на любом тарифе, включая «Разведчик». Платные — про остальное: AI-разбор проверок, проверки чаще и из 12 точек, вебхуки, отчеты для клиентов и статус-страница под вашим брендом.',
-        pl_rows=['Цена в месяц', 'Мониторов', 'Частота проверки', 'Точки проверки', 'История', 'AI-разбор проверок', 'Наблюдений за результатами проверок', 'Вебхук-уведомления', 'Статус-страница', 'Отчеты', 'Команда'],
-        pl_vals=[['1', '1', 'до 12', 'до 12'], ['—', 'Есть', 'Есть', 'Есть'], ['3', '25', '100', '500'], ['—', '—', 'Есть', 'Есть'],
+        pl_p='Срок, цепочку и смену сертификата мы проверяем на любом тарифе, включая «Разведчик». Платные — про остальное: AI-разбор проверок, проверки чаще и из 12 точек, отчеты для клиентов и статус-страница под вашим брендом.',
+        pl_rows=['Цена в месяц', 'Мониторов', 'Частота проверки', 'Точки проверки', 'История', 'AI-разбор проверок', 'Наблюдений за результатами проверок', 'Статус-страница', 'Отчеты', 'Команда'],
+        pl_vals=[['1', '1', 'до 12', 'до 12'], ['—', 'Есть', 'Есть', 'Есть'], ['3', '25', '100', '500'],
                  ['Есть', 'Есть', 'Без подписи Enterno', 'На своем домене'], ['—', 'PDF-экспорт', 'PDF-экспорт', 'PDF и White-label'], ['—', 'Доступ и журнал', 'До 5 человек', 'До 30, с ролями']],
         pl_every='раз в {m} мин', pl_hist='{d} дней', pl_pop='Популярный',
         pl_ctas=['Начать бесплатно', 'Выбрать', 'Попробовать 14 дней', 'Выбрать'],
@@ -243,9 +244,9 @@ T = {
         mon_cta='Watch the certificate for free', mon_cta2='How monitoring works',
 
         pl_h='SSL monitoring is free. What paid plans add',
-        pl_p='Expiry, chain and certificate changes are watched on every plan, including Scout. Paid plans add the rest: AI reviews of checks, faster checks from 12 locations, webhooks, client reports and a status page under your brand.',
-        pl_rows=['Price per month', 'Monitors', 'Check interval', 'Check locations', 'History', 'AI review of checks', 'Watched check results', 'Webhook alerts', 'Status page', 'Reports', 'Team'],
-        pl_vals=[['1', '1', 'up to 12', 'up to 12'], ['—', 'Yes', 'Yes', 'Yes'], ['3', '25', '100', '500'], ['—', '—', 'Yes', 'Yes'],
+        pl_p='Expiry, chain and certificate changes are watched on every plan, including Scout. Paid plans add the rest: AI reviews of checks, faster checks from 12 locations, client reports and a status page under your brand.',
+        pl_rows=['Price per month', 'Monitors', 'Check interval', 'Check locations', 'History', 'AI review of checks', 'Watched check results', 'Status page', 'Reports', 'Team'],
+        pl_vals=[['1', '1', 'up to 12', 'up to 12'], ['—', 'Yes', 'Yes', 'Yes'], ['3', '25', '100', '500'],
                  ['Yes', 'Yes', 'No Enterno badge', 'On your own domain'], ['—', 'PDF export', 'PDF export', 'PDF and white-label'], ['—', 'Access and audit log', 'Up to 5 people', 'Up to 30, with roles']],
         pl_every='every {m} min', pl_hist='{d} days', pl_pop='Popular',
         pl_ctas=['Start free', 'Choose', 'Try 14 days free', 'Choose'],
@@ -371,7 +372,7 @@ def main_html(lang):
                     for n, v in zip(t['bw_cols'][1:], t['bw_rows'][0][2]))
     bt = (f'<div class="bt"><p class="bt__h"><span>{e(t["bt_h"])}</span><span class="tag tag--prop">{e(t["bw_new"])}</span></p>'
           f'<ul class="bt__l">{bt_li}</ul><a class="sx__more" href="#browsers">{e(t["bt_more"])}{ico("arrow-right", "ico ico--sm")}</a></div>')
-    trust = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in t['trust'])
+    trust = ''.join(f'<li>{ico(i, "ico ico--sm")}{e(s)}</li>' for i, s in [*t['trust'], limits.trust('ssl', 0 if lang == 'ru' else 1)])
     ckico = {'ok': 'circle-check', 'warn': 'alert-triangle', 'bad': 'x'}
     sx_ck = ''.join(f'<li class="ck ck--{s}">{ico(ckico[s], "ico ico--sm")}<span>{e(x)}</span></li>' for s, x in t['sx_ck'])
     total = sum(p for _, p, _ in t['pts'])
@@ -417,7 +418,7 @@ def main_html(lang):
     lad = ''.join(f'<li class="ld{" ld--crit" if int(n) <= 3 else ""}{" ld--end" if n == "0" else ""}"><span class="ld__n">{n}<span class="ld__u">{e(u)}</span></span><span class="ld__dot" aria-hidden="true"></span><span class="ld__t">{e(x)}</span></li>' for n, u, x in t['lad'])
     lad_x = ''.join(f'<li class="ft"><span class="ft__ic">{ico(i)}</span><div><h3>{e(h)}</h3><p>{e(p)}</p></div></li>' for i, h, p in t['lad_x'])
     chans = chans_html(lang)
-    pl_head, pl_body, pl_cta = plan_rows(lang, t)
+    pl_head, pl_body, pl_cta = plan_rows(lang, t, (('Проверок SSL в день', 'SSL checks per day')[0 if ru else 1], [limits.cell(n, 0 if ru else 1) for n in limits.N['medium'] if n not in (50,)]))
 
     er = ''.join(f'<li><a class="cap er spot" href="{L(u)}"><span class="er__c">{e(c)}</span><span class="cap__p">{e(d)}</span></a></li>' for c, d, u in t['er'])
     cost = ''.join(f'<li class="cs"><span class="cs__y">{e(y)}</span><div><h3>{e(h)}</h3><p>{e(d)}</p><a class="srcl" href="{e(u)}" target="_blank" rel="noopener">{e(t["src"])} {e(s)}</a></div></li>' for y, h, d, s, u in t['cost'])
@@ -485,7 +486,7 @@ def main_html(lang):
       <a class="sx__more" href="#report">{e(t['sx_more'])}{ico('arrow-right', 'ico ico--sm')}</a>
     </div>
   </section>
-{ssl_states.error_block(lang, L)}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt, strip=tool_deep.fx.strip_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', t['mon_h'], t['mon_p'], L('/register'), L('/pricing')))}
+{ssl_states.error_block(lang, L, None, limits.kept('ssl', 0 if ru else 1))}{limits.limit_html('ssl', 0 if ru else 1, 'SSL', L, lambda n: ico(n, 'ico ico--sm'), t['bw_new'])}{ssl_states.progress_block(lang)}{ssl_states.result_head(lang, L, t['score'].format(n=total), bt, strip=tool_deep.fx.strip_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', t['mon_h'], t['mon_p'], L('/register'), '#plans'))}
   {nav}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
@@ -512,7 +513,7 @@ def main_html(lang):
     <div class="acts"><span>{e(t['acts_h'])}</span><ul>{acts}</ul></div>
   </section>
 {ssl_states.result_more(lang, L)}
-{tool_deep.export_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', L('/pricing'), L('/register'))}
+{tool_deep.export_html('ssl', 0 if ru else 1, 'example.ru' if ru else 'example.com', '#plans', L('/register'))}
   <section class="sec" id="browsers" aria-labelledby="bw-h">
     <div class="sec__head"><p class="tag tag--new">{e(t['bw_new'])}</p><h2 id="bw-h">{e(t['bw_h'])}</h2><p class="sec__p">{e(t['bw_p'])}</p></div>
     <div class="bw">
@@ -587,13 +588,13 @@ def main_html(lang):
 
 def page(lang):
     t = T[lang]
-    build.ICONS = list(dict.fromkeys(build.ICONS + ssl_states.ICONS + tool_deep.ICONS + ['lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
+    build.ICONS = list(dict.fromkeys(build.ICONS + ssl_states.ICONS + tool_deep.ICONS + ['gauge', 'clock', 'zap', 'lock', 'shield-check', 'link-2', 'code', 'circle-check', 'alert-triangle', 'x', 'check', 'minus',
                                                     'arrow-right', 'lightbulb', 'copy', 'braces', 'bell', 'octagon-x', 'calendar', 'mail-x', 'shield',
                                                     'route', 'refresh-cw', 'alert-circle', 'chevron-down', 'activity']
                                      + [it['i'] for g in build.TOOLS[lang]['groups'] for it in g['items'] if it['h'] in t['rel']]))
     build.T[lang] = dict(build.T[lang], title=t['title'])
     out = build.shell(lang, main_html(lang))
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="deep.css">\n<link rel="stylesheet" href="fixes.css">')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="deep.css">\n<link rel="stylesheet" href="fixes.css">\n<link rel="stylesheet" href="limits.css">')
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1

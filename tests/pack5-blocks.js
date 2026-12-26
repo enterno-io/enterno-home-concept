@@ -78,7 +78,7 @@ const save = (f, t) => dir && fs.writeFileSync(path.join(dir, f), t);
     await p.goto(`${base}/ip-calc${l}.html?q=10.0.0.0/8`); await p.waitForTimeout(80); ok(await seen() && await p.evaluate(() => document.activeElement.id !== 'own-h' && scrollY === 0), 'сеть: ссылка не уводит фокус');
     await go('password-generator'); await p.fill('#pw-n', '40'); await p.click(press); await wait(); ok((await p.textContent('#own-v')).length === 40, 'пароль: своя длина сохраняется');
     await pick('pwp', 'wifi'); await wait(); ok(await p.inputValue('#own-in') === 'wifi', 'пароль: место совпадает с блоком ниже'); ok(await p.getAttribute('#own-h', 'aria-describedby') === 'own-s', 'пароль: вслух не зачитываем');
-    for (const [a, re] of [['free', /pricing/], ['guest', /register/]]) { await p.goto(`${base}/dns${l}.html?view=result&acct=${a}`); ok(re.test(await p.$eval(`.rh .sbs.a-${a} a`, x => x.offsetParent ? x.href : '')), 'предложение в карточке: ' + a); }
+    for (const [a, re] of [['free', /#plans$/], ['guest', /register/]]) { await p.goto(`${base}/dns${l}.html?view=result&acct=${a}`); ok(re.test(await p.$eval(`.rh .sbs.a-${a} a`, x => x.offsetParent ? x.href : '')), 'предложение в карточке: ' + a); }
     await p.goto(`${base}/dns${l}.html?view=result&acct=paid`); ok(await p.$$eval('.rh .sbs', x => x.every(y => !y.offsetParent)), 'предложение: платному не показываем');
 
     await go('protocol-test');

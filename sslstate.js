@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var body = document.body;
-  var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'progress', 'result', 'error'];
+  var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'progress', 'result', 'error'].concat(document.querySelector('.v-lim') ? ['limit'] : []);
   var planBtn = document.querySelector('.stw [data-st="plan"]');
   var input = document.getElementById('chk-url') || document.querySelector('form[data-own="dkim"] #own-in');
   /* data-tool и data-mon — какой инструмент на странице; без них это /ssl */
@@ -132,6 +132,12 @@
       });
     });
   }
+
+  /* лимит обнуляется в полночь по Москве (UTC+3, без перехода на летнее время) */
+  document.querySelectorAll('[data-left]').forEach(function (el) {
+    var min = 1440 - Math.floor((Date.now() / 60000 + 180) % 1440), h = Math.floor(min / 60), m = min % 60;
+    el.textContent = el.dataset.t.replace('{t}', (h ? h + ' ' + el.dataset.h : '') + (h && m ? ' ' : '') + (m || !h ? m + ' ' + el.dataset.m : ''));
+  });
 
   var q = new URLSearchParams(location.search);
   apply(q.get('acct') || 'guest', q.get('view') || 'landing', false);

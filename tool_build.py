@@ -10,6 +10,7 @@ from html import escape as e
 
 import build
 import fixes as fx
+import limits
 import pack2
 import pack2_data  # noqa: F401  добавляет второй пакет в TOOLS, tool_more, tool_seo и tool_deep
 import pack3
@@ -498,7 +499,7 @@ def fin_html(c, i, href, icon, cls='', m=''):
 def nav_html(key, i):
     lang = ('ru', 'en')[i]
     tm.NAV_L['guide'] = (seo.GUIDE_NAME['ru'].get(key), seo.GUIDE_NAME['en'].get(key))
-    it = [('report', tm.NAV_L['report'])] + [('seo-plan' if key == 'seo-audit' else 'plan', tm.NAV_PLAN), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'faq') if k != 'api' or key in tm.API]
+    it = [('report', tm.NAV_L['report'])] + [('seo-plan' if key == 'seo-audit' else 'plan', tm.NAV_PLAN), ('more', tm.NAV_SIG[key])] + ([('ace', tm.NAV_ACE[key])] if key in tm.ACE else []) + [(k, tm.NAV_L[k]) for k in ('tasks', 'guide', 'caps', 'api', 'plans', 'faq') if k != 'api' or key in tm.API]
     return f'<nav class="tnav" aria-label="{e(tm.NAV[i])}"><ul>' + ''.join(f'<li><a href="#{a}">{e(n[i])}</a></li>' for a, n in it) + '</ul></nav>'
 
 
@@ -650,11 +651,11 @@ def main_html(key, lang):
     hero, rep, sig = R[key]
     crumbs = ''.join(f'<li><a href="{L(u)}">{e(n)}</a></li>' for n, u in tt['crumbs']) + f'<li aria-current="page">{e(t["crumb"])}</li>'
     exs = ''.join(f'<li><button type="button" class="ex" data-ex="{d}" aria-label="{e(tt["ex_aria"].format(d=d))}">{d}</button></li>' for d in t.get('exs', tt['ex']))
-    trust = ''.join(f'<li>{sm(a)}{e(b)}</li>' for a, b in t['trust'])
+    trust = ''.join(f'<li>{sm(a)}{e(b)}</li>' for a, b in [*t['trust'], limits.trust(key, i)])
     left, right, *wide = rep(t, s, link)
     mh, mp, _c, mn = loc(tm.MON[key], i, host)
     offer = fx.offer_html(key, i, host, mh, mp, mn, L('/register'), tt['bw_new'])
-    strip = fx.strip_html(key, i, host, mh, mp, L('/register'), L('/pricing'))
+    strip = fx.strip_html(key, i, host, mh, mp, L('/register'), '#plans')
     if key in td.DEEP:
         plan, rest = td.blocks(key, i, host, loc(sr.PHASE, i, host), s, offer)
         wide = [plan, *wide, rest]
@@ -662,7 +663,7 @@ def main_html(key, lang):
     else:
         wide[0] += offer
         tally = fx.tally_html(i, [c[5] for c in sr.CHECKS], [], 'more')
-    err = st.error_block(lang, L, s).replace('#i-check"', '#i-arrow-right"')
+    err = st.error_block(lang, L, s, limits.kept(key, i)).replace('#i-check"', '#i-arrow-right"')
     lim = ''.join(f'<li>{sm("minus")}<p>{e(x)}' + (f' <a href="{L(u)}">{e(a)}</a>' if u else '') + '</p></li>' for x, a, u in t['lim'])
     head = tiles(t)
     url = base + t['path']
@@ -706,7 +707,7 @@ def main_html(key, lang):
   </section>
 '''
     return f'''<main id="main" class="hm sl tx tx--{key}" tabindex="-1">
-  {sb.concept(lang, *proto, st.switcher(lang))}
+  {sb.concept(lang, *proto, st.switcher(lang, limits.tier(key)))}
   <nav class="crumbs" aria-label="{e(tt['crumbs_aria'])}"><ol>{crumbs}</ol></nav>
 
   <section class="hero sl__hero" aria-labelledby="h1">
@@ -718,14 +719,14 @@ def main_html(key, lang):
     </div>
     {sample}{(pack6 if key in (*pack6.KEYS, *pack7.KEYS) else pack5).mine(t, s, strip) if 'own' in t else ''}
   </section>
-{as_role(err)}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally, strip)}
+{as_role(err)}{limits.limit_html(key, i, t['crumb'], L, sm, tt['bw_new'])}{as_role(st.progress_block(lang, s, ''))}{st.result_head(lang, L, '', next_step(key, i, host, t), s, head, t['icon'] if subj else 'globe', t['dot'], '', key, tally, strip)}
   {nav_html(key, i)}
   <section class="sec" id="report" aria-labelledby="rep-h">
     <div class="sec__head"><h2 id="rep-h">{e(t['rep_h'])}</h2><p class="sec__p">{e(t['rep_p'])}</p></div>
     {t.get('rep_top', '')}<div class="rp"><div class="rp__side">{left}</div><div class="rp__side">{right}</div></div>{"".join(f'<div class="rp__w">{w}</div>' for w in wide)}
   </section>
 {demote(st.result_more(lang, L, s))}
-{td.export_html(key, i, host, L('/pricing'), L('/register'))}{more}
+{td.export_html(key, i, host, '#plans', L('/register'))}{more}
   {ace_html(key, t, s, i, host, tt['bw_new'], H.get('ace'))}
 
   {tasks_html(key, i, host, H.get('tasks'))}
@@ -736,6 +737,7 @@ def main_html(key, lang):
 
   <section class="sec lim" id="limits" aria-labelledby="lm-h"><h2 id="lm-h">{e(limh)}</h2><ul>{lim}</ul></section>
 
+  {limits.table_html(key, i, t['crumb'], L, sm)}
   {mon_html(key, t, i, host, L, tt['toast_h'])}
 
   <section class="sec faq" id="faq" aria-labelledby="faq-h"><div><h2 id="faq-h">{e(faqh)}</h2><p class="faq__ask">{e(tt['faq_ask'])} <a href="mailto:support@enterno.io">support@enterno.io</a></p></div><div class="faq__l">{sb.faq_html(t)}</div></section>
@@ -808,7 +810,7 @@ def page(key, lang):
     build.ICONS = list(dict.fromkeys(build.ICONS + re.findall(r'href="#i-([a-z0-9-]+)"', main)))
     build.T[lang] = dict(build.T[lang], title=seo.SEO[lang][key]['title'])
     out = build.shell(lang, main)
-    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="toolx.css">').replace('</head>', '<link rel="stylesheet" href="fixes.css">\n</head>')
+    out = out.replace('<link rel="stylesheet" href="home.css">', '<link rel="stylesheet" href="home.css">\n<link rel="stylesheet" href="sslx.css">\n<link rel="stylesheet" href="shell.css">\n<link rel="stylesheet" href="toolx.css">').replace('</head>', '<link rel="stylesheet" href="fixes.css">\n<link rel="stylesheet" href="limits.css">\n</head>')
     x, path = seo.SEO[lang][key], d['path'] if key != 'tools' else '/tools'
     og = {'type': 'website', 'site_name': 'Enterno.io', 'locale': 'ru_RU' if ru else 'en_US', 'locale:alternate': 'en_US' if ru else 'ru_RU', 'title': x['title'], 'description': x['desc'], 'url': build.T[lang]['base'] + path}
     # canonical намеренно нет: noindex вместе с canonical на боевой адрес — противоречивый сигнал для поисковика
