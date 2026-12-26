@@ -810,6 +810,8 @@ def page(key, lang):
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
         out = out.replace('</body>', '<script src="fixes.js"></script>\n</body>')
+        if '<select' in out:  # свой список вместо системного, как в кабинете
+            out = out.replace('</body>', '<script src="dd.js"></script>\n</body>').replace('</head>', '<link rel="stylesheet" href="dd.css">\n</head>')
         out = out.replace('<body ', f'<body data-acct="guest" data-view="landing" data-tool="{key}" data-mon="{d["mon"]}" ')
     out = out.replace('href="index.html" hreflang', f'href="{key}.html" hreflang').replace('href="en.html" hreflang', f'href="{key}-en.html" hreflang')
     assert f'{key}.html" hreflang' in out and f'{key}-en.html" hreflang' in out

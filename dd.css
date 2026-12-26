@@ -1,0 +1,40 @@
+/* Выпадающие списки как в кабинете enterno.io: поле, панель с галочкой, шторка на телефоне. Только токены. */
+main select:not(.dd-src),main .dd{height:44px;padding:0 36px 0 14px;border:1px solid var(--border-3);border-radius:var(--r-sm);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238494ae' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--text);appearance:none;-webkit-appearance:none;cursor:pointer}
+/* свой выпадающий список поверх select: select остается источником значения */
+.dd-src{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;clip-path:inset(50%);overflow:hidden}
+.dd{display:inline-flex;align-items:center;min-width:0;max-width:100%;color:var(--text);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}
+.dd__v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd:hover:not(:disabled){border-color:var(--border-3)}
+.dd[aria-expanded="true"]{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.dd:disabled{opacity:.55;cursor:not-allowed}
+.dd[aria-invalid="true"]{border-color:var(--danger)}
+.ddp{position:fixed;z-index:97;border:1px solid var(--border-2);border-radius:var(--r-base);background:var(--surface-2);box-shadow:var(--shadow-panel);animation:ddp-in .12s ease-out}
+.ddp{display:flex;flex-direction:column;min-width:200px;max-width:calc(100vw - 16px);max-height:320px;padding:6px}
+.ddp[hidden]{display:none}
+.ddp__h{display:none}
+.ddp__s{flex:none;width:100%;height:36px;margin-bottom:6px}
+.ddp__l{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.ddp__o{position:relative;display:flex;align-items:center;min-height:36px;padding:6px 10px 6px 32px;border-radius:6px;color:var(--text-2);font-size:.875rem;line-height:1.35;cursor:pointer}
+.ddp__o.is-act{background:var(--surface-3);color:var(--text)}
+.ddp__o[aria-selected="true"]{color:var(--text);font-weight:600}
+.ddp__o[aria-selected="true"]::before{content:"";position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--primary);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ddp__o[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.ddp__g{padding:10px 10px 4px;color:var(--muted);font-size:.75rem;font-weight:600}
+.ddp__e{padding:10px;color:var(--muted);font-size:.875rem}
+@media (max-width:560px){
+  .ddp.ddp--sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:70vh;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:var(--r-base) var(--r-base) 0 0;animation-name:ddp-up}
+  .ddp--sheet .ddp__h{display:block;padding:6px 10px 10px;font-weight:600;font-size:.9375rem}
+  .ddp--sheet .ddp__o{min-height:44px}
+}
+@keyframes ddp-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes ddp-up{from{transform:translateY(24px);opacity:0}}
+main .dd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main .tin .dd{display:flex;width:100%;background-color:var(--bg)}
+main .dd.chk__in{display:flex;height:52px;padding:0 40px 0 44px;border-color:transparent;border-radius:var(--r-base);background-color:transparent;font-size:1rem}
+main .chk__row .dd.chk__in:is(:focus-visible,[aria-expanded="true"]){outline:none;border-color:transparent;box-shadow:none}
+.ddp__s{padding:0 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg);color:var(--text);font:400 .875rem var(--font)}
+.ddp__s:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.ddp--sheet .ddp__s{height:44px;font-size:1rem}
+.ddp-scrim{position:fixed;inset:0;z-index:96;background:var(--scrim,rgb(4 8 16/.6))}
+@media (prefers-reduced-motion:reduce){.ddp,.ddp.ddp--sheet{animation:none}}
+.ddp__s::placeholder{color:var(--muted);opacity:1}
