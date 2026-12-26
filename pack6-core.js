@@ -38,9 +38,10 @@
   /* ответ сервера как его копируют: curl -v ставит «< » перед строкой, браузер переносит значение на новую строку */
   var resp = function (text) {
     var o = [], a = lines(text), v = a.some(function (l) { return /^< /.test(l); });
+    var raw = !v && a.some(function (l) { return /^HTTP\/[\d.]+\s+\d{3}/.test(l); }), body = false;
     a.forEach(function (l) {
-      if (v && /^[>*{}] ?/.test(l)) return;
-      l = l.replace(/^< ?/, '');
+      if (v) { if (!/^<( |$)/.test(l)) return; l = l.replace(/^< ?/, ''); }   /* curl -v: заголовки ответа только в строках «< » */
+      if (raw) { if (/^HTTP\/[\d.]+\s+\d{3}/.test(l)) body = false; else if (!l.trim()) body = true; if (body) return; }   /* после пустой строки идет тело */
       if (o.length && /^\s*(access-control-[a-z-]+|vary|set-cookie)\s*:?\s*$/i.test(o[o.length - 1]) && l.trim() && !/^\s*[\w-]+\s*:(?!\/\/)/.test(l)) o[o.length - 1] = o[o.length - 1].trim().replace(/\s*:?$/, ': ') + l.trim(); else o.push(l);
     });
     return o;
@@ -161,7 +162,7 @@
       pos = m.end;
       var t = m.name, at;
       if (m.close) { if (t === 'video' || t === 'audio') media = Math.max(0, media - 1); continue; }
-      at = attrs(m.attrs); Object.keys(at).forEach(function (k) { at[k] = at[k].replace(/&amp;/g, '&'); });
+      at = attrs(m.attrs); Object.keys(at).forEach(function (k) { at[k] = ent(at[k]); });
       var set = function (v) { (v || '').split(/,\s+|,(?=http)/).forEach(function (x) { add(t + ' srcset', x.trim().split(/\s+/)[0], 'block'); }); };
       if (t === 'img') { add('img', at.src || '', 'up'); set(at.srcset); }
       else if (t === 'input') { if ((at.type || '').toLowerCase() === 'image') add('input image', at.src || '', 'up'); }
@@ -172,6 +173,7 @@
       else if (t === 'object') add('object', at.data || '', 'block');
       else if (t === 'link') { var rel = ' ' + (at.rel || '').toLowerCase() + ' '; if (/ (stylesheet|preload|modulepreload|manifest) /.test(rel)) add('link ' + rel.trim().split(/\s+/)[0], at.href || '', 'block'); else if (/ (icon|apple-touch-icon) /.test(rel)) add('link icon', at.href || '', 'up'); }
       else if (t === 'form') { if (/^http:\/\//i.test((at.action || '').trim()) && !local(hostOf(at.action.trim()))) add('form', at.action, 'form'); }
+      if (at.formaction) add('form', at.formaction, 'form');
       if (at.style) css(at.style);
       if (t === 'style' || t === 'script') {
         var rest = clean.slice(pos), end = rest.search(t === 'style' ? /<\/style/i : /<\/script/i); raw = end < 0 ? rest : rest.slice(0, end); pos += raw.length;
@@ -217,7 +219,15 @@
     var times = hops.filter(function (h) { return h.at !== null; }), total = times.length > 1 ? Math.round((times[times.length - 1].at - times[0].at) / 1000) : null;
     var from = C.address(C.words(one('from'))), ret = C.address(one('return-path')), rep = C.address(C.words(one('reply-to')));
     /* верим только верхней записи: ее поставил сервер получателя, нижние мог вписать отправитель */
-    var ar = one('authentication-results') || one('arc-authentication-results'), res = { spf: null, dkim: null, dmarc: null }, prop = {};
+    /* SPF, OpenDKIM и OpenDMARC пишут отдельные записи с одним именем сервера: берем их до следующего Received */
+    var arh = [], arn = '', arE = false; hs.forEach(function (h) {
+      if (arE) return;
+      if (h.k === 'received' && arh.length) { arE = true; return; }
+      if (h.k !== 'authentication-results') return;
+      var nm = /^\s*([^\s;=]+)\s*(?:\d+\s*)?;/.exec(h.v.replace(/\([^)]*\)/g, ' ')); nm = nm ? nm[1].toLowerCase() : '';
+      if (!arh.length) { arn = nm; arh.push(h.v); } else if (nm && nm === arn) arh.push(h.v.slice(h.v.indexOf(';') + 1));
+    });
+    var ar = arh.join(';') || one('arc-authentication-results'), res = { spf: null, dkim: null, dmarc: null }, prop = {};
     if (ar) {
       var body = ar.replace(/\([^)]*\)/g, ' ').split(';').filter(function (x, i) { return i || /^\s*(spf|dkim|dmarc)\s*=/i.test(x); }), dk = [];  /* Microsoft не пишет имя сервера первым */
       body.forEach(function (x) {
@@ -236,7 +246,9 @@
   var SM = [
     ['relay', /relay(ing)?\s*(access\s*)?(is\s*)?(denied|not\s+(allowed|permitted)|prohibited)|not\s+permitted\s+to\s+relay|unable\s+to\s+relay|5\.7\.54/i],
     ['grey', /gr[ea]y\s*-?list|try\s+again\s+later.*(gr[ea]y|minutes)|postgrey/i],
-    ['list', /spamhaus|spamcop|barracuda|block\s*list|blacklist|black\s*list|\brbl\b|dnsbl|listed\s+(in|by|at)|sorbs/i],
+    ['nodom', /[45]\.1\.8|sender\s+address\s+rejected:\s*domain\s+not\s+found/i],
+    ['off', /[45]\.2\.1\b|(account|mailbox)\b.*\b(disabled|inactive|suspended)/i],
+    ['list', /blocked\s+using|spamhaus|spamcop|barracuda|block\s*list|blacklist|black\s*list|\brbl\b|dnsbl|listed\s+(in|by|at)|sorbs/i],
     ['ptr', /reverse\s+(dns|hostname)|\bptr\b|cannot\s+find\s+your\s+(reverse\s+)?hostname|4\.7\.25|5\.7\.25/i],
     ['dmarc', /dmarc/i],
     ['auth', /5\.7\.26|5\.7\.515|authentication\s+level|unauthenticated|not\s+authenticated|\bspf\b|\bdkim\b|sender\s+policy/i],
@@ -252,11 +264,25 @@
     ['busy', /\b421\b|\b451\b|\b450\b|service\s+(not\s+available|unavailable)|temporar/i]
   ];
   C.smtp = function (text) {
-    var s = lines(text).map(function (x) { return x.trim(); }).filter(Boolean).join(' '), all = s.match(/(?:^|[^\d.])[245]\d\d(?=[\s-]|$)/g) || [], bad = all.filter(function (x) { return !/2\d\d$/.test(x); }), last = (bad.length ? bad : all).pop(), m = last && /([245]\d\d)$/.exec(last), x = /(?:^|[^\d.])([245]\.\d{1,3}\.\d{1,3})(?![\d.])/.exec(s);
-    if (!s || (!m && !x)) return null;
-    var c = m ? +m[1] : 0, cls = m ? m[1].charAt(0) : x[1].charAt(0), why = '';
-    if (cls !== '2') SM.some(function (r) { if (r[1].test(s)) { why = r[0]; return true; } return false; });
-    return { code: c, ext: x ? x[1] : '', cls: cls === '2' ? 'ok' : cls === '4' ? 'later' : 'no', why: cls === '2' ? 'ok' : why || (cls === '4' ? 'busy' : 'any') };
+    var ls = lines(text).map(function (x) { return x.trim(); }), CODE = /(?:^|[^\d.])([245]\d\d)(?=[\s-]|$)/g;
+    var codes = function (l) { var o = [], m; CODE.lastIndex = 0; while ((m = CODE.exec(l))) o.push(m[1]); return o; }, isBad = function (c) { return c.charAt(0) !== '2'; };
+    /* в отчете о недоставке ниже отказа лежит исходное письмо: его заголовки к отказу не относятся */
+    var cut = -1, seen = false; ls.some(function (l, i) { if (seen && /^(received|return-path|dkim-signature|authentication-results|message-id|from|subject|mime-version)\s*:/i.test(l)) { cut = i; return true; } if (codes(l).some(isBad)) seen = true; return false; });
+    if (cut > 0) ls = ls.slice(0, cut);
+    var at = -1, code = ''; ls.forEach(function (l, i) { var b = codes(l).filter(isBad); if (b.length) { at = i; code = b[b.length - 1]; } });
+    if (at < 0) ls.forEach(function (l, i) { var b = codes(l); if (b.length) { at = i; code = b[b.length - 1]; } });
+    var s = ls.filter(Boolean).join(' '), blk = s;
+    if (at > -1) {   /* сам отказ: строка с кодом, ее продолжения и такие же строки выше */
+      var a = at, z = at; while (a > 0 && codes(ls[a - 1]).indexOf(code) > -1) a--;
+      while (z + 1 < ls.length && ls[z + 1] && !codes(ls[z + 1]).length && !/^[a-z][\w-]*:\s/i.test(ls[z + 1])) z++;
+      blk = ls.slice(a, z + 1).join(' ');
+    }
+    if (!s) return null;
+    var cls0 = code.charAt(0), x = null, EXT = /(?:^|[^\d.])([245]\.\d{1,3}\.\d{1,3})(?![\d.])/g, m; [blk, s].some(function (t) { EXT.lastIndex = 0; while ((m = EXT.exec(t))) if (!cls0 || m[1].charAt(0) === cls0) { x = m[1]; return true; } return false; });
+    if (!code && !x) return /connection\s+(timed\s+out|refused|reset)|no\s+route\s+to\s+host|network\s+is\s+unreachable|(could|can)\s?not\s+connect|lost\s+connection|operation\s+timed\s+out/i.test(s) ? { code: 0, ext: '', cls: 'later', why: 'conn' } : null;
+    var cls = cls0 || x.charAt(0), why = '';
+    if (cls !== '2') SM.some(function (r) { if ((r[0] !== 'busy' || cls === '4') && r[1].test(blk)) { why = r[0]; return true; } return false; });
+    return { code: +code || 0, ext: x || '', cls: cls === '2' ? 'ok' : cls === '4' ? 'later' : 'no', why: cls === '2' ? 'ok' : why || (cls === '4' ? 'busy' : 'any') };
   };
 
   /* ── DKIM: RFC 6376, 8301 ── */
@@ -333,7 +359,7 @@
     var o = [], p = function (k, v, n) { if (v) o.push('<meta ' + (n || 'property') + '="' + k + '" content="' + C.esc(v) + '">'); };
     p('og:type', q.type || 'website'); p('og:title', q.title); p('og:description', q.desc); p('og:url', q.url); p('og:image', q.img);
     if (q.w && q.h) { p('og:image:width', String(q.w)); p('og:image:height', String(q.h)); }
-    p('og:image:alt', q.img && q.title); Object.keys(q.more || {}).forEach(function (k) { p(k, q.more[k], /^twitter:/.test(k) ? 'name' : ''); }); p('twitter:card', q.w && q.h && q.w < 1.3 * q.h ? 'summary' : 'summary_large_image', 'name');
+    var mr = q.more || {}; p('og:image:alt', q.img && (mr['og:image:alt'] || q.title)); Object.keys(mr).forEach(function (k) { if (k === 'og:image:alt' || k === 'twitter:card' || (/^og:image:(width|height)$/.test(k) && q.w && q.h)) return; p(k, mr[k], /^twitter:/.test(k) ? 'name' : ''); }); p('twitter:card', mr['twitter:card'] || (q.w && q.h && q.w < 1.3 * q.h ? 'summary' : 'summary_large_image'), 'name');
     return o.join('\n');
   };
 
@@ -358,10 +384,10 @@
     o.exp = n('exp'); o.iat = n('iat'); o.nbf = n('nbf');
     if (['exp', 'iat', 'nbf'].some(function (k) { return has(b, k) && n(k) === null; })) o.bad.push('num');
     if ([o.exp, o.iat, o.nbf].some(function (x) { return x !== null && x > 1e11; })) o.bad.push('ms');
-    if (o.exp !== null) { o.left = Math.round(o.exp - now); if (o.left <= 0) o.state = 'dead'; } else o.state = 'forever';
-    if (o.nbf !== null && o.nbf > now && o.state !== 'dead') o.state = 'early';
+    if (has(b, 'exp') && (o.exp === null || o.exp > 1e11)) o.state = 'wrong'; else if (o.exp !== null) { o.left = Math.round(o.exp - now); if (o.left <= 0) o.state = 'dead'; } else o.state = 'forever';
+    if (o.nbf !== null && o.nbf > now && o.nbf < 1e11 && o.state !== 'dead' && o.state !== 'wrong') o.state = 'early';
     if (/^none$/i.test(o.alg)) o.bad.push('none'); else if (!o.alg) o.bad.push('noalg'); else if (!p[2]) o.bad.push('nosig');
-    if (o.exp === null) o.warn.push('noexp'); else if (o.exp - (o.iat !== null ? o.iat : now) > 86400 * 30) o.warn.push('long');
+    if (!has(b, 'exp')) o.warn.push('noexp'); else if (o.state !== 'wrong' && o.exp - (o.iat !== null ? o.iat : now) > 86400 * 30) o.warn.push('long');
     if (!has(b, 'aud')) o.warn.push('aud'); if (!has(b, 'iss')) o.warn.push('iss');
     if (has(h, 'jku') || has(h, 'x5u') || has(h, 'jwk')) o.warn.push('jku');
     o.leak = Object.keys(b).filter(function (k) { return SECRET.test(snake(k)) && typeof b[k] !== 'boolean'; }); if (o.leak.length) o.bad.push('leak');

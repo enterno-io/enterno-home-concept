@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="pack5.css">
 <link rel="stylesheet" href="pack6.css">
 <link rel="stylesheet" href="fixes.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body data-acct="guest" data-view="landing" data-tool="og-preview" data-mon="http" data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
@@ -597,7 +598,7 @@
   <section class="sec gd" id="guide" aria-labelledby="gd-h"><div class="sec__head"><h2 id="gd-h">Какие теги нужны странице</h2><p class="sec__p">Четыре обязательных и три полезных. Все ставят внутри &lt;head&gt;.</p></div>
     <div class="cmp gdt gdt--3"><table><caption class="sr">Какие теги нужны странице</caption><thead><tr><th scope="col">Тег</th><th scope="col">Что в нем</th><th scope="col">Обязателен</th></tr></thead><tbody><tr><th scope="row">og:title</th><td data-l="Что в нем">заголовок карточки</td><td data-l="Обязателен">да</td></tr><tr><th scope="row">og:image</th><td data-l="Что в нем">полный адрес картинки</td><td data-l="Обязателен">да</td></tr><tr><th scope="row">og:url</th><td data-l="Что в нем">основной адрес страницы</td><td data-l="Обязателен">да</td></tr><tr><th scope="row">og:type</th><td data-l="Что в нем">website или article</td><td data-l="Обязателен">да</td></tr><tr><th scope="row">og:description</th><td data-l="Что в нем">одна-две фразы</td><td data-l="Обязателен">желателен</td></tr><tr><th scope="row">og:image:alt</th><td data-l="Что в нем">что на картинке, для незрячих</td><td data-l="Обязателен">желателен</td></tr><tr><th scope="row">twitter:card</th><td data-l="Что в нем">вид карточки в X</td><td data-l="Обязателен">желателен</td></tr></tbody></table></div><ul class="gd__li"><li><h3>Страницу плохо видно в поиске</h3><p>Там важны title и description.</p><a class="tw__a" href="seo-audit.html">Проверить SEO</a></li><li><h3>Нужны звезды и цена в поиске</h3><p>Это делает Schema.org, а не Open Graph.</p><a class="tw__a" href="schema-checker.html">Проверить разметку</a></li><li><h3>Нужен снимок страницы</h3><p>Посмотрите ее на широком экране и телефоне.</p><a class="tw__a" href="screenshot.html">Сделать снимок</a></li></ul></section>
 
-  <section class="sec" id="caps" aria-labelledby="cp-h"><div class="sec__head"><h2 id="cp-h">Что еще покажет проверка</h2></div><ul class="tcp"><li><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg><div><h3>Оценка до 100</h3><p>Видно, какие теги отняли баллы.</p></div></li><li><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg><div><h3>Проверка картинки</h3><p>Размер, пропорции и вес для пяти площадок.</p></div></li><li><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg><div><h3>Сверка со Schema.org</h3><p>Заметим, если в разметке другая картинка.</p></div></li></ul>
+  <section class="sec" id="caps" aria-labelledby="cp-h"><div class="sec__head"><h2 id="cp-h">Что еще покажет проверка</h2></div><ul class="tcp"><li><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg><div><h3>Оценка до 100</h3><p>Видно, какие теги отняли баллы.</p></div></li><li><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg><div><h3>Проверка картинки</h3><p>Размер, пропорции и вес для соцсетей и мессенджеров.</p></div></li><li><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg><div><h3>Сверка со Schema.org</h3><p>Заметим, если в разметке другая картинка.</p></div></li></ul>
     <div class="frame tapi" id="api"><div><h3>Проверяйте карточки новых страниц</h3><p><n-t>Ключ API бесплатный на любом тарифе, действует суточный лимит запросов. Подключите <n-b>MCP-сервер</n-b> к Claude Desktop, Cursor или другому клиенту и спрашивайте словами.</n-t></p><p class="tapi__q"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-bot"></use></svg><span>Например: «Как выглядит ссылка на https://example.ru в соцсетях?»</span></p><p class="tapi__l"><a href="https://enterno.io/mcp-setup">Подключить ассистента</a><a href="https://enterno.io/api-docs">Документация API</a></p></div>
       <div><div class="code"><pre id="api-code" tabindex="0">curl -H &quot;X-API-Key: $ENTERNO_KEY&quot; \
   &quot;https://enterno.io/api/v4/og-preview?url=https://example.ru&quot;</pre></div><button class="btn btn--ghost btn--sm" type="button" data-copy="api-code" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать</span></button></div></div></section>
@@ -626,5 +627,6 @@
 <script src="pack6-core.js"></script>
 <script src="pack6.js"></script>
 <script src="fixes.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

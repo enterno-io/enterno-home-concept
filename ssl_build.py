@@ -597,7 +597,7 @@ def page(lang):
     assert '<meta name="description"' not in out
     out = out.replace('</title>', '</title>\n<meta name="description" content="' + e(t['desc']) + '">', 1)
     assert out.count('<script src="home.js"></script>') == 1 and out.count('<body ') == 1
-    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>\n<script src="deep.js"></script>\n<script src="fixes.js"></script>')
+    out = out.replace('<script src="home.js"></script>', '<script src="home.js"></script>\n<script src="sslstate.js"></script>\n<script src="deep.js"></script>\n<script src="fixes.js"></script>\n<script src="ui.js"></script>').replace('</head>', '<link rel="stylesheet" href="ui.css">\n</head>')
     out = out.replace('<body ', '<body data-acct="guest" data-view="landing" ')
     out = out.replace('href="index.html" hreflang', 'href="ssl.html" hreflang').replace('href="en.html" hreflang', 'href="ssl-en.html" hreflang')
     assert 'ё' not in out and 'Ё' not in out

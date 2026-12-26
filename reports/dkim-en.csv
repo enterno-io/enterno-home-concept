@@ -11,6 +11,9 @@ Put the private key on the server,High,Right away,no one else can read the key,"
 install -m 600 -o opendkim -g opendkim /root/mail.private /etc/opendkim/keys/example.com/mail.private
 shred -u /root/mail.private",ls -l /etc/opendkim/keys/example.com/
 Turn signing on,High,This week,mail is signed by your domain,"opendkim-testkey -d example.com -s mail -vvv
+postconf -e 'milter_default_action = accept'
+postconf -e 'smtpd_milters = inet:127.0.0.1:8891'
+postconf -e 'non_smtpd_milters = $smtpd_milters'
 systemctl restart opendkim
 systemctl reload postfix",A message to yourself shows dkim=pass header.d=example.com
 Add DMARC,Medium,This month,you see who sends mail as you,"_dmarc.example.com. IN TXT ""v=DMARC1; p=none; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com

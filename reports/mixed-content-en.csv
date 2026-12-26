@@ -14,4 +14,4 @@ Replace image addresses,Medium,This week,no gaps on the page,"for f in banner.jp
   printf '%s ' ""$f""
   curl -s -o /dev/null -w '%{http_code}\n' ""https://img.example.com/$f""
 done",Every image returns 200. Re-upload any that does not
-Close the matter with a rule,Nice to have,This month,old addresses no longer break pages,"add_header Content-Security-Policy ""upgrade-insecure-requests"" always;",curl -sI https://example.com shows content-security-policy
+Add a safety-net rule,Nice to have,This month,old addresses no longer break pages,"add_header Content-Security-Policy ""upgrade-insecure-requests"" always;",curl -sI https://example.com shows content-security-policy

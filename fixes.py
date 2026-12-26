@@ -194,6 +194,7 @@ FIX = {
     ('mixed-content', 3): dict(undo=P('Удалите строку и перезагрузите nginx: браузер снова возьмет адреса как есть.', 'Delete the line and reload nginx: the browser goes back to the addresses as written.')),
     ('dkim', 1): dict(undo=P('Удалите папку с ключом: пока подпись не включена, почта работает как раньше.', 'Delete the key folder: until signing is on, mail works as before.')),
     ('dkim', 2): dict(undo=P('Уберите строки smtpd_milters и non_smtpd_milters из main.cf и перезагрузите Postfix: письма пойдут без подписи.', 'Remove smtpd_milters and non_smtpd_milters from main.cf and reload Postfix: mail goes out unsigned.')),
+    ('cookie', 3): dict(where=P('Войдите в свой аккаунт Enterno и откройте эту страницу.', 'Log in to your Enterno account and open this page.')),
     ('jwt', 1): dict(where=P('Откройте код сайта, который отправляет запросы к API.', 'Open the site code that calls the API.'), apply=P('Выложите код', 'Deploy the code')),
     ('jwt', 2): dict(where=P('Откройте код API, который принимает токен.', 'Open the API code that accepts the token.'), apply=P('Проверьте вход на копии сайта, затем выложите', 'Test sign-in on a staging copy, then deploy')),
     ('csp', 0): dict(ins=P('Добавьте строку рядом с нынешней Content-Security-Policy. Прежнюю не трогайте', 'Add this line next to the current Content-Security-Policy. Leave the old one alone'), undo=P('Удалите новую строку. Режим наблюдения ничего не блокирует, посетители разницы не увидят.', 'Delete the new line. Report mode blocks nothing, visitors see no difference.')),

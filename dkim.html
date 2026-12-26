@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="pack5.css">
 <link rel="stylesheet" href="pack6.css">
 <link rel="stylesheet" href="fixes.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body data-acct="guest" data-view="landing" data-tool="dkim" data-mon="dns" data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
@@ -519,14 +520,20 @@ shred -u /root/mail.private
 3. Проверьте результат
 ls -l /etc/opendkim/keys/example.ru/
 
-Если что-то пошло не так: Удалите папку с ключом: пока подпись не включена, почта работает как раньше.</pre><button class="btn btn--ghost btn--sm" type="button" data-copy="tk-2" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать задание</span></button></div></div></div></details></li></ol><h3 class="dpl__ph">На этой неделе</h3><ol class="dpl"><li class="dpl__s1" data-step><details><summary><span class="dsv dsv--h">Важно</span><h4>3. Включите подпись</h4><span class="dpl__g">письма подписаны вашим доменом</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><div class="dpl__b"><div class="dpl__w"><p>Настройку для трех файлов возьмите в блоке «Ключ и настройка», вид OpenDKIM.</p><dl class="fxs__m"><div><dt>Кто делает</dt><dd>Администратор сервера</dd></div><div><dt>Если что-то пошло не так</dt><dd>Уберите строки smtpd_milters и non_smtpd_milters из main.cf и перезагрузите Postfix: письма пойдут без подписи.</dd></div></dl></div><div><ol class="fxs"><li><p class="fxs__h">Подключитесь к серверу по SSH. Второе подключение держите открытым, пока не проверите результат.</p></li><li><p class="fxs__h">Выполните</p><div class="code"><pre id="dp-3" tabindex="0">opendkim-testkey -d example.ru -s mail -vvv
+Если что-то пошло не так: Удалите папку с ключом: пока подпись не включена, почта работает как раньше.</pre><button class="btn btn--ghost btn--sm" type="button" data-copy="tk-2" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать задание</span></button></div></div></div></details></li></ol><h3 class="dpl__ph">На этой неделе</h3><ol class="dpl"><li class="dpl__s1" data-step><details><summary><span class="dsv dsv--h">Важно</span><h4>3. Включите подпись</h4><span class="dpl__g">письма подписаны вашим доменом</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><div class="dpl__b"><div class="dpl__w"><p>Настройку для трех файлов возьмите в блоке «Ключ и настройка», вид OpenDKIM. Команды ниже подключат его к Postfix.</p><dl class="fxs__m"><div><dt>Кто делает</dt><dd>Администратор сервера</dd></div><div><dt>Если что-то пошло не так</dt><dd>Уберите строки smtpd_milters и non_smtpd_milters из main.cf и перезагрузите Postfix: письма пойдут без подписи.</dd></div></dl></div><div><ol class="fxs"><li><p class="fxs__h">Подключитесь к серверу по SSH. Второе подключение держите открытым, пока не проверите результат.</p></li><li><p class="fxs__h">Выполните</p><div class="code"><pre id="dp-3" tabindex="0">opendkim-testkey -d example.ru -s mail -vvv
+postconf -e &#x27;milter_default_action = accept&#x27;
+postconf -e &#x27;smtpd_milters = inet:127.0.0.1:8891&#x27;
+postconf -e &#x27;non_smtpd_milters = $smtpd_milters&#x27;
 systemctl restart opendkim
 systemctl reload postfix</pre></div><button class="btn btn--ghost btn--sm" type="button" data-copy="dp-3" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать</span></button></li><li><p class="fxs__h">Проверьте результат</p><p class="dpl__c">В письме себе есть dkim=pass header.d=example.ru</p></li></ol><div class="fxs__f"><label class="fxs__d"><input type="checkbox" data-tick><span>Сделано</span></label><pre id="tk-3" hidden>Включите подпись
-Зачем: Настройку для трех файлов возьмите в блоке «Ключ и настройка», вид OpenDKIM.
+Зачем: Настройку для трех файлов возьмите в блоке «Ключ и настройка», вид OpenDKIM. Команды ниже подключат его к Postfix.
 
 1. Подключитесь к серверу по SSH. Второе подключение держите открытым, пока не проверите результат.
 2. Выполните
 opendkim-testkey -d example.ru -s mail -vvv
+postconf -e &#x27;milter_default_action = accept&#x27;
+postconf -e &#x27;smtpd_milters = inet:127.0.0.1:8891&#x27;
+postconf -e &#x27;non_smtpd_milters = $smtpd_milters&#x27;
 systemctl restart opendkim
 systemctl reload postfix
 3. Проверьте результат
@@ -651,5 +658,6 @@ non_smtpd_milters = $smtpd_milters</pre></div><button class="btn btn--ghost btn-
 <script src="pack6-core.js"></script>
 <script src="pack6.js"></script>
 <script src="fixes.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

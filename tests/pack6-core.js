@@ -15,6 +15,17 @@ const NOW = Date.parse('2026-12-25T12:00:00Z');
   { const J = b => C.jwt(['{"alg":"HS256"}', JSON.stringify(b), 'x'].map(x => Buffer.from(x).toString('base64url')).join('.')).leak; eq([J({ discarded: 1, secret_question: true, cardId: 5 }), J({ userPassword: 'x', card_number: 1 })], [[], ['userPassword', 'card_number']], 'JWT: лишние данные по целым словам'); }
   eq([C.selector('mail_2026'), C.selector('a b')], ['mail_2026', ''], 'DKIM: селектор с подчеркиванием');
   eq(/og:type" content="article"[\s\S]*og:site_name/.test(C.ogTags({ title: 'a', type: 'article', more: { 'og:site_name': 'S' } })), true, 'OG: тип и остальные теги сохранены');
+  { /* второе ревью */
+    const S = x => { const r = C.smtp(x); return r && [r.why, r.ext, r.cls].join(' '); }, HB = '<mx.a.ru said: 550 5.1.1 User unknown (in reply to RCPT TO)>\n\nReturn-Path: <a@b.ru>\nDKIM-Signature: v=1; d=b.ru\nAuthentication-Results: x; dmarc=pass';
+    eq([S(HB), S('250-mx.a.ru\n250-STARTTLS\n250 2.1.0 Ok\n550 5.1.1 User unknown'), S('550 5.7.708 Service unavailable. Access denied, traffic not accepted from this IP'), S('connect to mx.a.ru[1.2.3.4]:25: Connection timed out'), S('550 5.2.1 The email account that you tried to reach is disabled'), S('450 4.1.8 <a@b.ru>: Sender address rejected: Domain not found'), S('554 5.7.1 Service unavailable; Client host [1.2.3.4] blocked using cbl.abuseat.org'), S('550-5.7.26 This mail has been blocked because the sender is\n550-5.7.26 unauthenticated. Gmail requires all senders\n550 5.7.26 to authenticate with SPF or DKIM.'), S('421 4.7.0 Try again later')], ['user 5.1.1 no', 'user 5.1.1 no', 'any 5.7.708 no', 'conn  later', 'off 5.2.1 no', 'nodom 4.1.8 later', 'list 5.7.1 no', 'auth 5.7.26 no', 'busy 4.7.0 later'], 'SMTP: причина по строке отказа');
+    const A = 'Authentication-Results: mail.ex.ru; spf=pass smtp.mailfrom=b.esp.com\n', D = 'Authentication-Results: mail.ex.ru; dkim=pass header.d=a.ru\n', R = 'Received: from x by mail.ex.ru; Fri, 25 Dec 2026 10:00:00 +0300\n', F = 'From: x@a.ru\n';
+    eq([A + D + R + F, A + R + D + F, A + D.replace('mail.ex', 'evil') + R + F].map(x => C.mail(x).res.dkim), ['pass', null, null], 'письмо: раздельные Authentication-Results до Received, чужие нет');
+    eq([C.cookies('* TLS\n< HTTP/2 200\n< set-cookie: PHPSESSID=a; path=/\n<\n<html lang="ru">\nwindow.x = 1; dataLayer=[];'), C.cookies('HTTP/2 200\nset-cookie: PHPSESSID=a; path=/\n\nwindow.x = 1;')].map(x => [x.ok.length, x.miss.length]), [[1, 0], [1, 0]], 'cookie: тело ответа не разбираем');
+    const h = '<div style="background:url(&quot;http://a.ru/q.png&quot;)"></div><button formaction="http://a.ru/go">x</button>', f = C.mixed(h); eq([f.length, /http:/.test(C.mixedFix(h, f))], [2, false], 'mixed: &quot; в style и formaction');
+    const T = b => { const o = C.jwt(['{"alg":"HS256"}', JSON.stringify(b), 'x'].map(x => Buffer.from(x).toString('base64url')).join('.')); return [o.state, o.warn.includes('noexp')]; };
+    eq([T({ exp: 1797913800000 }), T({ exp: '1500000000' }), T({}), T({ exp: 1 })], [['wrong', false], ['wrong', false], ['forever', true], ['dead', false]], 'JWT: неверно записанный срок');
+    const g = C.ogTags({ title: 'A', img: 'https://a.ru/1.png', more: { 'twitter:card': 'summary', 'og:image:alt': 'Синее окно' } }); eq([/card" content="summary"/.test(g), /alt" content="Синее окно"/.test(g), (g.match(/twitter:card/g) || []).length], [true, true, 1], 'OG: свои alt и card сохранены');
+  }
   eq(['*', 'null', 'a b', 'http://localhost:3000', 'http://[::1]:80', 'app.x.ru', 'пример.рф'].map(C.origin), [null, null, null, 'http://localhost:3000', 'http://[::1]', 'https://app.x.ru', 'https://xn--e1afmkfd.xn--p1ai'], 'источник: только настоящие адреса');
 eq(ck('Set-Cookie: PHPSESSID=abc; path=/'), ['sess', [], ['sec', 'http', 'same']], 'cookie: голая сессия');
   eq(ck('sid=1; Secure; HttpOnly; SameSite=Lax'), ['sess', [], []], 'cookie: хорошая');
@@ -29,7 +40,7 @@ eq(ck('Set-Cookie: PHPSESSID=abc; path=/'), ['sess', [], ['sec', 'http', 'same']
   eq(C.cookie('a=1; Secure; SameSite=Lax; Max-Age=63072000', NOW).warn, ['long'], 'cookie: дольше 400 дней'); eq(C.cookie('csrftoken=1; Secure; SameSite=Lax').warn, [], 'cookie: csrf читается скриптом');
   eq([C.cookie('=1'), C.cookie('просто текст'), C.cookie('a b=1'), C.cookie('')], [null, null, null, null], 'cookie: мусор');
   eq(C.cookie('constructor=1; Secure; SameSite=Lax').kind, 'other', 'cookie: constructor');
-  const cs = C.cookies('HTTP/2 200\r\nserver: nginx\r\nset-cookie: a=1; Secure\r\nSet-Cookie: b=2\r\n\r\nмусор', NOW); eq([cs.ok.length, cs.miss], [2, ['мусор']], 'cookie: из ответа сервера');
+  const cs = C.cookies('HTTP/2 200\r\nserver: nginx\r\nset-cookie: a=1; Secure\r\nSet-Cookie: b=2\r\nмусор', NOW); eq([cs.ok.length, cs.miss], [2, ['мусор']], 'cookie: из ответа сервера');
   for (const s of ['PHPSESSID=abc; path=/', '__Host-x=1; Path=/a; Domain=a.ru', 'id=1; SameSite=None', 'a=1; Partitioned', 'sid=2; Max-Age=99999999']) { const c = C.cookie(C.cookieFix(C.cookie(s, NOW)), NOW); eq([c.bad, c.warn], [[], []], 'cookie: исправленная чиста: ' + s); }
 
   // cors

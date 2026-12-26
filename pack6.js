@@ -12,7 +12,7 @@
   var put = function (id, text, empty) { $('#' + id).textContent = text || empty || ''; $('[data-copy="' + id + '"]').disabled = !text; };
   var say = function (id, box, msg) { $('#' + id).textContent = msg || ''; if (box) box.setAttribute('aria-invalid', String(!!msg)); };
   var live = function (r, fn) { r.addEventListener('change', fn); r.addEventListener('input', fn); fn(); };
-  var date = function (ms) { return new Date(ms).toLocaleString(ru ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  var date = function (ms) { return new Date(ms).toLocaleString(ru ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }); };
   var U = ru ? ['д', 'ч', 'мин', 'с'] : ['d', 'h', 'min', 's'];
   /* 3725 → «1 ч 2 мин»: две старшие части */
   var span = function (s) { s = Math.abs(Math.round(s)); var p = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60], o = []; p.forEach(function (n, i) { if (n && o.length < 2) o.push(n + ' ' + U[i]); }); return o.join(' ') || '0 ' + U[3]; };
@@ -177,9 +177,9 @@
   /* ── Open Graph ── */
   var og = $('[data-ogx]');
   if (og) {
-    var gt = txt(og), F = { title: $('#og-t'), desc: $('#og-d'), url: $('#og-u'), img: $('#og-i') }, pic = null, more = {}, type = '', pv = $('[data-pv]', og), im = $('img', pv);
+    var gt = txt(og), F = { title: $('#og-t'), desc: $('#og-d'), url: $('#og-u'), img: $('#og-i') }, pic = null, more = {}, type = '', imgWas = '', pv = $('[data-pv]', og), im = $('img', pv);
     var draw = function () {
-      var q = { title: F.title.value.trim(), desc: F.desc.value.trim(), url: F.url.value.trim(), img: F.img.value.trim(), type: type, more: more }; if (pic) { q.w = pic.w; q.h = pic.h; q.kb = pic.kb; }
+      var q = { title: F.title.value.trim(), desc: F.desc.value.trim(), url: F.url.value.trim(), img: F.img.value.trim(), type: type, more: F.img.value.trim() === imgWas ? more : Object.keys(more).reduce(function (o, k) { if (!/^(og|twitter):image:/.test(k)) o[k] = more[k]; return o; }, {}) }; if (pic) { q.w = pic.w; q.h = pic.h; q.kb = pic.kb; }
       var r = P.og(q), net = val('ogn'), host = ''; try { host = new URL(q.url).hostname; } catch (e) { host = ''; /* адрес еще не дописан */ }
       pv.dataset.net = net; pv.dataset.shape = pic && pic.w < 1.3 * pic.h ? 'sq' : 'wide';
       $('[data-pt]', pv).textContent = q.title || gt.nt; $('[data-pd]', pv).textContent = q.desc; $('[data-ph]', pv).textContent = host || gt.nh;
@@ -193,8 +193,8 @@
       if (ev.target === file) return;
       if (ev.target === paste) {
         var m = P.meta(paste.value), any = Object.keys(m).length > 0; say('og-e2', paste, paste.value.trim() && !any ? gt.badv : ''); if (!any) return;
-        type = m['og:type'] || ''; more = {}; Object.keys(m).forEach(function (k) { if (/^(og|article|product|profile|book):|^twitter:(site|creator)$/.test(k) && !/^og:(type|title|description|url|image.*)$/.test(k)) more[k] = m[k]; });
-        F.title.value = m['og:title'] || m.title || ''; F.desc.value = m['og:description'] || m.description || ''; F.url.value = m['og:url'] || m.canonical || ''; F.img.value = m['og:image'] || '';
+        type = m['og:type'] || ''; more = {}; Object.keys(m).forEach(function (k) { if (/^(og|article|product|profile|book):|^twitter:(site|creator|card|image:alt)$/.test(k) && !/^og:(type|title|description|url|image(:(url|secure_url))?)$/.test(k)) more[k] = m[k]; });
+        F.title.value = m['og:title'] || m.title || ''; F.desc.value = m['og:description'] || m.description || ''; F.url.value = m['og:url'] || m.canonical || ''; F.img.value = imgWas = m['og:image'] || '';
       }
       draw();
     });
@@ -213,18 +213,18 @@
   if (jw) {
     var jt = txt(jw), jv = $('#jw-t'), jk = $('#jw-k'), run = 0;
     var bar = function (o) {
-      var d = el('div', 'jb6'), a = o.iat !== null ? o.iat : o.nbf; if (a === null || o.exp === null || o.exp <= a) return null;
+      var d = el('div', 'jb6'), a = o.iat !== null ? o.iat : o.nbf; if (o.state === 'wrong' || a === null || o.exp === null || o.exp <= a) return null;
       var m = el('meter'); m.min = 0; m.max = 100; m.value = Math.max(0, Math.min(100, (Date.now() / 1000 - a) / (o.exp - a) * 100)); m.setAttribute('aria-hidden', 'true');
       d.appendChild(m); var p = el('p'); p.appendChild(el('span', '', date(a * 1000))); p.appendChild(el('span', '', date(o.exp * 1000))); d.appendChild(p); return d;
     };
     var short = function (v) { var s = typeof v === 'string' ? v : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + '…' : s; };
+    var term = function (o, viz) { var h = fill(jt.state[o.state], { t: o.left === null ? '' : span(o.left) }), k = o.bad.length || o.state === 'dead' ? 'bad' : o.state === 'live' ? 'ok' : 'warn', b = bar(o); head(jw, h, k); viz.textContent = ''; if (b) viz.appendChild(b); return [h, k]; };
     var step = function () {
       var o = P.jwt(jv.value), my = ++run, ul = $('[data-l]', jw), viz = $('[data-viz]', jw), seg = $('[data-seg]', jw); viz.textContent = ''; seg.textContent = '';
       say('jw-e', jv, o.err ? jt.err[o.err] : '');
       if (o.err) { head(jw, ''); ul.textContent = ''; $('[data-sig]', jw).textContent = ''; put('jw-out', '', jt.wait); work.jwt = { err: jt.err[o.err] }; mirror(); return; }
       o.parts.forEach(function (x, i) { if (i) seg.appendChild(document.createTextNode('.')); seg.appendChild(el('span', 'jp6--' + i, x)); });
-      var h = fill(jt.state[o.state], { t: o.left === null ? '' : span(o.left) }), hard = o.bad.length > 0, k = hard || o.state === 'dead' ? 'bad' : o.state === 'live' ? 'ok' : 'warn';
-      head(jw, h, k); var b = bar(o); if (b) viz.appendChild(b);
+      var hk = term(o, viz), h = hk[0], k = hk[1], hard = o.bad.length > 0;
       rowsTo(ul, o.bad.map(function (x) { return ['bad', jt.n[x], fill(jt.c[x], { k: o.leak.join(', ') })]; }).concat(o.warn.map(function (x) { return ['warn', jt.n[x], jt.c[x]]; })).concat(o.bad.length || o.warn.length ? [] : [['ok', jt.okh, jt.okp]]));
       var js = JSON.stringify(o.h, null, 2) + '\n\n' + JSON.stringify(o.b, null, 2); put('jw-out', js);
       var claims = Object.keys(o.b).map(function (c) { var v = o.b[c]; return [c, /^(exp|iat|nbf|auth_time)$/.test(c) && typeof v === 'number' && Math.abs(v) < 1e11 ? date(v * 1000) : short(v)]; });
@@ -232,7 +232,7 @@
       mirror();
       P.jwtVerify(o, jk.value, $('[data-b64]', jw).checked).then(function (c) { if (my !== run) return; var s = $('[data-sig]', jw); s.textContent = jt.sig[c]; s.dataset.k = c === 'ok' ? 'ok' : c === 'nokey' ? '' : 'bad'; });
     };
-    live(jw, step); setInterval(function () { if (!document.hidden && document.activeElement !== jv && document.activeElement !== jk) { var lv = $$('[aria-live],[role="status"]', jw); lv.forEach(function (x) { x.dataset.was = x.getAttribute('aria-live') || ''; x.setAttribute('aria-live', 'off'); }); step(); setTimeout(function () { lv.forEach(function (x) { if (x.dataset.was) x.setAttribute('aria-live', x.dataset.was); else x.removeAttribute('aria-live'); }); }, 1000); } }, 30000);
+    live(jw, step); setInterval(function () { if (!document.hidden && document.activeElement !== jv && document.activeElement !== jk) { var lv = $$('[aria-live],[role="status"]', jw); lv.forEach(function (x) { x.dataset.was = x.getAttribute('aria-live') || ''; x.setAttribute('aria-live', 'off'); }); var o = P.jwt(jv.value); if (!o.err) term(o, $('[data-viz]', jw)); setTimeout(function () { lv.forEach(function (x) { if (x.dataset.was) x.setAttribute('aria-live', x.dataset.was); else x.removeAttribute('aria-live'); }); }, 1000); } }, 30000);
   }
 
   /* ── первый экран: ответ встает на место примера. Страница никуда не уходит, ввод в адрес не попадает ── */

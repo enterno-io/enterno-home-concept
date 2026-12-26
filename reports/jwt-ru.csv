@@ -11,7 +11,12 @@ aud;в порядке;shop;Указан получатель
 Обновляйте токен заранее;Средне;На этой неделе;нет внезапных выходов;"if (Date.now() / 1000 > session.exp - 60) {
   await refreshToken();
 }";Через час работы вход не слетает
-Проверьте подпись в коде;Средне;На этой неделе;поддельный токен не пройдет;"$claims = JWT::decode($token, new Key($publicKey, 'RS256'));
+Проверьте подпись в коде;Средне;На этой неделе;поддельный токен не пройдет;"try {
+    $claims = JWT::decode($token, new Key($secret, 'HS256'));
+} catch (\Throwable $e) {
+    http_response_code(401);
+    exit;
+}
 if ($claims->iss !== 'https://auth.example.ru' || $claims->aud !== 'shop') {
     http_response_code(401);
     exit;

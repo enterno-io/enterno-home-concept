@@ -11,7 +11,12 @@ Get a new token,High,Right away,access is back,Sign in to the app again or call 
 Renew the token ahead of time,Medium,This week,no sudden logouts,"if (Date.now() / 1000 > session.exp - 60) {
   await refreshToken();
 }",You stay signed in after an hour of work
-Verify the signature in code,Medium,This week,forged tokens fail,"$claims = JWT::decode($token, new Key($publicKey, 'RS256'));
+Verify the signature in code,Medium,This week,forged tokens fail,"try {
+    $claims = JWT::decode($token, new Key($secret, 'HS256'));
+} catch (\Throwable $e) {
+    http_response_code(401);
+    exit;
+}
 if ($claims->iss !== 'https://auth.example.com' || $claims->aud !== 'shop') {
     http_response_code(401);
     exit;

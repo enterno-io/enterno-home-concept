@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="pack5.css">
 <link rel="stylesheet" href="pack6.css">
 <link rel="stylesheet" href="fixes.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body data-acct="guest" data-view="landing" data-tool="dkim" data-mon="dns" data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 <svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
@@ -519,14 +520,20 @@ shred -u /root/mail.private
 3. Verify the result
 ls -l /etc/opendkim/keys/example.com/
 
-If something goes wrong: Delete the key folder: until signing is on, mail works as before.</pre><button class="btn btn--ghost btn--sm" type="button" data-copy="tk-2" data-done="Copied" data-fail="Select it and press Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy as a task</span></button></div></div></div></details></li></ol><h3 class="dpl__ph">This week</h3><ol class="dpl"><li class="dpl__s1" data-step><details><summary><span class="dsv dsv--h">High</span><h4>3. Turn signing on</h4><span class="dpl__g">mail is signed by your domain</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><div class="dpl__b"><div class="dpl__w"><p>Take the config for the three files from “Key and config”, format OpenDKIM.</p><dl class="fxs__m"><div><dt>Who does it</dt><dd>Server administrator</dd></div><div><dt>If something goes wrong</dt><dd>Remove smtpd_milters and non_smtpd_milters from main.cf and reload Postfix: mail goes out unsigned.</dd></div></dl></div><div><ol class="fxs"><li><p class="fxs__h">Connect to the server over SSH. Keep a second session open until you have verified the result.</p></li><li><p class="fxs__h">Run</p><div class="code"><pre id="dp-3" tabindex="0">opendkim-testkey -d example.com -s mail -vvv
+If something goes wrong: Delete the key folder: until signing is on, mail works as before.</pre><button class="btn btn--ghost btn--sm" type="button" data-copy="tk-2" data-done="Copied" data-fail="Select it and press Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy as a task</span></button></div></div></div></details></li></ol><h3 class="dpl__ph">This week</h3><ol class="dpl"><li class="dpl__s1" data-step><details><summary><span class="dsv dsv--h">High</span><h4>3. Turn signing on</h4><span class="dpl__g">mail is signed by your domain</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><div class="dpl__b"><div class="dpl__w"><p>Take the config for the three files from “Key and config”, format OpenDKIM. The commands below connect it to Postfix.</p><dl class="fxs__m"><div><dt>Who does it</dt><dd>Server administrator</dd></div><div><dt>If something goes wrong</dt><dd>Remove smtpd_milters and non_smtpd_milters from main.cf and reload Postfix: mail goes out unsigned.</dd></div></dl></div><div><ol class="fxs"><li><p class="fxs__h">Connect to the server over SSH. Keep a second session open until you have verified the result.</p></li><li><p class="fxs__h">Run</p><div class="code"><pre id="dp-3" tabindex="0">opendkim-testkey -d example.com -s mail -vvv
+postconf -e &#x27;milter_default_action = accept&#x27;
+postconf -e &#x27;smtpd_milters = inet:127.0.0.1:8891&#x27;
+postconf -e &#x27;non_smtpd_milters = $smtpd_milters&#x27;
 systemctl restart opendkim
 systemctl reload postfix</pre></div><button class="btn btn--ghost btn--sm" type="button" data-copy="dp-3" data-done="Copied" data-fail="Select it and press Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></li><li><p class="fxs__h">Verify the result</p><p class="dpl__c">A message to yourself shows dkim=pass header.d=example.com</p></li></ol><div class="fxs__f"><label class="fxs__d"><input type="checkbox" data-tick><span>Done</span></label><pre id="tk-3" hidden>Turn signing on
-Why: Take the config for the three files from “Key and config”, format OpenDKIM.
+Why: Take the config for the three files from “Key and config”, format OpenDKIM. The commands below connect it to Postfix.
 
 1. Connect to the server over SSH. Keep a second session open until you have verified the result.
 2. Run
 opendkim-testkey -d example.com -s mail -vvv
+postconf -e &#x27;milter_default_action = accept&#x27;
+postconf -e &#x27;smtpd_milters = inet:127.0.0.1:8891&#x27;
+postconf -e &#x27;non_smtpd_milters = $smtpd_milters&#x27;
 systemctl restart opendkim
 systemctl reload postfix
 3. Verify the result
@@ -651,5 +658,6 @@ non_smtpd_milters = $smtpd_milters</pre></div><button class="btn btn--ghost btn-
 <script src="pack6-core.js"></script>
 <script src="pack6.js"></script>
 <script src="fixes.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

@@ -24,4 +24,4 @@ Add Secure to the cart,Medium,This week,the cart never travels over HTTP,"setcoo
     'secure' => true,
     'samesite' => 'Lax',
 ]);",Items stay in the cart after a reload
-Turn on flag watching,Nice to have,This month,an email tells you a flag is gone,"Sign in, check example.com on this page and press “Watch for changes”.",The check is in your watch list
+Turn on flag watching,Nice to have,This month,an email tells you a flag is gone,Check example.com and press “Watch for changes”.,The check is in your watch list

@@ -123,3 +123,4 @@
   .cpt{margin-bottom:16px}.cpt .stw{gap:4px;padding:6px 10px}.cpt .stw__g{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none}
   .cpt .stw .stw__l{display:none}.cpt .stw .stw__b{flex:none}
 }
+@media (max-width:760px){[data-view="result"] .rh{margin-top:20px}}

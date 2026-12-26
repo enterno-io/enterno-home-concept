@@ -625,7 +625,7 @@ def main_html(key, lang):
     s['er_note'] = 'Сейчас продукт показывает короткую ошибку без подсказок.' if ru else 'Today the product shows a short error without hints.'
     subj = t.get('subj')
     if subj:  # домена нет: карточка говорит о расчете, а не о сайте
-        s |= {'subj': subj, 'wp_tl_h': ('История монитора', 'Monitor history')[i], 'again': ('Посчитать другое', 'Try another')[i],
+        s |= {'subj': subj, 'wp_tl_h': ('История монитора', 'Monitor history')[i], 'again': {'email-header': ('Разобрать другое письмо', 'Analyse another message'), 'jwt': ('Разобрать другой токен', 'Decode another token')}.get(key, ('Посчитать другое', 'Try another'))[i],
               'wp_note': ('Такой карточки в продукте пока нет.', 'The product has no such card yet.')[i]}
     name = e(subj or host)
     hero, rep, sig = R[key]
@@ -810,9 +810,10 @@ def page(key, lang):
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
         out = out.replace('</body>', '<script src="fixes.js"></script>\n</body>')
-        if '<select' in out:  # свой список вместо системного, как в кабинете
-            out = out.replace('</body>', '<script src="dd.js"></script>\n</body>').replace('</head>', '<link rel="stylesheet" href="dd.css">\n</head>')
         out = out.replace('<body ', f'<body data-acct="guest" data-view="landing" data-tool="{key}" data-mon="{d["mon"]}" ')
+    # элементы форм как в кабинете вместо системных
+    assert not re.search(r'class="[^"]*\buf-', out), 'приставка uf- занята под ui.js'
+    out = out.replace('</body>', '<script src="ui.js"></script>\n</body>').replace('</head>', '<link rel="stylesheet" href="ui.css">\n</head>')
     out = out.replace('href="index.html" hreflang', f'href="{key}.html" hreflang').replace('href="en.html" hreflang', f'href="{key}-en.html" hreflang')
     assert f'{key}.html" hreflang' in out and f'{key}-en.html" hreflang' in out
     assert 'ё' not in out and 'Ё' not in out and '@H' not in out and "('" not in main.split('<script')[0]
