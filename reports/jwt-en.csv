@@ -1,0 +1,18 @@
+﻿Check,Status,Found,What it means
+Expiry,failed,expired,"22 Dec 2026, 11:00 UTC"
+Signature,needs work,not checked,A key is needed
+alg,passed,HS256,The token is signed
+iss,passed,auth.example.com,The issuer is clear
+aud,passed,shop,The audience is set
+Sensitive data,passed,none,No passwords or cards inside
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Get a new token,High,Right away,access is back,Sign in to the app again or call your refresh endpoint. Paste the new token here and check its lifetime.,The first line says “Valid for another…” and the API returns 200
+Renew the token ahead of time,Medium,This week,no sudden logouts,"if (Date.now() / 1000 > session.exp - 60) {
+  await refreshToken();
+}",You stay signed in after an hour of work
+Verify the signature in code,Medium,This week,forged tokens fail,"$claims = JWT::decode($token, new Key($publicKey, 'RS256'));
+if ($claims->iss !== 'https://auth.example.com' || $claims->aud !== 'shop') {
+    http_response_code(401);
+    exit;
+}",A token with alg none and one with another aud both get 401

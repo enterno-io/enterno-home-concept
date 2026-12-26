@@ -20,7 +20,7 @@ import tool_seo_report as sr
 from tool_data import P
 
 OUT = build.D / 'reports'
-KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping', *tb.pack2.KEYS, *tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS]
+KEYS = ['seo-audit', 'ssl', 'health', 'security', 'dns', 'speed', 'whois', 'ping', *tb.pack2.KEYS, *tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS, *tb.pack6.KEYS]
 T = dict(
     rep=P('Полный отчет', 'Full report'), toc=P('Содержание', 'Contents'), sum=P('Сводка', 'Summary'), first=P('С чего начать', 'Where to start'),
     plan=P('План правок', 'Fix plan'), data=P('Что показала проверка', 'What the check found'), all=P('Все проверки', 'All checks'),
@@ -116,7 +116,7 @@ def build_one(key, i, pages):
     build.ICONS = list(dict.fromkeys(build.ICONS + ic))
     shell = build.shell(lang, '')
     sprite = ''.join(re.search(rf'<symbol id="i-{re.escape(n)}".*?</symbol>', shell, re.S)[0] for n in ic)
-    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in (*tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS) else []), *(['pack4'] if key in (*tb.pack4.KEYS, *tb.pack5.KEYS) else []), *(['pack5'] if key in tb.pack5.KEYS else []), 'fixes', 'report'))
+    css = ''.join(f'<link rel="stylesheet" href="../{c}.css">' for c in ('header', 'home', 'sslx', 'toolx', 'seox', 'deep', 'pack2', *(['pack3'] if key in (*tb.pack3.KEYS, *tb.pack4.KEYS, *tb.pack5.KEYS, *tb.pack6.KEYS) else []), *(['pack4'] if key in (*tb.pack4.KEYS, *tb.pack5.KEYS, *tb.pack6.KEYS) else []), *(['pack5'] if key in (*tb.pack5.KEYS, *tb.pack6.KEYS) else []), *(['pack6'] if key in tb.pack6.KEYS else []), 'fixes', 'report'))
     out = f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{e(title)}</title>{css}</head>
 <body class="rpt"><svg class="sprite-x" aria-hidden="true">{sprite}</svg><main class="hm sl tx tx--{key}">

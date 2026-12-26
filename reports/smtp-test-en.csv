@@ -1,0 +1,14 @@
+﻿Check,Status,Found,What it means
+Greeting,passed,220,The server answers on port 25
+Probe from a stranger,passed,554,Refused
+Probe with an empty sender,passed,554,Refused
+STARTTLS,passed,present,Encryption turns on
+Protocol,passed,TLS 1.3,A current version
+Certificate,passed,until 18 Feb 2027,The name matches
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Check the sending port,Medium,This week,apps and the site can send mail,openssl s_client -quiet -starttls smtp -connect smtp.example.com:587,After EHLO test the answer has an AUTH line
+Make sure the certificate renews,Medium,This week,encryption stays on,"certbot renew --dry-run
+postconf smtpd_tls_chain_files smtpd_tls_cert_file",The dry run has no errors
+Check the sending records,Nice to have,This month,less mail in spam,"dig +short TXT example.com | grep 'v=spf1'
+dig +short TXT _dmarc.example.com",Each command returns one line

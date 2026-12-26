@@ -1,0 +1,16 @@
+﻿Check,Status,Found,What it means
+Key length,passed,2048,The recommended length
+Signature,passed,rsa-sha256,rsa-sha1 is not allowed
+Record length,tip,410,Needs two parts
+Record in DNS,tip,yours to add,mail._domainkey.example.com
+Private key,tip,only with you,We do not keep it
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add the record to DNS,High,Right away,signatures can be verified,"Type TXT, name mail._domainkey, value is the whole v=DKIM1; k=rsa; p=… line. Copy it from the “Key and config” block.",dig +short TXT mail._domainkey.example.com
+Put the private key on the server,High,Right away,no one else can read the key,"install -d -m 750 -o opendkim -g opendkim /etc/opendkim/keys/example.com
+install -m 600 -o opendkim -g opendkim /root/mail.private /etc/opendkim/keys/example.com/mail.private
+shred -u /root/mail.private",ls -l /etc/opendkim/keys/example.com/
+Turn signing on,High,This week,mail is signed by your domain,"opendkim-testkey -d example.com -s mail -vvv
+systemctl restart opendkim
+systemctl reload postfix",A message to yourself shows dkim=pass header.d=example.com
+Add DMARC,Medium,This month,you see who sends mail as you,"_dmarc.example.com. IN TXT ""v=DMARC1; p=none; rua=mailto:dmarc@example.com""",dig +short TXT _dmarc.example.com

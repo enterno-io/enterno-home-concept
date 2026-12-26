@@ -1,0 +1,16 @@
+﻿Check,Status,Found,What it means
+Preflight,passed,204,The server answers OPTIONS
+Origin,passed,allowed,https://app.example.com
+POST method,passed,allowed,Listed in Allow-Methods
+Authorization,failed,not allowed,The browser stops here
+Another site,passed,refused,Customer data stays private
+Vary: Origin,passed,present,Caches keep sites apart
+Max-Age,tip,not set,The permission lasts 5 seconds
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Allow the Authorization header,High,Right away,the site gets its data again,"add_header Access-Control-Allow-Headers ""Authorization, Content-Type"" always;",The request works in the browser with no CORS error in the console
+Remember the permission for 2 hours,Medium,This week,one request faster,add_header Access-Control-Max-Age 7200 always;,In the Network tab OPTIONS no longer precedes every request
+Review the list of allowed sites,Nice to have,This month,other sites cannot read the data,"for o in https://app.example.com https://evil.example null; do
+  printf '%s -> ' ""$o""
+  curl -s -o /dev/null -D - -H ""Origin: $o"" https://api.example.com/v1/orders | grep -i '^access-control-allow-origin' || echo no
+done","Only your site is allowed, the rest say no"

@@ -1,0 +1,27 @@
+﻿Check,Status,Found,What it means
+PHPSESSID · HttpOnly,failed,missing,A script can read the login
+PHPSESSID · Secure,failed,missing,Also travels over HTTP
+PHPSESSID · SameSite,needs work,not set,"Chrome assumes Lax, others may not"
+remember_me,passed,all flags set,A good model
+promo_src,failed,dropped,SameSite=None without Secure
+cart · Secure,needs work,missing,HttpOnly is not needed
+Lifetimes,passed,up to 90 days,Under the 400-day limit
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Protect the login cookie,High,Right away,scripts cannot steal the login,"session.cookie_secure = 1
+session.cookie_httponly = 1
+session.cookie_samesite = ""Lax""
+session.use_strict_mode = 1","curl -sI https://example.com shows Secure, HttpOnly and SameSite=Lax on PHPSESSID"
+Fix or remove promo_src,Medium,This week,ad sources are counted,"setcookie('promo_src', $source, [
+    'expires' => time() + 7776000,
+    'path' => '/',
+    'secure' => true,
+    'samesite' => 'Lax',
+]);","The cookie appears in the browser: F12, Application, Cookies"
+Add Secure to the cart,Medium,This week,the cart never travels over HTTP,"setcookie('cart', $cartId, [
+    'expires' => time() + 2592000,
+    'path' => '/',
+    'secure' => true,
+    'samesite' => 'Lax',
+]);",Items stay in the cart after a reload
+Turn on flag watching,Nice to have,This month,an email tells you a flag is gone,"Sign in, check example.com on this page and press “Watch for changes”.",The check is in your watch list

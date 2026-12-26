@@ -1,0 +1,17 @@
+﻿Check,Status,Found,What it means
+link · theme.css,failed,blocked,The page has no styling
+script · callback.js,failed,blocked,Call-back requests are lost
+iframe · map,failed,blocked,A blank space
+Forms,passed,HTTPS,Data travels encrypted
+Images,needs work,4 over HTTP,The browser tries HTTPS itself
+sale.png,failed,no HTTPS version,Visitors do not see it
+Links to http://,tip,12,Not mixed content
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Give the page its styling back,High,Right away,the site looks normal again,"<link rel=""stylesheet"" href=""https://example.com/css/theme.css"">",The page is styled and the console no longer mentions theme.css
+Replace the map and call-back code,High,Right away,call-back requests arrive,Service account → “Code for your site”. Replace the whole old snippet. The new address starts with https://,The map shows and the call button responds
+Replace image addresses,Medium,This week,no gaps on the page,"for f in banner.jpg logo-old.png team.jpg sale.png; do
+  printf '%s ' ""$f""
+  curl -s -o /dev/null -w '%{http_code}\n' ""https://img.example.com/$f""
+done",Every image returns 200. Re-upload any that does not
+Close the matter with a rule,Nice to have,This month,old addresses no longer break pages,"add_header Content-Security-Policy ""upgrade-insecure-requests"" always;",curl -sI https://example.com shows content-security-policy

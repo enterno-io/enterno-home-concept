@@ -4,7 +4,7 @@
   var body = document.body;
   var ACCT = ['guest', 'free', 'paid'], VIEW = ['landing', 'progress', 'result', 'error'];
   var planBtn = document.querySelector('.stw [data-st="plan"]');
-  var input = document.getElementById('chk-url');
+  var input = document.getElementById('chk-url') || document.querySelector('form[data-own="dkim"] #own-in');
   /* data-tool и data-mon — какой инструмент на странице; без них это /ssl */
   var tool = body.getAttribute('data-tool') || 'ssl', mon = body.getAttribute('data-mon') || tool;
   var host = (document.documentElement.lang === 'ru') ? 'example.ru' : 'example.com';

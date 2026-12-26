@@ -95,6 +95,8 @@ STEPS = {
     'api-latency': 'diag pc html',
     'cron-tester': 'sh sh diag plan',
     'har': 'web diag text',
+    'cookie': 'php html html own', 'cors': 'nginx nginx pc', 'mixed-content': 'html panel pc nginx', 'email-header': 'panel svc plan',
+    'smtp-test': 'pc diag pc', 'dkim': 'dns sh sh dns', 'og-preview': 'html web web', 'jwt': 'web html html',
 }
 STEPS = {k: v.split() for k, v in STEPS.items()}
 # поправки к отдельным шагам, где общего вида мало: where, apply, cmd, who, undo — вместо общих; ins — заголовок пункта с кодом;
@@ -183,6 +185,17 @@ FIX = {
     ('abuse', 3): dict(where=P('Откройте https://www.abuseipdb.com/check/203.0.113.10 и нажмите Takedown Request.', 'Open https://www.abuseipdb.com/check/203.0.113.10 and click Takedown Request.'), ins=P('Отправьте текст, дополнив его: что нашли и когда исправили', 'Send this text and add what you found and when you fixed it')),
     ('ttl-calc', 1): dict(ins=P('Поменяйте в SOA последнее число и увеличьте номер зоны. Многие панели ведут SOA сами: тогда напишите в поддержку', 'Change the last SOA number and raise the serial. Many panels manage SOA themselves: then ask support')),
     ('ttl-calc', 3): dict(where=P('Через сутки после переезда откройте панель DNS.', 'A day after the move open the DNS panel.')),
+    ('cookie', 1): dict(where=P('Откройте код, который ставит эту cookie. Поиск по setcookie или по ее имени.', 'Open the code that sets this cookie. Search for setcookie or the cookie name.')),
+    ('cookie', 2): dict(where=P('Откройте код, который ставит эту cookie. Поиск по setcookie или по ее имени.', 'Open the code that sets this cookie. Search for setcookie or the cookie name.')),
+    ('cors', 0): dict(ins=P('Замените строку Access-Control-Allow-Headers в том же location, где остальные заголовки CORS', 'Replace the Access-Control-Allow-Headers line in the location that holds the other CORS headers')),
+    ('cors', 1): dict(ins=P('Добавьте в тот же location, рядом с остальными заголовками CORS', 'Add this to the same location, next to the other CORS headers')),
+    ('mixed-content', 0): dict(ins=P('Найдите строку с theme.css и замените ее', 'Find the line with theme.css and replace it')),
+    ('mixed-content', 1): dict(apply=P('Вставьте новый код в шаблон сайта вместо старого и сбросьте кеш', 'Paste the new code into the site template instead of the old one and clear the cache')),
+    ('mixed-content', 3): dict(undo=P('Удалите строку и перезагрузите nginx: браузер снова возьмет адреса как есть.', 'Delete the line and reload nginx: the browser goes back to the addresses as written.')),
+    ('dkim', 1): dict(undo=P('Удалите папку с ключом: пока подпись не включена, почта работает как раньше.', 'Delete the key folder: until signing is on, mail works as before.')),
+    ('dkim', 2): dict(undo=P('Уберите строки smtpd_milters и non_smtpd_milters из main.cf и перезагрузите Postfix: письма пойдут без подписи.', 'Remove smtpd_milters and non_smtpd_milters from main.cf and reload Postfix: mail goes out unsigned.')),
+    ('jwt', 1): dict(where=P('Откройте код сайта, который отправляет запросы к API.', 'Open the site code that calls the API.'), apply=P('Выложите код', 'Deploy the code')),
+    ('jwt', 2): dict(where=P('Откройте код API, который принимает токен.', 'Open the API code that accepts the token.'), apply=P('Проверьте вход на копии сайта, затем выложите', 'Test sign-in on a staging copy, then deploy')),
     ('csp', 0): dict(ins=P('Добавьте строку рядом с нынешней Content-Security-Policy. Прежнюю не трогайте', 'Add this line next to the current Content-Security-Policy. Leave the old one alone'), undo=P('Удалите новую строку. Режим наблюдения ничего не блокирует, посетители разницы не увидят.', 'Delete the new line. Report mode blocks nothing, visitors see no difference.')),
     ('csp', 1): dict(ins=P('Найдите строку Content-Security-Policy и допишите это перед закрывающей кавычкой', 'Find the Content-Security-Policy line and add this before the closing quote')),
     ('csp', 2): dict(ins=P('Добавьте в начало шаблона, до любого вывода. Наблюдающую строку из nginx уберите: ее заменит эта', 'Add this at the top of the template, before any output. Remove the report-only line from nginx: this one replaces it')),
@@ -286,7 +299,7 @@ MK = dict(http=P('Монитор доступности @H создадим ср
           domain=P('Напоминания о сроке @H включим сразу', 'We turn on expiry reminders for @H right away'), port=P('Монитор порта создадим сразу, номер порта укажите в нем сами', 'We set up a port monitor right away, you set the port number'))
 MK_OWN = {'': P('Монитор сайта: адрес укажете в кабинете', 'A site monitor: you enter the address in your account'), 'cron-tester': P('Heartbeat-монитор для задачи добавите в кабинете', 'Add a heartbeat monitor for the job in your account'),
           'ip-calc': P('Монитор пинга: внешний адрес укажете в кабинете', 'A ping monitor: you enter the public address in your account')}
-MTYPE = dict(ssl='ssl', abuse='dns', screenshot='visual', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'ttl-calc': 'dns_change', 'mx-lookup': 'dns', 'email-check': 'dns', 'port-scanner': 'port', 'api-latency': 'api'})
+MTYPE = dict(ssl='ssl', abuse='dns', screenshot='visual', whois='domain', ping='ping', traceroute='ping', ip='ping', dns='dns_change', propagation='dns', spam='dns', **{'ttl-calc': 'dns_change', 'mx-lookup': 'dns', 'email-check': 'dns', 'smtp-test': 'dns', 'dkim': 'dns', 'port-scanner': 'port', 'api-latency': 'api'})
 # страницы, где обещание блока #mon включают в кабинете отдельно: здесь это сказано прямо
 OF = {
     'health': (None, P('Обычно это случается после релиза или смены хостинга. Включите в кабинете слежение за оценкой, и мы назовем категорию, которая просела.', 'It usually happens after a release or a hosting change. Turn on grade watching in your account and we name the category that dropped.'), None),

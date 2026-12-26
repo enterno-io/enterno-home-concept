@@ -1,0 +1,12 @@
+﻿Check,Status,Found,What it means
+SPF,needs work,passed for another domain,mailer.example.net
+DKIM,needs work,passed for another domain,mailer.example.net
+DMARC,failed,failed,Domains do not match From
+Reply-To,passed,example.com,Replies go to the same domain
+Time on the way,needs work,4 min 17 s,Almost all in the mailing queue
+Encryption,passed,TLS,Encrypted between servers
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Sign mail with your own domain,High,Right away,less mail goes to spam,"Mailing service account → Domains or Authentication. Add example.com, copy the DKIM records and enter them in your DNS panel.",A new message shows dkim=pass header.d=example.com
+Ask for your own return path,Medium,This week,two confirmations instead of one,Hello! Please set the Return-Path to a subdomain of example.com. Which DNS record should we add?,Return-Path shows a subdomain of example.com
+Check your other mail sources,Medium,This month,you can tighten the DMARC policy,"Make a list: service, owner, DKIM and DMARC marks. Analyse one message from each on this page.",Every source passes DMARC

@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+og:title,passed,New windows in 7 days,Fits in full
+og:description,passed,present,Short and useful
+og:url,passed,https://example.com/,The main address
+twitter:card,tip,missing,X picks the type itself
+og:image,failed,missing,The card has no image
+Schema.org image,tip,no markup,Nothing to compare
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add an image,High,Right away,the link stands out in a chat,"<meta property=""og:image"" content=""https://example.com/og/cover.jpg"">
+<meta property=""og:image:width"" content=""1200"">
+<meta property=""og:image:height"" content=""630"">
+<meta name=""twitter:card"" content=""summary_large_image"">",The check on this page shows the image
+Refresh the card on networks,Medium,Right away,the old card is gone,Send the link to @WebpageBot in Telegram. For Facebook open Sharing Debugger and press Scrape Again.,A new message shows the card with the image
+Check products and articles,Medium,This week,every link sells its own page,"Open one page of each kind: product, article, category. Each needs its own title and image.",The cards differ

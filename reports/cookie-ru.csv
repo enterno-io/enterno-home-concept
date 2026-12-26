@@ -1,0 +1,27 @@
+﻿Проверка;Статус;Нашли;Что это значит
+PHPSESSID · HttpOnly;ошибка;нет;Скрипт прочитает вход
+PHPSESSID · Secure;ошибка;нет;Уйдет и по HTTP
+PHPSESSID · SameSite;замечание;не указан;Chrome возьмет Lax, другие могут иначе
+remember_me;в порядке;все флаги есть;Хороший образец
+promo_src;ошибка;браузер отбросит;SameSite=None без Secure
+cart · Secure;замечание;нет;HttpOnly не нужен
+Срок cookie;в порядке;до 90 дней;Меньше предела в 400 дней
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Защитите cookie входа;Важно;Сразу;вход не украсть скриптом;"session.cookie_secure = 1
+session.cookie_httponly = 1
+session.cookie_samesite = ""Lax""
+session.use_strict_mode = 1";curl -sI https://example.ru показывает Secure, HttpOnly и SameSite=Lax у PHPSESSID
+Исправьте или удалите promo_src;Средне;На этой неделе;реклама считается верно;"setcookie('promo_src', $source, [
+    'expires' => time() + 7776000,
+    'path' => '/',
+    'secure' => true,
+    'samesite' => 'Lax',
+]);";Cookie видна в браузере: F12, «Приложение», «Файлы cookie»
+Добавьте Secure корзине;Средне;На этой неделе;корзина не уходит по HTTP;"setcookie('cart', $cartId, [
+    'expires' => time() + 2592000,
+    'path' => '/',
+    'secure' => true,
+    'samesite' => 'Lax',
+]);";Товар остается в корзине после обновления страницы
+Включите слежение за флагами;Желательно;В течение месяца;узнаете о потере флага из письма;Войдите в аккаунт, проверьте example.ru на этой странице и нажмите «Следить за изменениями».;Проверка появилась в списке слежения

@@ -1,0 +1,16 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Длина ключа;в порядке;2048;Рекомендуемая
+Подпись;в порядке;rsa-sha256;rsa-sha1 запрещен
+Длина записи;совет;410;Нужны две части
+Запись в DNS;совет;добавите вы;mail._domainkey.example.ru
+Закрытый ключ;совет;только у вас;Мы его не храним
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Добавьте запись в DNS;Важно;Сразу;подпись можно проверить;"Тип TXT, имя mail._domainkey, значение — строка v=DKIM1; k=rsa; p=… целиком. Скопируйте ее из блока «Ключ и настройка».";dig +short TXT mail._domainkey.example.ru
+Положите закрытый ключ на сервер;Важно;Сразу;ключ не прочитает чужой;"install -d -m 750 -o opendkim -g opendkim /etc/opendkim/keys/example.ru
+install -m 600 -o opendkim -g opendkim /root/mail.private /etc/opendkim/keys/example.ru/mail.private
+shred -u /root/mail.private";ls -l /etc/opendkim/keys/example.ru/
+Включите подпись;Важно;На этой неделе;письма подписаны вашим доменом;"opendkim-testkey -d example.ru -s mail -vvv
+systemctl restart opendkim
+systemctl reload postfix";В письме себе есть dkim=pass header.d=example.ru
+Добавьте DMARC;Средне;В течение месяца;видно, кто шлет почту от вас;"_dmarc.example.ru. IN TXT ""v=DMARC1; p=none; rua=mailto:dmarc@example.ru""";dig +short TXT _dmarc.example.ru

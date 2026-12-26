@@ -2,7 +2,7 @@
 // node tests/fixes-blocks.js http://127.0.0.1:8831 [страницы через запятую]
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8831';
-const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect uptime-calc password-generator protocol-test ip-calc schema-checker api-latency cron-tester har'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
+const PAGES = 'ssl health security dns speed whois ping seo-audit rkn malware broken-links redirects propagation port-scanner email-check spam ip subdomain-enum http-status mx-lookup traceroute cms robots-checker ai-check keywords reverse-ip abuse ttl-calc csp asn screenshot tech-detect uptime-calc password-generator protocol-test ip-calc schema-checker api-latency cron-tester har cookie cors mixed-content email-header smtp-test dkim og-preview jwt'.split(' ').filter(k => !process.argv[3] || process.argv[3].split(',').includes(k));
 let ok = 0; const bad = [];
 const t = (n, v) => { v ? ok++ : bad.push(n); };
 (async () => {
@@ -21,7 +21,7 @@ const t = (n, v) => { v ? ok++ : bad.push(n); };
       return {
         tl, rows, anchors: tl.every(x => document.querySelector(x[1])), steps: ol.length,
         numbered: ol.every(o => o.children.length >= 2 && getComputedStyle(o.firstElementChild).paddingLeft !== '0px' && getComputedStyle(o).gridTemplateColumns.split(' ').length <= 1),
-        meta: q('dl.fxs__m').length, offer: vis(document.querySelector('#offer')), reg: q('#offer a.btn').every(a => new URL(a.href).searchParams.get('m') === (document.querySelector('form[data-own]') ? null : 'https://' + document.querySelector('.rh__host').textContent.trim().split(/[\/:]/)[0])),
+        meta: q('dl.fxs__m').length, offer: vis(document.querySelector('#offer')), reg: q('#offer a.btn').every(a => new URL(a.href).searchParams.get('m') === (document.querySelector('form[data-own]:not([data-own="dkim"])') ? null : 'https://' + document.querySelector('.rh__host').textContent.trim().split(/[\/:]/)[0])),
         lock: q('.unl').every(u => /\/register/.test(u.querySelector('a').href)), dup: q('[id]').map(e => e.id).filter((x, i, a) => a.indexOf(x) !== i),
       };
     });
