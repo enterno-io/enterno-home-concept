@@ -426,7 +426,7 @@
     </div>
     <div class="frame sx" role="group" aria-label="Пример отчета для example.ru">
       <div class="frame__bar"><span class="url sx__host"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-globe"></use></svg>example.ru</span><span class="tag">Пример</span></div>
-      <div class="sx__top"><p class="gr gr--ok"><span class="gr__l">RSA</span><span class="gr__s">2048</span></p><div><p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>Пара ключей готова</p><p class="sx__by">Открытую часть — в DNS, закрытую — только на сервер</p></div></div>
+      <div class="sx__top"><p class="gr gr--ok gr--w3"><span class="gr__l">RSA</span><span class="gr__s">2048</span></p><div><p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>Пара ключей готова</p><p class="sx__by">Открытую часть — в DNS, закрытую — только на сервер</p></div></div>
       <div class="sx__v"><ul class="ky6"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-key-round"></use></svg><div><small>На сервере</small><code>mail.private</code><span>подписывает письма</span></div></li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-globe"></use></svg><div><small>В DNS</small><code>mail._domainkey.example.ru</code><span>проверяет подпись</span></div></li></ul><div class="code p4c"><pre tabindex="0">v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIB…IDAQAB</pre></div></div>
       <a class="sx__more" href="#report">Весь отчет<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
     </div>
@@ -473,11 +473,11 @@
   <section class="sec v-res rh" aria-label="Результат проверки">
     <div class="frame rh__card rh--up">
       <div class="rh__top">
-        <p class="gr gr--ok"><span class="gr__l">RSA</span><span class="gr__s">2048</span></p>
+        <p class="gr gr--ok gr--w3"><span class="gr__l">RSA</span><span class="gr__s">2048</span></p>
         <div>
           <p class="rh__host"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-globe"></use></svg>example.ru</p>
           <p class="sx__st"><span class="dot dot--up" aria-hidden="true"></span>Пара ключей готова</p>
-          <p class="sx__by">Пара ключей готова. Проверено 25.12.2026 в 14:32</p>
+          <p class="sx__by">Открытую часть — в DNS, закрытую — только на сервер. Проверено 25.12.2026 в 14:32</p>
         </div>
       </div>
       <ul class="tly" aria-label="Итоги проверок"><li class="tly__i tly__i--zero"><a href="#all" data-dck-go="iss"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-x"></use></svg><b>0</b><span>Исправить</span></a></li><li class="tly__i tly__i--info"><a href="#all" data-dck-go="info"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lightbulb"></use></svg><b>3</b><span>Советы</span></a></li><li class="tly__i tly__i--ok"><a href="#all" data-dck-go="ok"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-circle-check"></use></svg><b>2</b><span>В порядке</span></a></li></ul>
@@ -488,7 +488,7 @@
         <ul class="rh__acts">
           <li><button type="button" class="btn btn--ghost btn--sm" data-copy="rh-link" data-done="Скопировано" data-fail="Выделите и нажмите Ctrl+C"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Скопировать ссылку</span></button></li>
           <li class="a-paid"><a class="btn btn--primary btn--sm" href="reports/dkim-ru.pdf" download="enterno-dkim-example.ru.pdf"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-download"></use></svg><span>Выгрузить полный отчет</span></a></li><li class="a-nopaid"><a class="btn btn--ghost btn--sm" href="#export"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"></use></svg><span>Полный отчет в PDF</span></a></li>
-          <li><a class="btn btn--ghost btn--sm" href="#check" data-again><svg class="ico ico--sm" aria-hidden="true"><use href="#i-refresh-cw"></use></svg><span>Проверить другой адрес</span></a></li>
+          <li><a class="btn btn--ghost btn--sm" href="#check" data-again><svg class="ico ico--sm" aria-hidden="true"><use href="#i-refresh-cw"></use></svg><span>Создать ключ для другого домена</span></a></li>
         </ul>
       </div>
     </div>

@@ -97,7 +97,11 @@
 @media (max-width:600px){
   .sl .rh__top .sx__st{font-size:1.3125rem}
   .tly{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tly a{padding:8px 12px}
+  .tly a{gap:7px;height:100%;padding:8px 9px}
+  .tly b{font-size:1.3125rem}
+  .tly span{font-size:.8125rem}
+  .rp .gr--sm{width:48px;height:48px;border-radius:12px}
+  .tly>li:last-child:nth-child(odd){grid-column:1/-1}
   .fxs>li{padding-left:36px}
   .fxs .btn,.fxs__f .btn{min-height:44px}
   .ofr{padding:20px 16px}
@@ -124,3 +128,24 @@
   .cpt .stw .stw__l{display:none}.cpt .stw .stw__b{flex:none}
 }
 @media (max-width:760px){[data-view="result"] .rh{margin-top:20px}}
+
+/* повторная проверка 26.12: пустоты и край списка проверок на телефоне */
+.gr--w3 .gr__l{font-size:2.25rem}
+.tcalc>.ogx__t{grid-column:1/-1}
+.cmp td::before{flex:none;max-width:48%}
+@media (min-width:961px){
+  .tx .rp .rp__side>.frame:last-child:has(>:is(.hos,.kwb)){display:flex;flex-direction:column}
+  .tx .rp .rp__side>.frame:last-child>:is(.hos,.kwb){flex-grow:1;align-content:space-between}
+  .tx.tx--ai-check .rp .rp__side>.frame:last-child>.cks{flex-grow:1;align-content:space-between}
+  .tx:is(.tx--csp,.tx--ai-check) .p2q>.tfs{flex-grow:1;display:flex;flex-direction:column}
+  .tx:is(.tx--csp,.tx--ai-check) .p2q>.tfs .tks{flex-grow:1;display:grid}
+  .tx:is(.tx--csp,.tx--ai-check) .p2q>.tfs .tks>li{display:grid;align-items:center}
+}
+@media (max-width:600px){
+  .gr--w3 .gr__l{font-size:1.75rem}
+  .hm .dt tr{margin:0;border:0;border-radius:0;background:none}
+  .hm .dt tr+tr{border-top:1px solid var(--border)}
+  .hm .dt tbody td{padding-left:28px}
+  .tx.tx--dns .rp__side>.zn tbody tr:nth-child(n)>th{padding-left:0}
+  .sl .rh .bt{padding-bottom:12px}
+}

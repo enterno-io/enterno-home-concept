@@ -64,7 +64,7 @@ def tone(got, mx):
 
 def tile(t, small=False):
     v, sub, k = t
-    return f'<p class="gr gr--{k}{" gr--num" if v[0].isdigit() else ""}"><span class="gr__l">{e(v)}</span><span class="gr__s">{e(sub)}</span></p>'
+    return f'<p class="gr gr--{k}{" gr--num" if v[0].isdigit() else ""}{" gr--w3" if len(v) == 3 else ""}"><span class="gr__l">{e(v)}</span><span class="gr__s">{e(sub)}</span></p>'
 
 
 def tiles(t):
@@ -592,6 +592,16 @@ def opts_html(t):
     return f'<div class="opts opts--{len(t["opt"])}">{out}</div>'
 
 
+# подпись кнопки «начать заново» там, где проверяют не адрес
+AGAIN = {
+    'email-header': ('Разобрать другое письмо', 'Analyse another message'),
+    'jwt': ('Разобрать другой токен', 'Decode another token'),
+    'dkim': ('Создать ключ для другого домена', 'Create a key for another domain'),
+    'har': ('Открыть другой файл', 'Open another file'),
+    'password-generator': ('Создать другой пароль', 'Create another password'),
+}
+
+
 def main_html(key, lang):
     i = 0 if lang == 'ru' else 1
     ru, host = lang == 'ru', 'example.ru' if lang == 'ru' else 'example.com'
@@ -619,14 +629,18 @@ def main_html(key, lang):
     if not ru:
         s['w_hint'] = tm.WATCH_HINT_EN
     s.update(t['s'])
+    if s['rh_left'] == t['st']:  # заголовок итога строкой ниже не повторяем: там пояснение с первого экрана
+        s['rh_left'] = t['by']
     s['copy'], s['L'] = tt['copy'], link
     s['watch_prop'] = key != 'ping'  # форма «Следить» без регистрации в продукте есть только на /ssl и /ping
     s['wp_note'] = 'Такой карточки в продукте пока нет: он не знает, что домен уже под мониторингом.' if ru else 'The product has no such card yet: it does not know the domain is already monitored.'
     s['er_note'] = 'Сейчас продукт показывает короткую ошибку без подсказок.' if ru else 'Today the product shows a short error without hints.'
     subj = t.get('subj')
     if subj:  # домена нет: карточка говорит о расчете, а не о сайте
-        s |= {'subj': subj, 'wp_tl_h': ('История монитора', 'Monitor history')[i], 'again': {'email-header': ('Разобрать другое письмо', 'Analyse another message'), 'jwt': ('Разобрать другой токен', 'Decode another token')}.get(key, ('Посчитать другое', 'Try another'))[i],
+        s |= {'subj': subj, 'wp_tl_h': ('История монитора', 'Monitor history')[i], 'again': ('Посчитать другое', 'Try another')[i],
               'wp_note': ('Такой карточки в продукте пока нет.', 'The product has no such card yet.')[i]}
+    if key in AGAIN:
+        s['again'] = AGAIN[key][i]
     name = e(subj or host)
     hero, rep, sig = R[key]
     crumbs = ''.join(f'<li><a href="{L(u)}">{e(n)}</a></li>' for n, u in tt['crumbs']) + f'<li aria-current="page">{e(t["crumb"])}</li>'

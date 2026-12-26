@@ -174,9 +174,9 @@ def sig_og(t, s):
     pv = f'''<div class="cd6 cd6--live" data-pv data-net="chat"><div class="cd6__t"><small data-ph></small><b data-pt></b><span data-pd></span></div><div class="cd6__p"><img alt="" hidden><p class="cd6__n" data-np>{sm("camera")}<span>{e(c["np"])}</span></p></div></div>'''
     q = field('og-t', c['t'], c['tv'], 'text', 'maxlength="300"') + field('og-d', c['d'], c['dv'], 'text', 'maxlength="500"') + field('og-u', c['u'], h, 'text', 'inputmode="url"') + field('og-i', c['i'], h + 'og/cover.jpg', 'text', 'inputmode="url"') + \
         f'<p class="tin"><label for="og-f">{e(c["f"])}</label><input id="og-f" type="file" accept="image/*" aria-describedby="og-e"></p>' + err('og-e') + how(c) + area('og-v', c['v'], '', 3, f' placeholder="{e(c["vph"])}" aria-describedby="og-e2"', 2000000) + err('og-e2')
-    lead = seg('ogn', c['net'], c['ns']) + pv + RES(c['res']) + '<h3 class="rp__h">' + e(c['out_h']) + '</h3>'
-    box = out_box(dict(c, out_h=c['net']), 'og-out', s, lead)
-    return block('ogx', c, q, box.replace(f'<h3 class="rp__h">{e(c["net"])}</h3>', '', 1))
+    # теги во всю ширину под парой карточек: в правой колонке они растягивали ее вдвое выше формы
+    view = f'<div class="frame p2o">{seg("ogn", c["net"], c["ns"])}{pv}{RES(c["res"])}</div>'
+    return block('ogx', c, q, view + out_box(c, 'og-out', s).replace('class="frame p2o"', 'class="frame p2o ogx__t"', 1))
 
 
 def sig_jw(t, s):
