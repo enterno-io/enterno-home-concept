@@ -877,4 +877,5 @@ EN-версия — после согласования RU.
 - `pack10-core.js` — расчеты без страницы: подбор тарифа, время до тревоги, смена тарифа, проверка вида адреса Slack.
 - Лимит команды включает владельца: один коллега требует двух мест.
 - Состояния: `?acct=guest|free|trial|paid`, `?per=y`; `upgrade?from=free|trial|starter|pro&to=…`; `payment?state=paid|pending|failed|none|unknown|signed_out`.
-- Сборка: `python3 pack10.py`. Проверки: `node tests/pack10-core.js`, `node tests/pack10.js 1440,390` (сервер поднимает сам).
+- Разметка: крошки на пяти страницах, цены на `pricing` и `monitoring`; `upgrade` и `payment` в поиске не нужны.
+- Сборка: `python3 pack10.py`. Проверки: `node tests/pack10-core.js`, `node tests/pack10-seo.js`, `node tests/pack10.js 1440,390` (сервер поднимает сам).
