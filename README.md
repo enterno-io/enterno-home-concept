@@ -911,3 +911,12 @@ EN-версия — после согласования RU.
 - Общие части в `pack12.py` и `pack12.js`: после правок пересобрать пакеты 12 и 13.
 - Состояния: `?acct=guest|free|trial|paid`.
 - Сборка: `python3 pack13.py`. Проверки: `node tests/pack13-core.js`, `node tests/pack13-seo.js`, `node tests/pack13.js 1440,768,390,360`.
+
+## Четырнадцатый пакет: статьи, рецепты, глоссарий и ошибки (27.12.2026)
+
+`articles`, `article`, `cookbook`, `cookbook-recipe`, `glossary`, `glossary-term`, `ssl-errors`, `ssl-error`: RU и `-en`. Каталог и одна страница-образец каждого вида.
+
+- `pack14.py`: тексты и сборка, `pack14_data.py`: 100 рецептов, 134 термина, 95 ошибок. `pack14-core.js`: разбор вывода openssl, код рецепта, расчет TTL, поиск. `pack14.js`: формы, `pack14.css`, обложки в `img14/`.
+- Все считается в браузере, страницы ничего не отправляют. Поиск каталога принимает `?q=`.
+- `tests/urls14.json`: адреса справочников, с ними сверяются ссылки.
+- Сборка: `python3 pack14.py`. Проверки: `node tests/pack14-core.js` (нужен python3), `node tests/pack14-seo.js`, `node tests/pack14.js 1440,768,390,360`.

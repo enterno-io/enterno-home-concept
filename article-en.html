@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chrome P-256 CA Distrust: Check Your Certificate Chain</title>
+<meta name="description" content="From March 15, 2027 Chrome rejects sites with a P-256 CA key in the chain. Paste your openssl output, see if your site is affected and what to do.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enterno.io">
+<meta property="og:title" content="Chrome P-256 CA Distrust: Check Your Certificate Chain">
+<meta property="og:description" content="From March 15, 2027 Chrome rejects sites with a P-256 CA key in the chain. Paste your openssl output, see if your site is affected and what to do.">
+<meta property="og:url" content="https://enterno.io/en/articles/chrome-p256-ca-transition">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="sslx.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="pack10.css">
+<link rel="stylesheet" href="pack11.css">
+<link rel="stylesheet" href="pack12.css">
+<link rel="stylesheet" href="pack14.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://enterno.io/en/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://enterno.io/en/articles"}, {"@type": "ListItem", "position": 3, "name": "Chrome and P-256", "item": "https://enterno.io/en/articles/chrome-p256-ca-transition"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Chrome P-256 CA Distrust: Check Your Certificate Chain", "description": "From March 15, 2027 Chrome rejects sites with a P-256 CA key in the chain. Paste your openssl output, see if your site is affected and what to do.", "datePublished": "2026-12-16", "author": {"@type": "Person", "name": "Igor Verentsov"}, "publisher": {"@type": "Organization", "name": "Enterno.io", "url": "https://enterno.io"}, "mainEntityOfPage": "https://enterno.io/en/articles/chrome-p256-ca-transition", "inLanguage": "en"}</script>
+</head>
+<body data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
+<svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
+    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
+  </symbol><symbol id="i-alert-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+  </symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+    <path d="M12 9v4"/><path d="M12 17h.01"/>
+  </symbol><symbol id="i-arrow-left-right" viewBox="0 0 24 24">
+    <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/>
+    <path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+  </symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol><symbol id="i-arrow-right-from-line" viewBox="0 0 24 24">
+    <path d="M3 5v14"/><path d="M21 12H7"/><path d="m15 18 6-6-6-6"/>
+  </symbol><symbol id="i-ban" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/>
+  </symbol><symbol id="i-bar-chart-2" viewBox="0 0 24 24">
+    <path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>
+  </symbol><symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
+    <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
+  </symbol><symbol id="i-book-open" viewBox="0 0 24 24">
+    <path d="M12 7v14"/>
+    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+  </symbol><symbol id="i-bot" viewBox="0 0 24 24">
+    <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/>
+    <path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+  </symbol><symbol id="i-braces" viewBox="0 0 24 24">
+    <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/>
+    <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>
+  </symbol><symbol id="i-building-2" viewBox="0 0 24 24">
+    <path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/>
+    <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/>
+    <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+  </symbol><symbol id="i-calculator" viewBox="0 0 24 24">
+    <rect width="16" height="20" x="4" y="2" rx="2"/>
+    <line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/>
+    <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+    <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+  </symbol><symbol id="i-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="2"/>
+    <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+    <line x1="3" y1="10" x2="21" y2="10"/>
+  </symbol><symbol id="i-camera" viewBox="0 0 24 24">
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/>
+    <circle cx="12" cy="13" r="3"/>
+  </symbol><symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M20 6 9 17l-5-5"/>
+  </symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol><symbol id="i-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+  </symbol><symbol id="i-circle-check" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>
+  </symbol><symbol id="i-circle-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+    <path d="M12 17h.01"/>
+  </symbol><symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </symbol><symbol id="i-code" viewBox="0 0 24 24">
+    <path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>
+  </symbol><symbol id="i-code-2" viewBox="0 0 24 24">
+    <path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>
+  </symbol><symbol id="i-columns-2" viewBox="0 0 24 24">
+    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>
+  </symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+  </symbol><symbol id="i-cpu" viewBox="0 0 24 24">
+    <rect width="16" height="16" x="4" y="4" rx="2"/>
+    <path d="M9 9h.01"/><path d="M9 15h.01"/><path d="M15 9h.01"/><path d="M15 15h.01"/>
+    <path d="M8 4v16"/><path d="M16 4v16"/><path d="M4 8h16"/><path d="M4 16h16"/>
+  </symbol><symbol id="i-credit-card" viewBox="0 0 24 24">
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+  </symbol><symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol><symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol><symbol id="i-file-code" viewBox="0 0 24 24">
+    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
+    <path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/>
+  </symbol><symbol id="i-file-text" viewBox="0 0 24 24">
+    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+  </symbol><symbol id="i-fingerprint" viewBox="0 0 24 24">
+    <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+    <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+    <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+    <path d="M2 12a10 10 0 0 1 18-6"/>
+    <path d="M2 16h.01"/>
+    <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+    <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+    <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+  </symbol><symbol id="i-flame" viewBox="0 0 24 24">
+    <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>
+  </symbol><symbol id="i-gauge" viewBox="0 0 24 24">
+    <path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+  </symbol><symbol id="i-gift" viewBox="0 0 24 24">
+    <polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/>
+    <line x1="12" y1="22" x2="12" y2="7"/>
+    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+  </symbol><symbol id="i-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+    <path d="M2 12h20"/>
+  </symbol><symbol id="i-globe-2" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/>
+    <path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/>
+    <path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/>
+  </symbol><symbol id="i-grip-vertical" viewBox="0 0 24 24">
+    <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
+    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+    <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+  </symbol><symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+  </symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24">
+    <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
+    <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+  </symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol><symbol id="i-key" viewBox="0 0 24 24">
+    <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/>
+    <path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>
+  </symbol><symbol id="i-key-round" viewBox="0 0 24 24">
+    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/>
+    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>
+  </symbol><symbol id="i-layout-dashboard" viewBox="0 0 24 24">
+    <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>
+    <rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+  </symbol><symbol id="i-leaf" viewBox="0 0 24 24">
+    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+  </symbol><symbol id="i-lightbulb" viewBox="0 0 24 24">
+    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+  </symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 19.07"/></symbol><symbol id="i-link-2" viewBox="0 0 24 24">
+    <path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/>
+    <line x1="8" x2="16" y1="12" y2="12"/>
+  </symbol><symbol id="i-link-2-off" viewBox="0 0 24 24">
+    <path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 4 8"/>
+    <line x1="8" x2="12" y1="12" y2="12"/><line x1="2" x2="22" y1="2" y2="22"/>
+  </symbol><symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/>
+    <path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>
+  </symbol><symbol id="i-list-checks" viewBox="0 0 24 24">
+    <path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/>
+    <path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>
+  </symbol><symbol id="i-lock" viewBox="0 0 24 24">
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol><symbol id="i-log-out" viewBox="0 0 24 24">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol><symbol id="i-mail" viewBox="0 0 24 24">
+    <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+  </symbol><symbol id="i-mail-check" viewBox="0 0 24 24">
+    <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/>
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    <path d="m16 19 2 2 4-4"/>
+  </symbol><symbol id="i-mail-x" viewBox="0 0 24 24">
+    <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/>
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    <path d="m17 17 4 4"/><path d="m21 17-4 4"/>
+  </symbol><symbol id="i-map-pin" viewBox="0 0 24 24">
+    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+    <circle cx="12" cy="10" r="3"/>
+  </symbol><symbol id="i-megaphone" viewBox="0 0 24 24">
+    <path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+  </symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24">
+    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>
+  </symbol><symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="2" y="3" width="20" height="14" rx="2"/>
+    <line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+  </symbol><symbol id="i-monitor-check" viewBox="0 0 24 24">
+    <path d="m9 10 2 2 4-4"/>
+    <rect width="20" height="14" x="2" y="3" rx="2"/>
+    <path d="M12 17v4"/><path d="M8 21h8"/>
+  </symbol><symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+  </symbol><symbol id="i-octagon-x" viewBox="0 0 24 24">
+    <path d="m15 9-6 6"/>
+    <path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/>
+    <path d="m9 9 6 6"/>
+  </symbol><symbol id="i-package" viewBox="0 0 24 24">
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/>
+    <path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>
+  </symbol><symbol id="i-percent" viewBox="0 0 24 24">
+    <line x1="19" x2="5" y1="5" y2="19"/>
+    <circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+  </symbol><symbol id="i-plug" viewBox="0 0 24 24">
+    <path d="M12 22v-5"/><path d="M15 8V2"/>
+    <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>
+  </symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24">
+    <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>
+  </symbol><symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24">
+    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+    <path d="M21 3v5h-5"/>
+    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+    <path d="M8 16H3v5"/>
+  </symbol><symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/>
+    <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/>
+    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>
+  </symbol><symbol id="i-route" viewBox="0 0 24 24">
+    <circle cx="6" cy="19" r="3"/>
+    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>
+    <circle cx="18" cy="5" r="3"/>
+  </symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/></symbol><symbol id="i-scan-line" viewBox="0 0 24 24">
+    <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+    <path d="M7 12h10"/>
+  </symbol><symbol id="i-search" viewBox="0 0 24 24">
+    <path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>
+  </symbol><symbol id="i-send" viewBox="0 0 24 24">
+    <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/>
+    <path d="m21.854 2.147-10.94 10.939"/>
+  </symbol><symbol id="i-settings" viewBox="0 0 24 24">
+    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol><symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol><symbol id="i-shield-check" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+    <path d="m9 12 2 2 4-4"/>
+  </symbol><symbol id="i-shield-x" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+    <path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/>
+  </symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24">
+    <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/>
+    <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/>
+    <circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>
+  </symbol><symbol id="i-signal" viewBox="0 0 24 24">
+    <path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/>
+    <path d="M17 20V8"/><path d="M22 4v16"/>
+  </symbol><symbol id="i-smartphone" viewBox="0 0 24 24">
+    <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+    <path d="M12 18h.01"/>
+  </symbol><symbol id="i-sparkles" viewBox="0 0 24 24">
+    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+    <path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>
+  </symbol><symbol id="i-tag" viewBox="0 0 24 24">
+    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+  </symbol><symbol id="i-timer" viewBox="0 0 24 24">
+    <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/>
+    <circle cx="12" cy="14" r="8"/>
+  </symbol><symbol id="i-trending-down" viewBox="0 0 24 24">
+    <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/>
+    <polyline points="16 17 22 17 22 11"/>
+  </symbol><symbol id="i-trending-up" viewBox="0 0 24 24">
+    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+  </symbol><symbol id="i-unlock" viewBox="0 0 24 24">
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+  </symbol><symbol id="i-user" viewBox="0 0 24 24">
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol><symbol id="i-users" viewBox="0 0 24 24">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol><symbol id="i-video" viewBox="0 0 24 24">
+    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+    <rect x="2" y="6" width="14" height="12" rx="2"/>
+  </symbol><symbol id="i-x" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol><symbol id="i-zap" viewBox="0 0 24 24">
+    <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+  </symbol></defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="hdr__in">
+    <a class="logo" href="https://enterno.io/en/"><img src="logo.svg" alt="" width="32" height="32"><span>enterno<span>.io</span></span></a>
+    <nav class="nav" aria-label="Main menu">
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-product">Product<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-tools">Tools<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-res">Resources<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <a class="nav__link" href="pricing-en.html" data-idx="Product" data-icon="credit-card">Pricing</a>
+    </nav>
+    <div class="act">
+      <button type="button" class="search-trigger" data-cmd-open aria-label="Search the site (Ctrl K)"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><span>Search the site</span><kbd>/</kbd></button>
+      <div class="lsel"><button type="button" class="lsel__btn" data-panel aria-expanded="false" aria-controls="p-lang"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-globe"></use></svg><span aria-hidden="true">EN</span><span class="sr-only">Site language: English</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div class="panel panel--lang" id="p-lang" hidden><ul><li><a href="article.html" hreflang="ru" lang="ru" aria-current="false"><span>Русский</span></a></li><li><a href="article-en.html" hreflang="en" lang="en" aria-current="true"><span>English</span><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg></a></li></ul></div></div>
+      <a class="btn btn--ghost guest" href="https://enterno.io/en/login">Sign in</a>
+      <a class="btn btn--primary guest" href="https://enterno.io/en/register">Start free</a>
+      <a class="usage member" href="https://enterno.io/en/monitors" aria-label="Plan “Scout”, Monitors 3 of 10. Open monitors">
+        <span class="usage__top"><span class="usage__l">Monitors</span> <b data-st-used>3 of 10</b></span><span class="bar" aria-hidden="true"><span class="bar__fill" data-w="30"></span></span>
+      </a>
+      <a class="btn btn--up btn--sm up-cta member" href="upgrade-en.html" aria-label="Upgrade plan: you are almost out of monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade</a>
+      <button type="button" class="acct__btn member" data-panel aria-expanded="false" aria-controls="p-acct">
+        <span class="avatar" aria-hidden="true">A<span class="inc-dot"></span></span>
+        <span class="acct__txt"><b>Anna</b><small data-st-plan-btn>Plan “Scout”</small></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg>
+        <span class="sr-only">— Dashboard and plan<span class="inc-only">, open incident</span></span>
+      </button>
+      <button type="button" class="icon-btn only-m" data-cmd-open aria-label="Search the site"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
+      <button type="button" class="icon-btn only-m" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
+  </div>
+
+  <div class="panel panel--product" id="p-product" hidden>
+    <div class="panel__in">
+      <div class="p-col"><p class="p-title">Watch your site</p><a class="p-item" href="monitoring-en.html" data-idx="Product" data-icon="activity"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Website monitoring</b><small>HTTP, SSL, ping and DNS 24/7, alerts in seconds</small></span></a><a class="p-item" href="https://enterno.io/en/heartbeat" data-idx="Product" data-icon="heart-pulse"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron job monitoring</b><small>Get told when a job does not run on time</small></span></a><a class="p-item" href="https://enterno.io/en/pricing#status-pages" data-idx="Product" data-icon="monitor-check"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status pages</b><small>A public uptime page for your customers</small></span></a><a class="p-item" href="https://enterno.io/en/performance" data-idx="Product" data-icon="trending-up"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b><small>Response time graphs for your monitors</small></span></a></div><div class="p-col"><p class="p-title">Grow in search</p><a class="p-item" href="https://enterno.io/en/ai-visibility" data-idx="Product" data-icon="sparkles"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b><small>Do ChatGPT, Perplexity and YandexGPT recommend you</small></span></a><a class="p-item" href="https://enterno.io/en/seo-guard" data-idx="Product" data-icon="search"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b><small>Know when a release breaks pages that earn traffic</small></span></a><a class="p-item" href="https://enterno.io/en/radar" data-idx="Product" data-icon="radar"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b><small>Competitor pricing and landing changes the same day</small></span></a><a class="p-item" href="https://enterno.io/en/verified" data-idx="Product" data-icon="shield-check"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield-check"></use></svg></span><span><b>Verified by Enterno</b><small>Domains passing every required check</small></span></a></div><div class="p-col"><p class="p-title">For developers</p><a class="p-item" href="https://enterno.io/en/api-docs" data-idx="Product" data-icon="braces"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API</b><small>Every check and monitor over REST</small></span></a><a class="p-item" href="https://enterno.io/en/mcp-server" data-idx="Product" data-icon="cpu"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-cpu"></use></svg></span><span><b>MCP server</b><small>Run checks from your AI assistant</small></span></a><a class="p-item" href="integrations-en.html" data-idx="Product" data-icon="plug"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg></span><span><b>Integrations & alerts</b><small>Telegram, Slack, Discord, email, webhooks</small></span></a><a class="p-item" href="https://enterno.io/en/batch" data-idx="Product" data-icon="list"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Batch check</b><small>Up to 20 sites at once, CSV and JSON export</small></span></a><a class="p-item" href="https://enterno.io/en/monitoring-ips" data-idx="Product" data-icon="shield"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b><small>For your firewall allowlist</small></span></a></div>
+      <aside class="p-card guest"><h3>Free plan “Scout”</h3><ul class="checks"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>10 monitors</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--primary" href="https://enterno.io/en/register">Start free</a><span class="p-card__note">No card required</span></aside>
+    </div>
+  </div>
+  <div class="panel panel--tools" id="p-tools" hidden>
+    <div class="panel__in">
+      <div class="cats" role="tablist" aria-orientation="vertical" aria-label="Tools"></div>
+      <div class="tpane">
+        <div class="tpane__head"><h3 id="tpane-h"></h3><a id="tpane-all" href="https://enterno.io/en/tools">All in section</a></div>
+        <div class="tlist" id="tlist" role="tabpanel" aria-labelledby="tpane-h"></div>
+      </div>
+      <div class="tools-foot"><span>Looking for a specific check? Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></span><a href="https://enterno.io/en/tools">All tools: <span data-tools-total></span></a></div>
+    </div>
+  </div>
+  <div class="panel panel--res" id="p-res" hidden>
+    <div class="panel__in"><div class="p-col"><p class="p-title">Learn</p><a class="p-item" href="articles-en.html" data-idx="Resources" data-icon="book-open"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-book-open"></use></svg></span><span><b>Articles</b><small>Deep dives and practical tips</small></span></a><a class="p-item" href="https://enterno.io/en/how-to" data-idx="Resources" data-icon="compass"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><b>How-to guides</b><small>Step-by-step instructions</small></span></a><a class="p-item" href="glossary-en.html" data-idx="Resources" data-icon="file-text"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>Glossary</b><small>Terms in plain words</small></span></a><a class="p-item" href="https://enterno.io/en/research" data-idx="Resources" data-icon="bar-chart-2"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bar-chart-2"></use></svg></span><span><b>Research</b><small>Data from thousands of sites</small></span></a></div><div class="p-col"><p class="p-title">References</p><a class="p-item" href="https://enterno.io/en/headers" data-idx="Resources" data-icon="file-code"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-file-code"></use></svg></span><span><b>HTTP headers</b><small>What every header means</small></span></a><a class="p-item" href="https://enterno.io/en/status-codes" data-idx="Resources" data-icon="list"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>HTTP status codes</b><small>Every server response code</small></span></a><a class="p-item" href="ssl-errors-en.html" data-idx="Resources" data-icon="shield-x"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield-x"></use></svg></span><span><b>SSL errors</b><small>Causes and fixes</small></span></a><a class="p-item" href="https://enterno.io/en/ports" data-idx="Resources" data-icon="signal"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-signal"></use></svg></span><span><b>TCP/UDP ports</b><small>Which service runs on which port</small></span></a></div><div class="p-col"><p class="p-title">Help & news</p><a class="p-item" href="https://enterno.io/en/help" data-idx="Resources" data-icon="circle-help"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-circle-help"></use></svg></span><span><b>Help center</b><small>Answers to common questions</small></span></a><a class="p-item" href="https://enterno.io/en/changelog" data-idx="Resources" data-icon="history"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-history"></use></svg></span><span><b>What’s new</b><small>Release history</small></span></a><a class="p-item" href="https://enterno.io/en/outages" data-idx="Resources" data-icon="alert-triangle"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Outages</b><small>What is down on the internet right now</small></span></a><a class="p-item" href="https://enterno.io/en/compare" data-idx="Resources" data-icon="scale"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-scale"></use></svg></span><span><b>Comparisons</b><small>enterno.io vs other services</small></span></a></div><div class="p-col"><p class="p-title">Company</p><a class="p-item" href="https://enterno.io/en/about" data-idx="Resources" data-icon="building-2"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-building-2"></use></svg></span><span><b>About Enterno.io</b><small>Who we are and what we do</small></span></a><a class="p-item" href="https://enterno.io/en/partners" data-idx="Resources" data-icon="rocket"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-rocket"></use></svg></span><span><b>Partner program</b><small>30% of client payments</small></span></a><a class="p-item" href="https://enterno.io/en/referral" data-idx="Resources" data-icon="gift"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referral program</b><small>+30 days of Pro for every friend</small></span></a><a class="p-item" href="https://enterno.io/en/contact" data-idx="Resources" data-icon="mail"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-mail"></use></svg></span><span><b>Contact</b><small>Write to us</small></span></a></div></div>
+  </div>
+  <div class="panel panel--acct member" id="p-acct" hidden>
+    <div class="panel__in">
+      <div class="acct-side"><div class="who"><span class="avatar avatar--lg" aria-hidden="true">A</span><span><b>Anna</b><small>anna@example.com</small></span></div><div class="team teams-only"><button type="button" class="team__btn" aria-expanded="false" aria-controls="team-p"><span class="avatar avatar--sq" aria-hidden="true" data-team-ini>P</span><span><small>Workspace</small><b data-team-name>Personal</b></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><ul class="team__list" id="team-p" hidden><li><button type="button" data-team="0" aria-current="true"><span class="avatar avatar--sq" aria-hidden="true">P</span><span><b>Personal</b><small>Just you</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="1" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">R</span><span><b>Romashka online store</b><small>5 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="2" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">S</span><span><b>Sever agency</b><small>3 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li></ul></div><div class="plan-card plan-free"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Scout <span class="pill">free plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>14 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>1 check region</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 10 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--up btn--block" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><p class="plan-card__next">“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history. <a href="pricing-en.html">Compare plans</a></p></div><div class="plan-card plan-paid"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Navigator <span class="pill pill--paid">paid plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every minute</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>90 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>12 check regions</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 50 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>RUM: visitor Web Vitals</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Team of up to 5, weekly reports</li></ul><div class="pay"><span>Next payment</span><b>$19, January 15, 2027</b><small>Renews automatically, card •• 4242</small></div><div class="plan-card__act"><a class="btn btn--up high-only" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><a class="btn btn--soft" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-credit-card"></use></svg>Plan & billing</a></div></div></div>
+      <div class="acct-main">
+        <div class="acct-main__head"><a class="cab-link" href="https://enterno.io/en/dashboard" data-idx="Dashboard" data-icon="layout-dashboard" data-member="1"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>Open dashboard</a>
+          <a class="btn btn--primary" href="https://enterno.io/en/monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add monitor</a></div>
+        <div class="acct-cols"><div class="p-col"><p class="p-title">Monitoring</p><a class="p-item p-item--c" href="https://enterno.io/en/monitors" data-idx="Dashboard" data-icon="activity" data-member="1" data-desc="Uptime, SSL, DNS, ping"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Monitors</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/incidents" data-idx="Dashboard" data-icon="alert-triangle" data-member="1" data-desc="What went down and for how long"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Incidents</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/heartbeat" data-idx="Dashboard" data-icon="heart-pulse" data-member="1" data-desc="Alert when a job goes silent"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron jobs</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/synthetics" data-idx="Dashboard" data-icon="list-checks" data-member="1" data-desc="Requests and browser scenarios on a schedule"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"></use></svg></span><span><b>Synthetic checks</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/registry" data-idx="Dashboard" data-icon="calendar" data-member="1" data-desc="Domains and certificates, expiry dates"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span><b>Asset register</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/performance" data-idx="Dashboard" data-icon="trending-up" data-member="1" data-desc="Monitor response times"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b></span></a></div><div class="p-col"><p class="p-title">Data</p><a class="p-item p-item--c" href="https://enterno.io/en/domains" data-idx="Dashboard" data-icon="globe" data-member="1" data-desc="Every domain you watch"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-globe"></use></svg></span><span><b>My domains</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/history" data-idx="Dashboard" data-icon="clock" data-member="1" data-desc="Your tool runs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Check history</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/ai-visibility/projects" data-idx="Dashboard" data-icon="sparkles" data-member="1" data-desc="Projects and missed prompts"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/seo-guard" data-idx="Dashboard" data-icon="search" data-member="1" data-desc="Pages a release broke"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/radar" data-idx="Dashboard" data-icon="radar" data-member="1" data-desc="Pricing and landing changes"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/rum" data-idx="Dashboard" data-icon="gauge" data-member="1" data-desc="Web Vitals of real visitors"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg></span><span><b>RUM<em class="tag">from “Navigator”</em></b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/sla-report" data-idx="Dashboard" data-icon="file-text" data-member="1" data-desc="Uptime for last month"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>SLA reports</b></span></a></div><div class="p-col"><p class="p-title">Connections</p><a class="p-item p-item--c" href="https://enterno.io/en/status-settings" data-idx="Dashboard" data-icon="monitor-check" data-member="1" data-desc="Public page for your customers"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status page</b></span></a><a class="p-item p-item--c" href="integrations-en.html" data-idx="Dashboard" data-icon="puzzle" data-member="1" data-desc="Telegram, Slack, Discord, email"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg></span><span><b>Integrations</b></span></a><a class="p-item p-item--c" href="integrations-en.html" data-idx="Dashboard" data-icon="braces" data-member="1" data-desc="Access to the REST API"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API keys</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/monitor-logs" data-idx="Dashboard" data-icon="send" data-member="1" data-desc="Log of sent alerts"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></span><span><b>Webhooks & logs</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/monitoring-ips" data-idx="Dashboard" data-icon="shield" data-member="1" data-desc="For your firewall allowlist"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b></span></a></div><div class="p-col"><p class="p-title">Account</p><a class="p-item p-item--c" href="https://enterno.io/en/settings" data-idx="Dashboard" data-icon="settings" data-member="1" data-desc="Name, email, password, notifications"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></span><span><b>Profile & settings</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/team" data-idx="Dashboard" data-icon="users" data-member="1" data-desc="Invite colleagues"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-users"></use></svg></span><span><b>Team</b></span></a><a class="p-item p-item--c" href="upgrade-en.html" data-idx="Dashboard" data-icon="credit-card" data-member="1" data-desc="Change plan, invoices"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-credit-card"></use></svg></span><span><b>Plan & billing</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/referral" data-idx="Dashboard" data-icon="gift" data-member="1" data-desc="+30 days of Pro for every friend"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referrals</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/sessions" data-idx="Dashboard" data-icon="key-round" data-member="1" data-desc="Where you are signed in"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-key-round"></use></svg></span><span><b>Sessions</b></span></a></div></div>
+        <div class="acct-main__foot"><a class="status-line" href="https://enterno.io/en/incidents"><span class="dot" aria-hidden="true"></span><span class="ok-only">3 monitors up, no open incidents</span><span class="inc-only">shop-romashka.ru has been down for 12 minutes</span></a>
+          <a class="btn btn--out" href="https://enterno.io/en/logout"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-log-out"></use></svg>Sign out</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="d-acct guest">
+    <a class="btn btn--primary btn--block" href="https://enterno.io/en/register">Start free</a>
+    <a class="btn btn--ghost btn--block" href="https://enterno.io/en/login">Sign in</a>
+  </div>
+  <div class="d-acct member">
+    <div class="who"><span class="avatar avatar--lg" aria-hidden="true">A</span><span><b>Anna</b><small>anna@example.com</small></span></div><div class="team teams-only"><button type="button" class="team__btn" aria-expanded="false" aria-controls="team-d"><span class="avatar avatar--sq" aria-hidden="true" data-team-ini>P</span><span><small>Workspace</small><b data-team-name>Personal</b></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><ul class="team__list" id="team-d" hidden><li><button type="button" data-team="0" aria-current="true"><span class="avatar avatar--sq" aria-hidden="true">P</span><span><b>Personal</b><small>Just you</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="1" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">R</span><span><b>Romashka online store</b><small>5 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="2" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">S</span><span><b>Sever agency</b><small>3 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li></ul></div>
+    <a class="status-line" href="https://enterno.io/en/incidents"><span class="dot" aria-hidden="true"></span><span class="ok-only">3 monitors up, no open incidents</span><span class="inc-only">shop-romashka.ru has been down for 12 minutes</span></a>
+    <a class="d-usage" href="https://enterno.io/en/monitors" aria-label="Plan “Scout”, Monitors 3 of 10. Open monitors"><span><span class="usage__l" data-st-plan-btn>Plan “Scout”</span> <b>Monitors <span data-st-used>3 of 10</span></b></span><span class="bar" aria-hidden="true"><span class="bar__fill" data-w="30"></span></span></a>
+    <a class="btn btn--primary btn--block" href="https://enterno.io/en/monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add monitor</a>
+  </div>
+  <button type="button" class="d-search" data-cmd-open><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>Search the site</button>
+  <div class="member"><div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-cab"><span class="d-sec__t">Dashboard</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab" hidden><a class="d-row" href="https://enterno.io/en/dashboard"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>Open dashboard</a><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-0"><span class="d-sec__t">Monitoring</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-0" hidden><ul><li><a href="https://enterno.io/en/monitors"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Monitors</b></span></a></li><li><a href="https://enterno.io/en/incidents"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Incidents</b></span></a></li><li><a href="https://enterno.io/en/heartbeat"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron jobs</b></span></a></li><li><a href="https://enterno.io/en/synthetics"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"></use></svg></span><span><b>Synthetic checks</b></span></a></li><li><a href="https://enterno.io/en/registry"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span><b>Asset register</b></span></a></li><li><a href="https://enterno.io/en/performance"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-1"><span class="d-sec__t">Data</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-1" hidden><ul><li><a href="https://enterno.io/en/domains"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-globe"></use></svg></span><span><b>My domains</b></span></a></li><li><a href="https://enterno.io/en/history"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Check history</b></span></a></li><li><a href="https://enterno.io/en/ai-visibility/projects"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b></span></a></li><li><a href="https://enterno.io/en/seo-guard"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b></span></a></li><li><a href="https://enterno.io/en/radar"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b></span></a></li><li><a href="https://enterno.io/en/rum"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg></span><span><b>RUM<em class="tag">from “Navigator”</em></b></span></a></li><li><a href="https://enterno.io/en/sla-report"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>SLA reports</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-2"><span class="d-sec__t">Connections</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-2" hidden><ul><li><a href="https://enterno.io/en/status-settings"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status page</b></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg></span><span><b>Integrations</b></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API keys</b></span></a></li><li><a href="https://enterno.io/en/monitor-logs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></span><span><b>Webhooks & logs</b></span></a></li><li><a href="https://enterno.io/en/monitoring-ips"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-3"><span class="d-sec__t">Account</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-3" hidden><ul><li><a href="https://enterno.io/en/settings"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></span><span><b>Profile & settings</b></span></a></li><li><a href="https://enterno.io/en/team"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-users"></use></svg></span><span><b>Team</b></span></a></li><li><a href="upgrade-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-credit-card"></use></svg></span><span><b>Plan & billing</b></span></a></li><li><a href="https://enterno.io/en/referral"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referrals</b></span></a></li><li><a href="https://enterno.io/en/sessions"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-key-round"></use></svg></span><span><b>Sessions</b></span></a></li></ul></div></div><div class="d-plan"><div class="plan-card plan-free"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Scout <span class="pill">free plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>14 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>1 check region</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 10 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--up btn--block" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><p class="plan-card__next">“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history. <a href="pricing-en.html">Compare plans</a></p></div><div class="plan-card plan-paid"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Navigator <span class="pill pill--paid">paid plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every minute</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>90 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>12 check regions</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 50 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>RUM: visitor Web Vitals</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Team of up to 5, weekly reports</li></ul><div class="pay"><span>Next payment</span><b>$19, January 15, 2027</b><small>Renews automatically, card •• 4242</small></div><div class="plan-card__act"><a class="btn btn--up high-only" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><a class="btn btn--soft" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-credit-card"></use></svg>Plan & billing</a></div></div></div></div></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-product"><span class="d-sec__t">Product</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-product" hidden><p class="d-sub">Watch your site</p><ul><li><a href="monitoring-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Website monitoring</b><small>HTTP, SSL, ping and DNS 24/7, alerts in seconds</small></span></a></li><li><a href="https://enterno.io/en/heartbeat"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron job monitoring</b><small>Get told when a job does not run on time</small></span></a></li><li><a href="https://enterno.io/en/pricing#status-pages"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status pages</b><small>A public uptime page for your customers</small></span></a></li><li><a href="https://enterno.io/en/performance"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b><small>Response time graphs for your monitors</small></span></a></li></ul><p class="d-sub">Grow in search</p><ul><li><a href="https://enterno.io/en/ai-visibility"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b><small>Do ChatGPT, Perplexity and YandexGPT recommend you</small></span></a></li><li><a href="https://enterno.io/en/seo-guard"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b><small>Know when a release breaks pages that earn traffic</small></span></a></li><li><a href="https://enterno.io/en/radar"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b><small>Competitor pricing and landing changes the same day</small></span></a></li><li><a href="https://enterno.io/en/verified"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield-check"></use></svg></span><span><b>Verified by Enterno</b><small>Domains passing every required check</small></span></a></li></ul><p class="d-sub">For developers</p><ul><li><a href="https://enterno.io/en/api-docs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API</b><small>Every check and monitor over REST</small></span></a></li><li><a href="https://enterno.io/en/mcp-server"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-cpu"></use></svg></span><span><b>MCP server</b><small>Run checks from your AI assistant</small></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg></span><span><b>Integrations & alerts</b><small>Telegram, Slack, Discord, email, webhooks</small></span></a></li><li><a href="https://enterno.io/en/batch"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Batch check</b><small>Up to 20 sites at once, CSV and JSON export</small></span></a></li><li><a href="https://enterno.io/en/monitoring-ips"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b><small>For your firewall allowlist</small></span></a></li></ul></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-tools"><span class="d-sec__t">Tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-tools" hidden><div id="d-tools-list"></div><a class="d-row" href="https://enterno.io/en/tools"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>All tools: <span data-tools-total></span></a></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-res"><span class="d-sec__t">Resources</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-res" hidden><p class="d-sub">Learn</p><ul><li><a href="articles-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-book-open"></use></svg></span><span><b>Articles</b><small>Deep dives and practical tips</small></span></a></li><li><a href="https://enterno.io/en/how-to"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><b>How-to guides</b><small>Step-by-step instructions</small></span></a></li><li><a href="glossary-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>Glossary</b><small>Terms in plain words</small></span></a></li><li><a href="https://enterno.io/en/research"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-bar-chart-2"></use></svg></span><span><b>Research</b><small>Data from thousands of sites</small></span></a></li></ul><p class="d-sub">References</p><ul><li><a href="https://enterno.io/en/headers"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-code"></use></svg></span><span><b>HTTP headers</b><small>What every header means</small></span></a></li><li><a href="https://enterno.io/en/status-codes"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>HTTP status codes</b><small>Every server response code</small></span></a></li><li><a href="ssl-errors-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield-x"></use></svg></span><span><b>SSL errors</b><small>Causes and fixes</small></span></a></li><li><a href="https://enterno.io/en/ports"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-signal"></use></svg></span><span><b>TCP/UDP ports</b><small>Which service runs on which port</small></span></a></li></ul><p class="d-sub">Help & news</p><ul><li><a href="https://enterno.io/en/help"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-circle-help"></use></svg></span><span><b>Help center</b><small>Answers to common questions</small></span></a></li><li><a href="https://enterno.io/en/changelog"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-history"></use></svg></span><span><b>What’s new</b><small>Release history</small></span></a></li><li><a href="https://enterno.io/en/outages"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Outages</b><small>What is down on the internet right now</small></span></a></li><li><a href="https://enterno.io/en/compare"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-scale"></use></svg></span><span><b>Comparisons</b><small>enterno.io vs other services</small></span></a></li></ul><p class="d-sub">Company</p><ul><li><a href="https://enterno.io/en/about"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-building-2"></use></svg></span><span><b>About Enterno.io</b><small>Who we are and what we do</small></span></a></li><li><a href="https://enterno.io/en/partners"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-rocket"></use></svg></span><span><b>Partner program</b><small>30% of client payments</small></span></a></li><li><a href="https://enterno.io/en/referral"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referral program</b><small>+30 days of Pro for every friend</small></span></a></li><li><a href="https://enterno.io/en/contact"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-mail"></use></svg></span><span><b>Contact</b><small>Write to us</small></span></a></li></ul></div></div>
+  <a class="d-link" href="pricing-en.html">Pricing</a>
+  <div class="d-out member"><a class="btn btn--out btn--block" href="https://enterno.io/en/logout"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-log-out"></use></svg>Sign out</a></div>
+  <div class="d-lang"><span>Language</span><div class="lang" role="group" aria-label="Site language"><a href="article.html" hreflang="ru" lang="ru" aria-current="false">RU</a><a href="article-en.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div>
+</div>
+
+<div class="cmd" id="cmd" hidden role="dialog" aria-modal="true" aria-label="Search the site">
+  <div class="cmd__box">
+    <div class="cmd__top"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><input id="cmd-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Tool, page or website address" aria-label="Search the site"><kbd>Esc</kbd></div>
+    <div class="cmd__list" id="cmd-list" role="listbox" aria-label="Search the site"></div>
+    <div class="cmd__foot"><span><kbd>↑</kbd><kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+
+<svg width="0" height="0" class="sprite-x" aria-hidden="true"><defs><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol></defs></svg>
+<main id="main" class="hm tx p10 p11 p10-article" tabindex="-1"><div class="cpt" role="note"><div class="stw"><div class="stw__g" role="group" aria-label="Viewer"><span class="stw__l">Viewer</span><button type="button" class="stw__b" data-p10="acct" data-v="guest" aria-pressed="false">Guest</button><button type="button" class="stw__b" data-p10="acct" data-v="free" aria-pressed="false">Scout</button><button type="button" class="stw__b" data-p10="acct" data-v="trial" aria-pressed="false">Trial</button><button type="button" class="stw__b" data-p10="acct" data-v="paid" aria-pressed="false">Navigator</button></div><button type="button" data-st="plan" aria-pressed="false" hidden>plan</button></div><details><summary><span>Page concept, sample data is made up</span><b>What is this</b><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>The buttons above show the page for different visitors. Payments and forms do not work here. Prices and limits were checked against enterno.io on 27 December 2026.</p></details></div><section class="hero p10h" aria-labelledby="h1"><div class="hero__txt"><nav class="p10cr" aria-label="Breadcrumbs"><a href="en.html">Home</a><span aria-hidden="true">/</span><a href="articles-en.html">Articles</a><span aria-hidden="true">/</span><span aria-current="page">SSL/TLS</span></nav><h1 id="h1">Chrome P‑256 CA distrust: check every CA key in your chain</h1><p class="lead">Chrome 164 will stop opening a site if a certificate authority in its chain has a P-256 key. The key of the site itself does not matter.</p><p class="p14by">Igor Verentsov · <time datetime="2026-12-16">Dec 16, 2026</time> · 24 min read, an answer for your site in one minute</p>
+      <div class="ctas"><a class="btn btn--primary btn--lg" href="#chk">Check my site</a><a class="btn btn--ghost btn--lg" href="#fixing-a-chain-with-a-p-256-ca">What to do if affected</a></div></div><aside class="frame" aria-labelledby="ch-h"><div class="frame__bar"><h2 class="pkr__t" id="ch-h">Which key Chrome will check</h2></div><ol class="p14ch"><li class="is-ok"><b>Site certificate</b><span class="tag">P-256</span><small>Can stay</small></li><li class="is-bad"><b>Intermediate CA</b><span class="tag">P-256</span><small>Chrome will reject the site</small></li><li class="is-ok"><b>Root CA</b><span class="tag">P-384</span><small>Fine</small></li></ol><p class="pkr__s">CA: the certificate authority that issued the certificate</p></aside></section><section class="sec" id="chk" aria-labelledby="chk-h"><div class="sec__head"><h2 id="chk-h">Check your site</h2><p class="sec__p">Replace example.com with your site, run the command and paste the whole output. It is parsed in your browser, nothing is sent.</p></div><div class="p10two p14w"><form class="p11f p14z" id="px" novalidate><div class="cb"><div class="cb__b"><span>1. Run in a terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="px-c"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="px-c" tabindex="0"><code>openssl s_client -connect example.com:443 -servername example.com -showcerts &lt;/dev/null</code></pre></div><p class="pk__r"><label for="px-t">2. Paste the output</label><textarea class="pk__in p14ta" id="px-t" spellcheck="false" autocomplete="off" aria-describedby="px-v">Certificate chain
+ 0 s:CN=cloudflare.com
+   i:C=US, O=Google Trust Services, CN=WE1
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+ 1 s:C=US, O=Google Trust Services, CN=WE1
+   i:C=US, O=Google Trust Services LLC, CN=GTS Root R4
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384
+ 2 s:C=US, O=Google Trust Services LLC, CN=GTS Root R4
+   i:C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA
+   a:PKEY: EC, (secp384r1); sigalg: sha256WithRSAEncryption
+---</textarea></p><div class="ctas"><button class="btn btn--primary" type="submit">Read the chain</button><button class="btn btn--ghost" type="button" id="px-x">Clear</button></div></form><div class="frame p14s"><div class="frame__bar"><h3 class="pkr__t">Answer</h3><span class="tag" id="px-g">sample: cloudflare.com, Dec 16, 2026</span></div><div id="px-v" aria-live="polite"></div><ol class="p14ch" id="px-l"></ol></div></div></section><div class="p14a"><nav class="p14toc" aria-label="Contents"><details open><summary>Contents<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><ol><li><a href="#what-chrome-will-reject-on-march-15-2027">What Chrome will reject on March 15, 2027</a></li><li><a href="#your-server-key-is-not-the-problem-your-ca-s-key-is">Your server key is not the problem; your CA's key is</a></li><li><a href="#pull-the-chain-the-server-actually-sends">Pull the chain the server actually sends</a></li><li><a href="#read-the-key-of-each-ca-certificate">Read the key of each CA certificate</a></li><li><a href="#five-live-chains-on-december-16-2026">Five live chains on December 16, 2026</a></li><li><a href="#a-43-line-script-for-ci-and-cron">A 43-line script for CI and cron</a></li><li><a href="#the-browser-may-not-use-the-chain-you-send">The browser may not use the chain you send</a></li><li><a href="#out-of-scope-private-pki-ct-logs-and-ios">Out of scope: private PKI, CT logs, and iOS</a></li><li><a href="#fixing-a-chain-with-a-p-256-ca">Fixing a chain with a P-256 CA</a></li><li><a href="#faq">Common questions</a></li></ol></details></nav><article class="p14x"><h2 id="what-chrome-will-reject-on-march-15-2027">What Chrome will reject on March 15, 2027</h2>
+<p>Chrome will stop trusting a server certificate when its path to a Chrome Root Store root depends on a CA whose own certificate carries an ECDSA P-256 (secp256r1) key. That is the wording of the <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" rel="noopener nofollow">Chrome Root Program announcement</a> posted to the CCADB public list on December 4, 2026. It covers roots, subordinate CAs and cross-certificates. Affected sites get a certificate error; <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" rel="noopener nofollow">Google's post</a> calls it a full-page interstitial.</p>
+<p>The date matters less than three details in the announcement:</p>
+<ul>
+<li>The block applies to every certificate regardless of when it was issued or when it expires. A certificate that is still valid on March 15 stops working that day.</li>
+<li>CAs were told to stop issuing from P-256 CAs now. Any 90-day certificate a P-256 CA signs from December 15, 2026 onward will still be inside its validity period on March 15, and Chrome will reject it before it runs out.</li>
+<li>As of December 2, 2026, Chrome counted about 330 subordinate CA certificates and 3 Chrome Root Store roots with P-256 keys. Eight CA owners run them, and they sit behind roughly a quarter of the unexpired TLS certificates Chrome accepts. Over 99% of that group was set to expire before the March deadline.</li>
+</ul>
+<p>The Chrome Root Program gives its reason as "the increasing urgency to move to post-quantum cryptography and, in the meantime, stronger classical algorithms." That second half is what March 15 is about. The same text says P-384 and larger RSA keys "do not protect against quantum computers" and calls the move an interim step on the way to Merkle Tree Certificates. For what is already post-quantum in the handshake, see <a href="https://enterno.io/en/articles/post-quantum-tls">Post-Quantum TLS</a>.</p>
+<p>We re-checked the date on December 16, 2026 in both primary sources. The CCADB announcement says "starting at 00:00:00 UTC on March 15, 2027" and names Chrome 164 as the enforcing version. Google's post says "As of March 15, 2027." The announcement also warns that the date could move earlier and that other algorithms or key sizes, subscriber certificates included, could be restricted with less notice than usual.</p>
+
+
+<h2 id="your-server-key-is-not-the-problem-your-ca-s-key-is">Your server key is not the problem; your CA's key is</h2>
+<p>The check looks at the keys of the CAs above your certificate, not at the key you generated. The announcement says it plainly: "Subscriber keys are not affected at this time." A P-256 leaf keeps working as long as no CA above it uses P-256.</p>
+<p>Your leaf key is the pair your ACME client or CSR created; its private half sits on your server. A CA key is held by the CA; its public half is in the intermediate or root certificate, and its private half signs your leaf. Reissuing with a fresh server key under the same P-256 intermediate fixes nothing. A P-256 leaf under a P-384 intermediate is fine.</p>
+<p>Google does ask operators to move their own server keys off P-256 and to turn on hybrid X25519MLKEM768 key agreement, using the words "strongly encourage." That is advice, not a trust requirement. Our <a href="https://enterno.io/en/articles/ecdsa-vs-rsa-certificates">ECDSA P-384 vs RSA 3072</a> piece covers leaf key choice and the CPU cost of P-384.</p>
+
+<h2 id="pull-the-chain-the-server-actually-sends">Pull the chain the server actually sends</h2>
+<p>One <code>openssl s_client</code> run lists every certificate the server presents and its key. OpenSSL 3.5, which we used, prints an <code>a:PKEY</code> line per certificate: the key type and curve of the certificate on the <code>s:</code> line, then the algorithm that signed it. Certificate 0 is your leaf. Everything below it is a CA.</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre1"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre1" tabindex="0"><code>openssl s_client -connect cloudflare.com:443 -servername cloudflare.com -showcerts &lt;/dev/null
+# … PEM blocks and session details trimmed
+Certificate chain
+ 0 s:CN=cloudflare.com
+   i:C=US, O=Google Trust Services, CN=WE1
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Nov  3 22:47:56 2026 GMT; NotAfter: Feb  1 23:47:08 2027 GMT
+ 1 s:C=US, O=Google Trust Services, CN=WE1
+   i:C=US, O=Google Trust Services LLC, CN=GTS Root R4
+   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384
+   v:NotBefore: Dec 13 09:00:00 2023 GMT; NotAfter: Feb 20 14:00:00 2029 GMT
+ 2 s:C=US, O=Google Trust Services LLC, CN=GTS Root R4
+   i:C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA
+   a:PKEY: EC, (secp384r1); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Nov 15 03:43:21 2023 GMT; NotAfter: Jan 28 00:00:42 2028 GMT
+# …
+Peer signature type: ecdsa_secp256r1_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+Verify return code: 0 (ok)</code></pre></div>
+<p>On December 16, cloudflare.com served a P-256 leaf signed by WE1 from Google Trust Services, and WE1 itself has a P-256 key (<code>prime256v1</code>). That is exactly the case Chrome describes. GTS Root R4 above it is P-384, which does not help: one P-256 CA anywhere in the path is enough. The same output shows that key exchange is already hybrid post-quantum (<code>X25519MLKEM768</code>) while the server signs with a P-256 key. Those are separate settings. A post-quantum key exchange does nothing for the keys in your chain.</p>
+
+<h2 id="read-the-key-of-each-ca-certificate">Read the key of each CA certificate</h2>
+<p>For a record you can diff, or on an older OpenSSL that may not print <code>a:PKEY</code>, split the chain into files and run <code>openssl x509 -text</code> on each. Look at <code>Public Key Algorithm</code> (<code>id-ecPublicKey</code> or <code>rsaEncryption</code>) and, for EC keys, the <code>ASN1 OID</code> and <code>NIST CURVE</code> pair: <code>prime256v1</code> is P-256 and <code>secp384r1</code> is P-384.</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre2"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre2" tabindex="0"><code>$ openssl s_client -connect cloudflare.com:443 -servername cloudflare.com -showcerts &lt;/dev/null 2&gt;/dev/null | awk '/BEGIN CERT/{n++; f="cert" n-1 ".pem"} f{print &gt; f} /END CERT/{close(f); f=""}'
+$ ls
+cert0.pem
+cert1.pem
+cert2.pem
+$ openssl x509 -in cert1.pem -noout -subject -issuer -text | grep -E '^(subject|issuer)=|Public Key Algorithm|Public-Key:|ASN1 OID|NIST CURVE'
+subject=C=US, O=Google Trust Services, CN=WE1
+issuer=C=US, O=Google Trust Services LLC, CN=GTS Root R4
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit)
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+$ openssl x509 -in cert2.pem -noout -subject -issuer -text | grep -E '^(subject|issuer)=|Public Key Algorithm|Public-Key:|ASN1 OID|NIST CURVE'
+subject=C=US, O=Google Trust Services LLC, CN=GTS Root R4
+issuer=C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (384 bit)
+                ASN1 OID: secp384r1
+                NIST CURVE: P-384
+$ openssl x509 -in cert0.pem -noout -subject -text | grep -E '^subject=|Public Key Algorithm|NIST CURVE'
+subject=CN=cloudflare.com
+            Public Key Algorithm: id-ecPublicKey
+                NIST CURVE: P-256</code></pre></div>
+<p>An RSA key has no curve line, only a size. Here is WR2, the Google Trust Services intermediate that signs the www.google.com leaf:</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre3"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre3" tabindex="0"><code>$ openssl x509 -in cert1.pem -noout -subject -issuer -text | grep -E '^(subject|issuer)=|Public Key Algorithm|Public-Key:|ASN1 OID|NIST CURVE'
+subject=C=US, O=Google Trust Services, CN=WR2
+issuer=C=US, O=Google Trust Services LLC, CN=GTS Root R1
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)</code></pre></div>
+<p>RSA 2048 is not part of this change: the announcement limits this round to P-256 and leaves other key types and sizes alone for now. For new chains, though, Chrome recommends P-384 or RSA with a modulus of at least 3072 bits, in line with CNSA 1.0. A 2048-bit CA key does not meet that recommendation.</p>
+
+<h2 id="five-live-chains-on-december-16-2026">Five live chains on December 16, 2026</h2>
+<p>The same CA can run a P-256 branch and a P-384 branch side by side, so judge the chain you are served, not the CA's brand. These five sites were pulled from one host between 06:25 and 06:27 UTC. We matched the roots they lead to against Chrome Root Store version 45: GTS Root R4, ISRG Root X2 and Sectigo Root E46 are P-384; GTS Root R1 and ISRG Root X1 are RSA 4096.</p>
+<div class="p10cmp p10t p10st" tabindex="0" role="region" aria-label="Site, Leaf key"><table>
+<thead><tr><th scope="col">Site</th><th scope="col">Leaf key</th><th scope="col">Signed by</th><th scope="col">That CA's key</th><th scope="col">Further up</th><th scope="col">Hit by Chrome's rule</th></tr></thead>
+<tbody>
+<tr><th scope="row">letsencrypt.org</th><td data-l="Leaf key">EC P-256</td><td data-l="Signed by">YE1 (Let's Encrypt)</td><td data-l="That CA's key">EC P-384</td><td data-l="Further up">Root YE, P-384, then ISRG Root X2, P-384</td><td data-l="Hit by Chrome's rule">No</td></tr>
+<tr><th scope="row">cloudflare.com</th><td data-l="Leaf key">EC P-256</td><td data-l="Signed by">WE1 (Google Trust Services)</td><td data-l="That CA's key">EC P-256</td><td data-l="Further up">GTS Root R4, P-384</td><td data-l="Hit by Chrome's rule">Yes, because of WE1</td></tr>
+<tr><th scope="row">github.com</th><td data-l="Leaf key">EC P-256</td><td data-l="Signed by">Sectigo Public Server Authentication CA DV E36</td><td data-l="That CA's key">EC P-256</td><td data-l="Further up">Sectigo Public Server Authentication Root E46, P-384</td><td data-l="Hit by Chrome's rule">Yes, because of E36</td></tr>
+<tr><th scope="row">www.google.com</th><td data-l="Leaf key">EC P-256</td><td data-l="Signed by">WR2 (Google Trust Services)</td><td data-l="That CA's key">RSA 2048</td><td data-l="Further up">GTS Root R1, RSA 4096</td><td data-l="Hit by Chrome's rule">No</td></tr>
+<tr><th scope="row">enterno.io</th><td data-l="Leaf key">RSA 4096</td><td data-l="Signed by">YR2 (Let's Encrypt)</td><td data-l="That CA's key">RSA 2048</td><td data-l="Further up">Root YR, RSA 4096, then ISRG Root X1</td><td data-l="Hit by Chrome's rule">No</td></tr>
+</tbody>
+</table></div>
+<p>Four of the five leaves are P-256, yet only two sites are caught, and in both cases the culprit is the intermediate. Google Trust Services shows both branches: WE1 on P-256 and WR2 on RSA 2048. The cloudflare.com, github.com and www.google.com leaves all expire in January or February 2027, so what counts is the chain their next certificate comes from. Treat the table as a one-day snapshot. Renewals can change it.</p>
+
+<h2 id="a-43-line-script-for-ci-and-cron">A 43-line script for CI and cron</h2>
+<p>Eyeballing output does not scale past a few hostnames. This bash and OpenSSL script pulls the chain, prints the key type and curve of every certificate and flags P-256 CA keys. It exits 1 when it finds one, so a CI job or cron entry can fail on it.</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre4"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre4" tabindex="0"><code>#!/usr/bin/env bash
+# ca-keys.sh: key type of every certificate the server sends, P-256 CA keys flagged.
+# Usage: ./ca-keys.sh example.com [port]   Exit code: 0 clean, 1 P-256 CA key, 2 no chain.
+# 1 also when the last cert sent was issued by one of the 3 P-256 roots of Chrome Root Store v45.
+set -euo pipefail
+host=${1:?usage: $0 host [port]}; port=${2:-443}
+dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+
+openssl s_client -connect "$host:$port" -servername "$host" -showcerts &lt;/dev/null 2&gt;/dev/null |
+  awk -v d="$dir" '/-----BEGIN CERTIFICATE-----/ { n++; f = sprintf("%s/%02d.pem", d, n - 1) }
+                   f { print &gt; f }
+                   /-----END CERTIFICATE-----/ { close(f); f = "" }' || true
+ls "$dir"/*.pem &gt;/dev/null 2&gt;&amp;1 || { echo "no certificates from $host:$port" &gt;&amp;2; exit 2; }
+
+cn() { openssl x509 -in "$1" -noout "-$2" | sed -e 's/^[a-z]*=//' -e 's/.*CN *= *//' -e 's/,.*//'; }
+bad=0
+for pem in "$dir"/*.pem; do
+  i=$((10#$(basename "$pem" .pem)))
+  txt=$(openssl x509 -in "$pem" -noout -text)
+  alg=$(sed -n 's/.*Public Key Algorithm: //p' &lt;&lt;&lt;"$txt" | head -1)
+  case "$alg" in
+    id-ecPublicKey) key="EC $(sed -n 's/.*NIST CURVE: //p' &lt;&lt;&lt;"$txt" | head -1)"
+                    [ "$key" = "EC " ] &amp;&amp; key="EC $(sed -n 's/.*ASN1 OID: //p' &lt;&lt;&lt;"$txt" | head -1)" ;;
+    rsaEncryption)  key="RSA $(awk -F'[( ]+' '/Public-Key:/ { print $3; exit }' &lt;&lt;&lt;"$txt")" ;;
+    *)              key="$alg" ;;
+  esac
+  role=CA; [ "$i" -eq 0 ] &amp;&amp; role=leaf
+  note=""
+  if [ "$role" = CA ] &amp;&amp; [[ "$key" =~ P-256|prime256v1 ]]; then note="  &lt;-- P-256 CA key"; bad=1; fi
+  [ "$role" = leaf ] &amp;&amp; [[ "$key" =~ P-256|prime256v1 ]] &amp;&amp; note="  (leaf P-256: not blocked)"
+  printf '%d %-4s %-9s %s (issuer: %s)%s\n' "$i" "$role" "$key" "$(cn "$pem" subject)" "$(cn "$pem" issuer)" "$note"
+  last=$pem
+done
+
+s=$(openssl x509 -in "$last" -noout -subject | sed 's/^subject=//')
+r=$(openssl x509 -in "$last" -noout -issuer | sed 's/^issuer=//')
+if [ "$s" != "$r" ]; then
+  echo "last cert is not self-signed: the path may end at $(cn "$last" subject) or $(cn "$last" issuer); check both in the root store"
+  if grep -qE 'Amazon Root CA 3|GlobalSign ECC Root CA - R4|e-Szigno Root CA 2017' &lt;&lt;&lt;"$r"; then
+    echo "issuer of the last cert is a P-256 root in Chrome Root Store v45 ($r)  &lt;-- P-256 CA key"; bad=1
+  fi
+fi
+exit $bad</code></pre></div>
+<p>Two runs from December 16, 2026, OpenSSL 3.5.10:</p>
+<div class="cb"><div class="cb__b"><span>ca-keys.sh</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre5"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre5" tabindex="0"><code>$ ./ca-keys.sh cloudflare.com; echo "exit=$?"
+0 leaf EC P-256  cloudflare.com (issuer: WE1)  (leaf P-256: not blocked)
+1 CA   EC P-256  WE1 (issuer: GTS Root R4)  &lt;-- P-256 CA key
+2 CA   EC P-384  GTS Root R4 (issuer: GlobalSign Root CA)
+last cert is not self-signed: the path may end at GTS Root R4 or GlobalSign Root CA; check both in the root store
+exit=1
+$ ./ca-keys.sh letsencrypt.org; echo "exit=$?"
+0 leaf EC P-256  letsencrypt.org (issuer: YE1)  (leaf P-256: not blocked)
+1 CA   EC P-384  YE1 (issuer: Root YE)
+2 CA   EC P-384  Root YE (issuer: ISRG Root X2)
+3 CA   EC P-384  ISRG Root X2 (issuer: ISRG Root X1)
+last cert is not self-signed: the path may end at ISRG Root X2 or ISRG Root X1; check both in the root store
+exit=0</code></pre></div>
+<p>The last line is expected. Servers usually leave out the self-signed root because clients bring their own. None of our five sites sent one, and each chain ended with a certificate signed by a different root. The script reports only what it saw and names both places the path could end. Check those roots' keys against the store list; for Chrome that is <a href="https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/root_store.md" rel="noopener nofollow">root_store.md</a>. Exit code 2 means the host returned no certificates.</p>
+<p>One gap needs its own check: a P-256 root the server never sends. Your intermediates can all be P-384, yet if the last certificate you serve was issued by Amazon Root CA 3, GlobalSign ECC Root CA - R4 or e-Szigno Root CA 2017, the site is caught. So the script compares the issuer of the last certificate against the names of those three Chrome Root Store v45 roots and exits 1 on a match. None of our five sites has such a chain, so we tested it on localhost with a test chain: a self-made P-256 root named Amazon Root CA 3 (not Amazon's real root), a P-384 intermediate and a leaf, with the server sending only the leaf and the intermediate:</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre6"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre6" tabindex="0"><code>$ ./ca-keys.sh localhost 35091; echo "exit=$?"
+0 leaf EC P-256  localhost (issuer: Test P-384 Intermediate)  (leaf P-256: not blocked)
+1 CA   EC P-384  Test P-384 Intermediate (issuer: Amazon Root CA 3)
+last cert is not self-signed: the path may end at Test P-384 Intermediate or Amazon Root CA 3; check both in the root store
+issuer of the last cert is a P-256 root in Chrome Root Store v45 (C=US, O=Amazon, CN=Amazon Root CA 3)  &lt;-- P-256 CA key
+exit=1</code></pre></div>
+<p>The earlier version of the script, without that check, returned 0 on the same chain. The match is by name, not by key, and the list of three roots has to follow the Chrome Root Store.</p>
+
+<h2 id="the-browser-may-not-use-the-chain-you-send">The browser may not use the chain you send</h2>
+<p>A browser builds its own path from your leaf to any root it trusts. It can stop early when an intermediate matches a root in its store, and it can sometimes fetch a missing issuer itself. The cloudflare.com leaf carries its issuer's URL in the Authority Information Access extension (<a href="https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1" rel="noopener nofollow">RFC 5280, section 4.2.2.1</a>); whether a client follows it depends on the client. Our <a href="https://enterno.io/en/articles/ssl-certificate-chain-incomplete">certificate chain guide</a> covers path building in depth.</p>
+<p>You can watch this happen. cloudflare.com sends GTS Root R4 as a cross-certificate signed by GlobalSign Root CA. GlobalSign Root CA is not in Chrome Root Store version 45; the self-signed GTS Root R4 is. Give OpenSSL the Chrome roots as its only trust anchors and the path ends at GTS Root R4, with the cross-certificate left out:</p>
+<div class="cb"><div class="cb__b"><span>Terminal</span><button type="button" class="btn btn--ghost btn--sm" data-copy="pre7"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div><pre class="p10pre" id="pre7" tabindex="0"><code>$ curl -s 'https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/root_store.certs?format=TEXT' | base64 -d | grep -v '^#' &gt; chrome-roots.pem
+$ grep -c 'BEGIN CERTIFICATE' chrome-roots.pem
+95
+$ cat cert1.pem cert2.pem &gt; intermediates.pem
+$ openssl verify -CAfile chrome-roots.pem -untrusted intermediates.pem -show_chain cert0.pem
+cert0.pem: OK
+Chain:
+depth=0: CN=cloudflare.com (untrusted)
+depth=1: C=US, O=Google Trust Services, CN=WE1 (untrusted)
+depth=2: C=US, O=Google Trust Services LLC, CN=GTS Root R4
+$ openssl x509 -in cert0.pem -noout -ext authorityInfoAccess
+Authority Information Access: 
+    CA Issuers - URI:http://i.pki.goog/we1.crt</code></pre></div>
+<p>OpenSSL's path builder is not Chrome's verifier, so this shows one valid path, not Chrome's decision. A leaf can have two paths to a trusted root, one via a P-256 CA and another that avoids it. The announcement does not say how Chrome treats that, and we did not test it. The safe state is no P-256 key on any CA certificate you serve.</p>
+<p>We also parsed all 95 certificates in <code>root_store.certs</code> (Chrome Root Store version 45, fetched December 16, 2026). Three roots have P-256 keys: Amazon Root CA 3, GlobalSign ECC Root CA - R4 and e-Szigno Root CA 2017, which matches the count in the announcement. All three sit in the Constrained Roots section. If your chain ends at one of them, for example under Amazon Root CA 3, it is affected even when every intermediate is fine. The rest of the store: 28 roots on P-384, one on P-521, 46 on RSA 4096 and 17 on RSA 2048.</p>
+
+<h2 id="out-of-scope-private-pki-ct-logs-and-ios">Out of scope: private PKI, CT logs, and iOS</h2>
+<p>The change applies only to chains that end at a Chrome Root Store root. Google made that explicit in its December 11 update: Chrome will not block P-256 root or intermediate CAs in locally trusted private PKIs. The <a href="https://googlechrome.github.io/chromerootprogram/crp/policy" rel="noopener nofollow">Chrome Root Program Policy</a> (version 1.8) already says it does not apply to enterprise, private or locally trusted CAs that issue only to their own organization.</p>
+<ul>
+<li><strong>Internal CAs</strong> pushed by Group Policy or MDM keep working in Chrome after March 15. The announcement adds that teams needing post-quantum signatures today, such as ML-DSA, can use private PKIs in Chrome.</li>
+<li><strong>CT log keys.</strong> CT logs also sign with P-256, and Chrome's CT requirements are unchanged. The change covers CA keys only.</li>
+<li><strong>Chrome on iOS.</strong> The <a href="https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/faq.md" rel="noopener nofollow">Chrome Root Store FAQ</a> says Apple's policies keep the Chrome Root Store and Chrome's verifier off iOS. The P-256 announcement does not mention iOS. Apple's own decision is in the table below.</li>
+<li><strong>Roots that are not in the store at all</strong>, such as Russia's national Russian Trusted Root CA, which users install by hand, fall outside the rule for the same reason. Our <a href="https://enterno.io/en/articles/ssl-russian-cas">guide to Russian CAs</a> explains how those chains work.</li>
+</ul>
+<p>Other browsers and platforms, from their own statements as of December 16, 2026:</p>
+<div class="p10cmp p10t p10st" tabindex="0" role="region" aria-label="Who, What they announced"><table>
+<thead><tr><th scope="col">Who</th><th scope="col">What they announced</th><th scope="col">Date</th></tr></thead>
+<tbody>
+<tr><th scope="row">Microsoft Edge and WebView2</th><td data-l="What they announced">Stop trusting site certificates that chain to a CA with an ECDSA P-256 key (<a href="https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" rel="noopener nofollow">Edge blog</a>, December 4)</td><td data-l="Date">By March 15, 2027</td></tr>
+<tr><th scope="row">Windows</th><td data-l="What they announced">Remove trust in ECDSA P-256 root certificates in the Microsoft Trusted Root Program (<a href="https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" rel="noopener nofollow">announcement</a>, December 4); the text names roots</td><td data-l="Date">February 23, 2027</td></tr>
+<tr><th scope="row">Apple</th><td data-l="What they announced">Block every CA certificate in the Apple Root Program with a P-256 key, whatever the leaf key (<a href="https://github.com/apple/apple-root-program/blob/main/policy.md" rel="noopener nofollow">policy 2.1</a>, section 1.7.1)</td><td data-l="Date">March 15, 2027</td></tr>
+<tr><th scope="row">Firefox</th><td data-l="What they announced">Mozilla is "evaluating interim mitigations" for P-256 in the Web PKI and will share a plan after talking to affected CAs (<a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/" rel="noopener nofollow">Mozilla blog</a>, December 3)</td><td data-l="Date">No date</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="fixing-a-chain-with-a-p-256-ca">Fixing a chain with a P-256 CA</h2>
+<p>You need a certificate from a chain with no P-256 CA key, deployed before March 15, 2027, or before February 23 if the chain ends at a P-256 root and Windows clients matter to you. The Chrome Root Program asked CAs to make compliant chains the default, ACME included, and to contact affected subscribers. You do not need their email to act: the check takes a minute.</p>
+<div class="p10cmp p10t p10st" tabindex="0" role="region" aria-label="Your setup, What to do"><table>
+<thead><tr><th scope="col">Your setup</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cloudflare-managed edge certificate</th><td data-l="What to do">Nothing. <a href="https://blog.cloudflare.com/pq-your-domain/" rel="noopener nofollow">Cloudflare wrote on December 11</a> that it is reissuing these onto P-384-only chains by January 15, 2027, and moving the leaf keys to P-384 as well</td></tr>
+<tr><th scope="row">Your own certificate uploaded to Cloudflare</th><td data-l="What to do">Reissue if its chain has a P-256 CA. Cloudflare's deadline for this is February 23, 2027</td></tr>
+<tr><th scope="row">Let's Encrypt, ECDSA leaf</th><td data-l="What to do">In our run the whole YE1, Root YE, ISRG Root X2 branch is P-384. Rerun the script after renewal</td></tr>
+<tr><th scope="row">Another public CA with a P-256 intermediate</th><td data-l="What to do">Ask for a reissue from a chain without P-256. Chrome recommends P-384 or RSA 3072 and up for the new chain</td></tr>
+<tr><th scope="row">Leaf expires before March 15</th><td data-l="What to do">Check which chain the renewal will come from. An early expiry date does not protect you</td></tr>
+<tr><th scope="row">Internal CA with a locally trusted root</th><td data-l="What to do">Out of scope for Chrome's rule. Plan P-384 on your own schedule</td></tr>
+</tbody>
+</table></div>
+<p>After the swap, run the script again from outside your network. A CDN or load balancer can keep serving the old chain after the origin has the new one.</p>
+
+<h2 id="ours">What the Enterno.io SSL check shows</h2><p>The check shows the site key, issuer, expiry and the chain. It does not show the key curves of certificate authorities yet, so use the form above or the script for this rule.</p><p><a href="ssl-en.html">Check certificate expiry and chain</a></p><h2 id="how">How we checked</h2><p>The chains were captured on Dec 16, 2026 from a server in Lithuania with OpenSSL 3.5.10. The keys of all 95 roots come from Chrome Root Store version 45. Chrome’s behaviour after March 15 is taken from the announcement, as it cannot be tested in advance.</p><details class="p14src"><summary>Sources<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
+<ul>
+<li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" rel="noopener nofollow">Google: Keeping HTTPS Connections Safe in Chrome, December 3, 2026, updated December 11, 2026</a></li>
+<li><a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" rel="noopener nofollow">Chrome Root Program on the CCADB public list: Chrome will soon block certificate chains that include P-256 CA keys, December 4, 2026</a></li>
+<li><a href="https://googlechrome.github.io/chromerootprogram/crp/policy" rel="noopener nofollow">Chrome Root Program Policy, version 1.8</a></li>
+<li><a href="https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/root_store.md" rel="noopener nofollow">Chrome Root Store: list of roots (version 45)</a></li>
+<li><a href="https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/chrome_root_store/faq.md" rel="noopener nofollow">Chrome Root Store: FAQ</a></li>
+<li><a href="https://blog.cloudflare.com/pq-your-domain/" rel="noopener nofollow">Cloudflare: Ahead of the deadline: how Cloudflare is upgrading your domain&#x27;s cryptography, December 11, 2026</a></li>
+<li><a href="https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/" rel="noopener nofollow">Microsoft Edge Blog: Post-quantum certificate changes coming to Microsoft Edge, December 4, 2026</a></li>
+<li><a href="https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md" rel="noopener nofollow">Microsoft Trusted Root Program: announcements (December 4, 2026)</a></li>
+<li><a href="https://github.com/apple/apple-root-program/blob/main/policy.md" rel="noopener nofollow">Apple Root Program Policy 2.1, section 1.7.1</a></li>
+<li><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/" rel="noopener nofollow">Mozilla: Accelerating our post-quantum transition, December 3, 2026</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1" rel="noopener nofollow">RFC 5280, section 4.2.2.1: Authority Information Access</a></li>
+</ul>
+</details></article></div><section class="sec faq" id="faq" aria-labelledby="faq-h"><div><h2 id="faq-h">Common questions</h2><p class="faq__ask">No answer here? Write to <a href="mailto:support@enterno.io">support@enterno.io</a></p></div><div class="faq__l"><details class="faq__i"><summary>Must I replace a P-256 site key before March 15?<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>No. The rule looks only at the keys of certificate authorities. Google advises moving sites off P-256 too, but trust does not depend on it.</p></details><details class="faq__i"><summary>My certificate expires before March 15. Am I safe?<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>Only if the next one comes from a chain without P-256. After renewal, paste the command output into the form again.</p></details><details class="faq__i"><summary>Will our internal CA break in Chrome?<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>No. The rule covers chains that end at a root in the Chrome Root Store. Roots you installed yourself are out of scope.</p></details><details class="faq__i"><summary>What about Safari, Edge and Firefox?<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>Edge and Apple announced the same date, March 15, 2027. Windows removes trust in P-256 roots on February 23, 2027. Mozilla had not named a date as of Dec 16, 2026.</p></details><details class="faq__i"><summary>How do I check many sites at once?<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>Run the script from the article over a list. Exit code 1 means P-256 was found, 2 means the site did not answer.</p></details></div></section><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Must I replace a P-256 site key before March 15?", "acceptedAnswer": {"@type": "Answer", "text": "No. The rule looks only at the keys of certificate authorities. Google advises moving sites off P-256 too, but trust does not depend on it."}}, {"@type": "Question", "name": "My certificate expires before March 15. Am I safe?", "acceptedAnswer": {"@type": "Answer", "text": "Only if the next one comes from a chain without P-256. After renewal, paste the command output into the form again."}}, {"@type": "Question", "name": "Will our internal CA break in Chrome?", "acceptedAnswer": {"@type": "Answer", "text": "No. The rule covers chains that end at a root in the Chrome Root Store. Roots you installed yourself are out of scope."}}, {"@type": "Question", "name": "What about Safari, Edge and Firefox?", "acceptedAnswer": {"@type": "Answer", "text": "Edge and Apple announced the same date, March 15, 2027. Windows removes trust in P-256 roots on February 23, 2027. Mozilla had not named a date as of Dec 16, 2026."}}, {"@type": "Question", "name": "How do I check many sites at once?", "acceptedAnswer": {"@type": "Answer", "text": "Run the script from the article over a list. Exit code 1 means P-256 was found, 2 means the site did not answer."}}]}</script><section class="sec" id="rel" aria-labelledby="rel-h"><div class="sec__head"><h2 id="rel-h">Read next</h2></div><ul class="p10g p11s3"><li><svg class="ico" aria-hidden="true"><use href="#i-lock"></use></svg><h3>ECDSA P-384 or RSA 3072 after Let&#x27;s Encrypt&#x27;s new key guidance</h3><p>Dec 9, 2026</p><a class="p10a" href="https://enterno.io/en/articles/ecdsa-vs-rsa-certificates">Read<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></li><li><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg><h3>1 in 18 Top Sites Is Near SSL Expiry: 7,220-Domain Study</h3><p>Dec 14, 2026</p><a class="p10a" href="https://enterno.io/en/articles/ssl-expiry-near-miss-study">Read<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></li><li><svg class="ico" aria-hidden="true"><use href="#i-server"></use></svg><h3>Nginx TLS configuration: an annotated path toward A+</h3><p>Nov 14, 2026</p><a class="p10a" href="https://enterno.io/en/articles/nginx-ssl-a-plus-config">Read<svg class="ico ico--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></li></ul></section><section class="fin p10fin" aria-labelledby="fin-h"><div class="fin__txt"><h2 id="fin-h">Get a reminder before the certificate expires</h2><p>An SSL monitor warns you 30, 14, 7, 3 and 1 day before expiry. Free for 10 monitors.</p></div><div class="ctas"><a class="btn btn--primary btn--lg" href="https://enterno.io/en/register">Add a website</a><a class="btn btn--ghost btn--lg" href="monitoring-en.html">How it works</a></div></section></main>
+<footer class="foot"><div class="foot__in"><div class="foot__brand"><a class="foot__logo" href="https://enterno.io/en/"><img src="logo.svg" alt="" width="28" height="28">Enterno.io</a><p>Website monitoring and analysis tools</p><ul class="fsocs"><li><a class="fsoc" href="https://t.me/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/telegram.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>Telegram</span></a></li><li><a class="fsoc" href="https://vk.ru/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/vk.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>VK</span></a></li><li><a class="fsoc" href="https://dzen.ru/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/dzen.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>Dzen</span></a></li></ul><p class="foot__note">A concept for review. Links go to current enterno.io pages; the dashboards shown are made-up examples.</p></div><div class="fcols"><div class="fcol"><p class="fcol__h">Monitoring</p><ul><li><a href="monitoring-en.html">Website monitoring</a></li><li><a href="https://enterno.io/en/heartbeat">Cron job monitoring</a></li><li><a href="https://enterno.io/en/status-settings">Status pages</a></li><li><a href="integrations-en.html">Integrations and alerts</a></li><li><a href="https://enterno.io/en/incidents">Incidents</a></li><li><a href="https://enterno.io/en/ai-visibility">AI visibility</a></li><li><a href="https://enterno.io/en/seo-guard">SEO release check</a></li><li><a href="https://enterno.io/en/radar">Competitor radar</a></li></ul></div><div class="fcol"><p class="fcol__h">Site audit</p><ul><li><a href="https://enterno.io/en/headers">HTTP Headers</a></li><li><a href="https://enterno.io/en/extended">HTTP request</a></li><li><a href="https://enterno.io/en/health">Website health score</a></li><li><a href="https://enterno.io/en/speed">Website speed</a></li><li><a href="https://enterno.io/en/security">Security</a></li><li><a href="https://enterno.io/en/seo-audit">SEO Audit</a></li><li><a href="https://enterno.io/en/redirects">Redirect Chain</a></li><li><a href="https://enterno.io/en/broken-links">Broken Links</a></li><li><a href="https://enterno.io/en/protocol-test">HTTP/2 and HTTP/3</a></li><li><a href="https://enterno.io/en/har">HAR Analyzer</a></li><li><a href="https://enterno.io/en/http-status">HTTP status codes</a></li><li><a href="https://enterno.io/en/http-compare">HTTP Compare</a></li></ul></div><div class="fcol"><p class="fcol__h">DNS and domain</p><ul><li><a href="https://enterno.io/en/dns">DNS Lookup</a></li><li><a href="https://enterno.io/en/propagation">DNS propagation</a></li><li><a href="https://enterno.io/en/mx-lookup">MX Lookup</a></li><li><a href="https://enterno.io/en/whois">WHOIS</a></li><li><a href="https://enterno.io/en/subdomain-enum">Subdomains</a></li><li><a href="https://enterno.io/en/reverse-ip">Reverse IP lookup</a></li><li><a href="https://enterno.io/en/cms">CMS Detector</a></li><li><a href="https://enterno.io/en/tech-detect">Site technologies</a></li><li><a href="https://enterno.io/en/screenshot">Screenshot</a></li></ul></div><div class="fcol"><p class="fcol__h">Security</p><ul><li><a href="https://enterno.io/en/ssl">SSL Check</a></li><li><a href="https://enterno.io/en/csp">CSP</a></li><li><a href="https://enterno.io/en/cors">CORS</a></li><li><a href="https://enterno.io/en/cookie">Cookie</a></li><li><a href="https://enterno.io/en/password-generator">Password Generator</a></li><li><a href="https://enterno.io/en/mixed-content">Mixed content</a></li><li><a href="https://enterno.io/en/malware">Malware check</a></li><li><a href="https://enterno.io/en/php2shell">PHP2Shell</a></li><li><a href="https://enterno.io/en/nginx2root">nginx2root</a></li><li><a href="https://enterno.io/en/spam">Spam blacklists</a></li><li><a href="https://enterno.io/en/abuse">IP Abuse Check</a></li><li><a href="https://enterno.io/en/rkn">RKN Check</a></li><li><a href="https://enterno.io/en/compliance">Cookie consent</a></li></ul></div><div class="fcol"><p class="fcol__h">About</p><ul><li><a href="https://enterno.io/en/about">About us</a></li><li><a href="https://enterno.io/en/tools">All Tools</a></li><li><a href="pricing-en.html">Pricing</a></li><li><a href="https://enterno.io/en/api-docs">API Documentation</a></li><li><a href="https://enterno.io/en/mcp-server">MCP Server (Claude Desktop)</a></li><li><a href="articles-en.html">Articles</a></li><li><a href="https://enterno.io/en/help">Help</a></li><li><a href="https://enterno.io/en/compare">Comparisons</a></li><li><a href="https://enterno.io/en/verified">Verified by Enterno</a></li><li><a href="https://enterno.io/en/partners">Partner program</a></li><li><a href="https://enterno.io/en/referral">Referral Program</a></li><li><a href="https://enterno.io/en/advertise">Advertise</a></li><li><a href="https://enterno.io/en/monitoring-ips">Monitoring IP addresses</a></li><li><a href="https://enterno.io/en/contact">Contact</a></li></ul></div></div></div><ul class="fhubs"><li><a href="https://enterno.io/en/headers">HTTP Headers</a></li><li><a href="https://enterno.io/en/status-codes">Status Codes</a></li><li><a href="ssl-errors-en.html">SSL Errors</a></li><li><a href="https://enterno.io/en/ports">TCP/UDP Ports</a></li><li><a href="glossary-en.html">Glossary</a></li><li><a href="https://enterno.io/en/how-to">How-to Guides</a></li><li><a href="https://enterno.io/en/research">Research</a></li><li><a href="https://enterno.io/en/alternatives">Alternatives</a></li></ul><div class="foot__bot"><div><p>© 2025–2026 Enterno.io. All rights reserved.</p><p class="foot__consent">How we process personal data is described in the <a href="https://enterno.io/en/privacy">Privacy Policy</a>. Consent to processing is given separately, at sign-up and in forms (<a href="https://enterno.io/en/consent">consent text</a>); analytics cookies can be turned off in the cookie banner. The service is provided under its <a href="https://enterno.io/en/offer">Terms</a>.</p></div><p class="foot__meta">Hosted on Selectel · Development and design by <a href="https://enterno.ru" target="_blank" rel="noopener">enterno.ru</a></p></div></footer>
+
+<script>window.ENT_I18N = { "en": {"grpAct": "Quick actions", "grpPop": "Popular", "grpRecent": "Recent", "grpTools": "Tools", "grpCheck": "Check a site", "grpCab": "Dashboard", "chkHealth": "Check %s with Health Score", "none": "Nothing found for “%s”. Open <a href=\"https://enterno.io/en/tools\">all tools</a> or the <a href=\"https://enterno.io/en/help\">help center</a>.", "menuOpen": "Open menu", "menuClose": "Close menu", "allIn": "All in section", "allTools": "All tools", "actions": [["Create a free account", "https://enterno.io/en/register", "user", "", "out"], ["Sign in", "https://enterno.io/en/login", "log-out", "", "out"], ["Add monitor", "https://enterno.io/en/monitors", "plus", "", "in"], ["Pricing", "https://enterno.io/en/pricing", "credit-card", "", ""]], "popular": ["/health", "/ssl", "/dns", "/speed", "/whois", "/ping"], "st": {"usage": {"free-low": ["3 of 10", 30], "free-high": ["9 of 10", 90], "paid-low": ["42 of 150", 28], "paid-high": ["141 of 150", 94]}, "aria": "Plan “%p”, Monitors %s. Open monitors", "left": {"free": "1 monitor left", "paid": "9 monitors left"}, "plan": {"free": "Scout", "paid": "Navigator"}, "btnPlan": {"free": "Plan “Scout”", "paid": "Plan “Navigator”"}}} };</script>
+<script src="tools-data.js"></script>
+<script src="header.js"></script>
+<script type="application/json" id="p10d">{"plans": [{"k": "scout", "n": ["Разведчик", "Scout"], "rub": [0, 0], "usd": [0, 0], "mon": 10, "intv": 5, "hist": 14, "regs": 1, "team": false, "api": 200, "has": {"reg": false, "weekly": false, "csv": false, "domain": false, "brand": false, "sso": false}}, {"k": "explorer", "n": ["Следопыт", "Explorer"], "rub": [299, 2511], "usd": [5, 51], "mon": 30, "intv": 3, "hist": 30, "regs": 1, "team": false, "api": 500, "has": {"reg": false, "weekly": false, "csv": false, "domain": false, "brand": false, "sso": false}}, {"k": "starter", "n": ["Пионер", "Pioneer"], "rub": [490, 4116], "usd": [9, 91], "mon": 75, "intv": 3, "hist": 60, "regs": 1, "team": 1, "api": 1500, "has": {"reg": false, "weekly": false, "csv": true, "domain": false, "brand": false, "sso": false}}, {"k": "pro", "n": ["Штурман", "Navigator"], "rub": [1490, 12516], "usd": [19, 193], "mon": 150, "intv": 1, "hist": 90, "regs": 12, "team": 5, "api": 10000, "has": {"reg": true, "weekly": true, "csv": true, "domain": false, "brand": false, "sso": false}}, {"k": "business", "n": ["Капитан", "Captain"], "rub": [3990, 33516], "usd": [49, 499], "mon": 750, "intv": 1, "hist": 730, "regs": 12, "team": 30, "api": 100000, "has": {"reg": true, "weekly": true, "csv": true, "domain": true, "brand": true, "sso": true}}, {"k": "enterprise", "n": ["Командующий", "Commander"], "rub": [null, null], "usd": [null, null], "mon": "∞", "intv": 1, "hist": 730, "regs": 12, "team": "∞", "api": 500000, "has": {"reg": true, "weekly": true, "csv": true, "domain": true, "brand": true, "sso": true}}], "i": 1, "reg": "https://enterno.io/en/register", "up": "upgrade-en.html"}</script>
+<script src="pack10-core.js"></script>
+<script src="pack10.js"></script>
+<script src="pack11-core.js"></script>
+<script type="application/json" id="p11d">{}</script>
+<script src="pack11.js"></script>
+<script src="pack14-core.js"></script>
+<script src="pack14.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
