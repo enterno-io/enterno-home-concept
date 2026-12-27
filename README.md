@@ -868,3 +868,13 @@ EN-версия — после согласования RU.
 - `brand-protect` считает имена в браузере, ответ встает на место примера. Занятость имени, почту и сертификаты без сервера узнать нельзя, поэтому в карточке посетителя только имена.
 - Свои лимиты всех пяти страниц: словарь `OWN` в `limits.py`.
 - Проверки: `P9_LANG=ru|en node tests/pack9-blocks.js`, `tests/fixes-blocks.js`, `tests/limits-blocks.js`, `tests/pack-sweep.js`.
+
+## Десятый пакет: страницы, которые продают подписку (27.12.2026)
+
+`pricing`, `monitoring`, `integrations`, `integration-telegram`, `integration-slack`, `upgrade`, `payment` — RU и `-en`.
+
+- `pack10_data.py` — тарифы, таблица сравнения и каналы: цифры на всех семи страницах берутся отсюда. `pack10.py` — тексты и сборка, `pack10.css`, `pack10.js`.
+- `pack10-core.js` — расчеты без страницы: подбор тарифа, время до тревоги, смена тарифа, проверка вида адреса Slack.
+- Лимит команды включает владельца: один коллега требует двух мест.
+- Состояния: `?acct=guest|free|trial|paid`, `?per=y`; `upgrade?from=free|trial|starter|pro&to=…`; `payment?state=paid|pending|failed|none|unknown|signed_out`.
+- Сборка: `python3 pack10.py`. Проверки: `node tests/pack10-core.js`, `node tests/pack10.js 1440,390` (сервер поднимает сам).

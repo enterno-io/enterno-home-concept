@@ -1,0 +1,33 @@
+const C = require('../pack10-core.js'); let ok = 0, bad = 0;
+const eq = (n, a, b) => { JSON.stringify(a) === JSON.stringify(b) ? ok++ : (bad++, console.log('ПРОВАЛ', n, JSON.stringify(a), '≠', JSON.stringify(b))); };
+const P = JSON.parse(require('child_process').execSync('python3 -c "import pack10,json;print(json.dumps(pack10.plan_js()))"', { cwd: __dirname + '/..' }));
+const pick = (mon, intv, team, flags = []) => { const r = C.pickPlan(P, { mon, intv, team, flags }); return [P[r.i].k, r.why]; };
+eq('5 сайтов', pick(5, 5, 0), ['scout', []]);
+eq('11 сайтов', pick(11, 5, 0), ['explorer', ['mon']]);
+eq('граница 10', pick(10, 5, 0)[0], 'scout'); eq('граница 30', pick(30, 3, 0)[0], 'explorer'); eq('31', pick(31, 3, 0)[0], 'starter');
+eq('раз в 3', pick(1, 3, 0), ['explorer', ['intv']]); eq('раз в минуту', pick(1, 1, 0), ['pro', ['intv']]);
+/* лимит команды в продукте включает владельца (src/team.php) */
+eq('1 коллега', pick(1, 5, 1)[0], 'pro'); eq('4 коллеги', pick(1, 5, 4)[0], 'pro'); eq('5 коллег', pick(1, 5, 5)[0], 'business'); eq('29 коллег', pick(1, 5, 29)[0], 'business'); eq('30 коллег', pick(1, 5, 30)[0], 'enterprise');
+eq('151', pick(151, 5, 0)[0], 'business'); eq('751', pick(751, 5, 0)[0], 'enterprise');
+eq('регионы', pick(1, 5, 0, ['reg'])[0], 'pro'); eq('свой домен', pick(1, 5, 0, ['domain'])[0], 'business'); eq('CSV', pick(1, 5, 0, ['csv'])[0], 'starter');
+eq('SSO', pick(1, 5, 0, ['sso']), ['business', ['sso']]); eq('недельный', pick(1, 5, 0, ['weekly'])[0], 'pro');
+eq('тревога 5×3', C.alertTime(5, 3), { min: 10, max: 15 }); eq('тревога 1×1', C.alertTime(1, 1), { min: 0, max: 1 });
+const d = s => new Date(s + 'T12:00:00'), iso = x => [x.getFullYear(), x.getMonth() + 1, x.getDate()].join('-');
+eq('31 января + месяц', iso(C.addMonths(d('2027-01-31'), 1)), '2027-2-28'); eq('год', iso(C.addMonths(d('2026-12-27'), 12)), '2027-12-27');
+const ch = o => { const r = C.change(Object.assign({ now: d('2026-12-27'), months: 1, bonus: 'pro', left: 0 }, o)); return [r.kind, r.end ? iso(r.end) : '', r.keep, r.lost]; };
+eq('с бесплатного', ch({ from: 'scout', to: 'pro', rankFrom: 0, rankTo: 3 }), ['new', '2027-1-27', 0, 0]);
+eq('продление хранит дни', ch({ from: 'pro', to: 'pro', rankFrom: 3, rankTo: 3, left: 10 }), ['renew', '2027-2-6', 10, 0]);
+eq('повышение теряет дни', ch({ from: 'starter', to: 'pro', rankFrom: 2, rankTo: 3, left: 18 }), ['up', '2027-1-27', 0, 18]);
+eq('понижение', C.change({ from: 'pro', to: 'starter', rankFrom: 3, rankTo: 2, left: 5, months: 1, now: d('2026-12-27') }), { kind: 'down' });
+eq('пробный на Штурман', ch({ from: 'pro', to: 'pro', rankFrom: 3, rankTo: 3, left: 6, trial: true }), ['trial', '2027-2-2', 6, 0]);
+/* понижение закрыто и на пробном: subscriptionCheckoutDecision сравнивает только ранги */
+eq('пробный на Пионер', ch({ from: 'pro', to: 'starter', rankFrom: 3, rankTo: 2, left: 6, trial: true })[0], 'down');
+eq('пробный на Капитан', ch({ from: 'pro', to: 'business', rankFrom: 3, rankTo: 4, left: 6, trial: true }), ['trial', '2027-1-27', 0, 6]);
+['https://hooks.slack.com:443/services/T/B/x', 'https://:p@hooks.slack.com/services/T/B/x', 'https://HOOKS.SLACK.COM/services/T/B/x'].forEach(v => eq(v, C.slackUrl(v), 'host'));
+eq('slack ?', C.slackUrl('https://hooks.slack.com/services/T/B/x?'), 'path');
+eq('slack ok', C.slackUrl('https://hooks.slack.com/services/T0/B0/x'), 'ok'); eq('slack http', C.slackUrl('http://hooks.slack.com/services/T0/B0/x'), 'https');
+eq('slack чужой', C.slackUrl('https://hooks.slack.com.evil.ru/services/T/B/x'), 'host'); eq('slack логин', C.slackUrl('https://a@hooks.slack.com/services/T/B/x'), 'host');
+eq('slack путь', C.slackUrl('https://hooks.slack.com/'), 'path'); eq('slack пусто', C.slackUrl(' '), 'empty'); eq('slack мусор', C.slackUrl('abc'), 'url');
+eq('почта', C.email(' a.b@shop.ru '), 'a.b@shop.ru'); eq('почта с командой', C.email('a@b.ru; rm'), ''); eq('почта $()', C.email('$(x)@b.ru'), '');
+eq('адрес', C.host('https://Shop.example/a?b'), 'shop.example'); eq('адрес без точки', C.host('shop'), ''); eq('адрес с тегом', C.host('<b>.ru'), '');
+console.log(`pack10-core: ${ok} прошло, ${bad} провалов`); process.exit(bad ? 1 : 0);

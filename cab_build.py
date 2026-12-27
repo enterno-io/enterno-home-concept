@@ -2481,5 +2481,6 @@ if __name__ == '__main__':
     assert 'style="' not in out
     assert 'ё' not in out and 'Ё' not in out, 'буква ё'
     assert 'ChatGPT' not in out and 'OpenAI' not in out
+    out = out.replace('href="https://enterno.io/upgrade"', 'href="upgrade.html"').replace('href="https://enterno.io/pricing"', 'href="pricing.html"')
     (D / OUT).write_text(out, encoding='utf-8')
     print('ok', OUT, len(out))

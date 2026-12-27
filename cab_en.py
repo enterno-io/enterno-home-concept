@@ -251,6 +251,7 @@ def build():
         for m in (left + jleft)[:20]:
             print('  ', m)
         sys.exit(1)
+    page = page.replace('href="pricing.html"', 'href="pricing-en.html"').replace('href="upgrade.html"', 'href="upgrade-en.html"')
     open(os.path.join(HERE, 'dashboard-en.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(HERE, 'cab-en.js'), 'w', encoding='utf-8').write(src)
     print('ok dashboard-en.html', len(page.encode()), 'cab-en.js', len(src.encode()))

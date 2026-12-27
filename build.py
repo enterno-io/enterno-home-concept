@@ -801,6 +801,9 @@ def shell(lang, main):
     tail = tail.replace('<script src="header.js"></script>', '<script src="header.js"></script>\n<script src="home.js"></script>')
     out = head + sprite + main + '\n' + footer_html(t) + tail
     out = out.replace('30% с оплат клиентов 12 месяцев', '30% с оплат клиентов').replace('30% of client payments for 12 months', '30% of client payments')
+    # страницы десятой волны открываются внутри концепта
+    for k in ('pricing', 'monitoring', 'integrations', 'upgrade'):
+        out = out.replace(f'href="{t["base"]}/{k}"', f'href="{k}{"" if lang == "ru" else "-en"}.html"')
     assert 'ё' not in out and 'Ё' not in out
     assert lang != 'ru' or 'ChatGPT' not in out, 'на русской версии ChatGPT не показываем'
     return out
