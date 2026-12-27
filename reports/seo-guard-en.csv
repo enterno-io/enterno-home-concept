@@ -1,0 +1,33 @@
+﻿Check,Status,Found,What it means
+Open to search,failed,/catalog/,noindex
+Server response,passed,200,All 3 pages
+Canonical,needs work,/price/,Points to the home page
+H1,needs work,/,Missing
+Title,tip,/,18 characters shorter
+Description,tip,/,Changed
+Text,passed,none lost,Under 20%
+Schema.org markup,passed,in place,JSON-LD
+Internal links,passed,64,Was 64
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Remove noindex from the catalogue,High,Right away,the catalogue stays in search,"<meta name=""robots"" content=""index, follow"">",curl -s https://example.com/catalog/ | grep -i noindex finds nothing
+Restore the canonical on the price page,Medium,Right away,the right page is in search,"<link rel=""canonical"" href=""https://example.com/price/"">",In the code of /price/ the canonical matches the page address
+Restore the H1 on the home page,Medium,Right away,the page topic is clear,<h1>Windows with fitting</h1>,The home page has exactly one H1
+Add the check to your pipeline,Nice to have,This week,breakage is seen on release day,"seo-check:
+  stage: .post
+  image: alpine
+  rules:
+    - if: $CI_COMMIT_BRANCH == ""main""
+  script:
+    - |
+      apk add --no-cache curl jq
+      API=https://enterno.io/api/v4/seo-guard
+      KEY=""X-API-Key: $ENTERNO_KEY""
+      curl -fsS -H ""$KEY"" -d domain=example.com -d version=""$CI_COMMIT_SHA"" ""$API?action=deployments""
+      for i in $(seq 40); do
+        sleep 15
+        R=$(curl -fsS -H ""$KEY"" ""$API?action=verdict&domain=example.com"")
+        [ ""$(echo ""$R"" | jq .data.pending)"" = false ] && break
+      done
+      echo ""$R"" | jq .data
+      test ""$(echo ""$R"" | jq .data.exit_code)"" -lt 3",The pipeline has a green seo-check job

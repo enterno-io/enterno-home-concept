@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+exarnple.com,failed,"site, mail",Has a certificate
+example-pay.com,failed,"site, mail",Has a certificate
+example.shop,needs work,site,No mail
+exampel.com,tip,taken,No site
+Other zones,passed,5 free,"net, org, store"
+Typos,passed,1 free,exmple.com
+DMARC,needs work,missing,On your domain
+SPF,passed,present,On your domain
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Warn those who pay,High,Right away,a fake invoice is not paid,"Our only domain is example.com. Emails from exarnple.com and example-pay.com are not ours. We change bank details only in a contract. If you get such an email, call the number on example.com.",Accounting and key customers confirmed they read it
+Complain to the registrar,High,Right away,the review has started,"whois exarnple.com | grep -iE ""registrar|abuse|created""",The registrar sent a ticket number
+Stop emails sent in your name,Medium,This week,you see who writes as you,"_dmarc.example.com.  TXT  ""v=DMARC1; p=none; rua=mailto:dmarc@example.com""",dig +short _dmarc.example.com TXT shows the record
+Take two close names,Nice to have,This week,nobody else takes the name,Buy the name in a neighbouring zone and the hyphenated variant at your registrar. Redirect them to example.com.,The purchased name opens your site

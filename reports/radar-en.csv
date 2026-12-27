@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+Business,needs work,+20%,$29 → $35
+Enterprise,needs work,−10%,$99 → $89
+Team,tip,new,$55
+Start,passed,the same,$12
+H1,tip,changed,Now for sales teams
+Description,passed,the same,
+The page opens,passed,200,
+Price markup,passed,JSON-LD,4 offers
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Tell the sales team,High,Right away,the answer is ready,"Competitor example.com as of today:
+• Business is $35, was $29
+• Enterprise is $89, was $99
+• a new Team plan at $55
+Our price has not changed.",Every manager can name the competitor’s new price
+Write to those who were choosing,Medium,This week,undecided buyers return,"Hello! You were comparing us with other services. Our price is the same: [price]. If it still matters, I can show it in 15 minutes.",The email went to everyone who asked for a comparison in 3 months
+Update the comparison table,Medium,This week,visitors see correct numbers,"Plan: Team
+Competitor price: $55, checked 27 Dec 2026
+Our closest plan: [name, price]
+Included with us and not with them: [list]",The table shows the check date and current prices
+Add the competitor’s home page,Nice to have,This week,you see both prices and promises,Press “Add page” in the project and paste https://example.com/,"The list has two pages, both with a first record"

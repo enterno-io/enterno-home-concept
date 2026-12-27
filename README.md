@@ -858,3 +858,13 @@ EN-версия — после согласования RU.
 - `compliance-152` в каталог не входит: в каталоге продукта такой карточки нет, ссылка стоит на странице `compliance`.
 - Нормы 152-ФЗ и КоАП сверены с текстом законов 27.12.2026. При изменении закона править `p8_cp.py`, `p8_fz.py` и `pack8-core.js`.
 - Проверки: `P8_LANG=ru|en node tests/pack8-blocks.js`, `tests/fixes-blocks.js`, `tests/limits-blocks.js`, `tests/pack-sweep.js`.
+
+## Девятый пакет инструментов (27.12.2026)
+
+`seo-guard`, `radar`, `agency-leads`, `brand-protect`, `agent-commerce` — RU и `-en`. Схема восьмого пакета.
+
+- `p9_*.py` — данные страниц, `pack9_data.py` — раскладка, `pack9.py` — свои кирпичи первого экрана, форма и рабочие блоки, `pack9.css`, `pack9.js`.
+- `pack9-core.js` — расчеты без страницы (сравнение двух версий страницы и двух прайсов, балл сайта, похожие имена и Punycode, разбор разметки товара). Проверка в Node: `node tests/pack9-core.js`.
+- `brand-protect` считает имена в браузере, ответ встает на место примера. Занятость имени, почту и сертификаты без сервера узнать нельзя, поэтому в карточке посетителя только имена.
+- Свои лимиты всех пяти страниц: словарь `OWN` в `limits.py`.
+- Проверки: `P9_LANG=ru|en node tests/pack9-blocks.js`, `tests/fixes-blocks.js`, `tests/limits-blocks.js`, `tests/pack-sweep.js`.

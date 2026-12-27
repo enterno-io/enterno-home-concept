@@ -1,0 +1,38 @@
+﻿Check,Status,Found,What it means
+Name and price,passed,present,12 of 12 products
+Currency,failed,missing,All products
+Stock,failed,missing,All products
+Article number and brand,needs work,missing,"sku, brand"
+Barcode,tip,missing,Can wait
+Without scripts,passed,readable,The price is in the HTML
+Canonical,passed,present,
+Cart,passed,works,The button was found
+Checkout,passed,reachable,No order was placed
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Add currency and stock,High,Right away,the product can be compared and bought,"<script type=""application/ld+json"">
+{
+  ""@context"": ""https://schema.org"",
+  ""@type"": ""Product"",
+  ""name"": ""Oslo armchair, grey"",
+  ""image"": [""https://example.com/img/oslo.jpg""],
+  ""sku"": ""OSLO-GR"",
+  ""brand"": { ""@type"": ""Brand"", ""name"": ""Oslo"" },
+  ""offers"": {
+    ""@type"": ""Offer"",
+    ""price"": ""249"",
+    ""priceCurrency"": ""USD"",
+    ""availability"": ""https://schema.org/InStock""
+  }
+}
+</script>",Paste the page code below: no required gaps
+Show the article number and brand,Medium,Right away,the product is easier to find,"""sku"": ""OSLO-GR"",
+""brand"": { ""@type"": ""Brand"", ""name"": ""Oslo"" },",Different colours have different article numbers
+Check your three best sellers,Medium,This week,no empty products,"for u in oslo bergen malmo; do
+  curl -s ""https://example.com/product/$u/"" | grep -oE '""(price|priceCurrency|availability|sku)"": ?""[^""]*""'
+done",Every product has four filled fields
+Decide whether you need a protocol,Nice to have,This week,no effort is wasted,"Where our buyers search: [Google / Yandex / other]
+Store platform: [name]
+Is there a ready module: [yes / no, link]
+Who connects it: [name]
+Deadline: [date]","The document has a decision, even if it is “not yet”"

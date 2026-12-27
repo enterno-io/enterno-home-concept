@@ -28,6 +28,21 @@ OWN = {
     'attack-surface': dict(trust=('3 хоста бесплатно', '3 hosts free'), row=('Хостов под наблюдением', 'Hosts under watch'), vals=('3', '10', '25', '100'),
         lead=('Поиск имен в счет не входит, считаются только хосты с проверкой портов. Трех хватает для сайта, почты и базы.', 'Finding names does not count, only hosts with a port check do. Three are enough for a site, mail and a database.'),
         strip=(('Десять хостов под наблюдением за 299 ₽', 'Ten hosts under watch for $5'), ('На «Следопыте» 10 хостов вместо 3, полная проверка раз в неделю и отчет в PDF.', 'Explorer gives 10 hosts instead of 3, a full check once a week and a PDF report.'))),
+    'seo-guard': dict(trust=('3 страницы бесплатно', '3 pages free'), row=('Страниц под наблюдением', 'Pages under watch'), vals=('3', '10', '25', '100'),
+        lead=('Трех страниц хватает для главной, каталога и заказа. Тариф нужен, когда важных разделов больше или релизы идут каждую неделю.', 'Three pages cover the home page, the catalogue and the order form. A plan helps when you have more key sections or release every week.'),
+        strip=(('Десять страниц под наблюдением за 299 ₽', 'Ten pages under watch for $5'), ('На «Следопыте» 10 страниц вместо 3, сравнение раз в 6 часов и отчет в PDF.', 'Explorer gives 10 pages instead of 3, a comparison every 6 hours and a PDF report.'))),
+    'radar': dict(trust=('3 страницы бесплатно', '3 pages free'), row=('Страниц под наблюдением', 'Pages under watch'), vals=('3', '10', '25', '100'),
+        lead=('Трех страниц хватает на одного конкурента. Тариф нужен, когда их несколько или вы следите за карточками товаров.', 'Three pages are enough for one competitor. A plan helps when you have several or watch product pages.'),
+        strip=(('Десять страниц под наблюдением за 299 ₽', 'Ten pages under watch for $5'), ('На «Следопыте» 10 страниц вместо 3, чтение раз в сутки и отчет в PDF.', 'Explorer gives 10 pages instead of 3, a daily read and a PDF report.'))),
+    'agency-leads': dict(trust=('3 сайта в час бесплатно', '3 sites an hour free'), row=('Сайтов в списках за месяц', 'Sites in lists per month'), vals=('0', '0', '300', '1500'),
+        lead=('Один сайт можно проверить бесплатно. Списки открываются с «Пионера»: 300 сайтов в месяц хватает, чтобы писать по десятку компаний в день.', 'You can check one site for free. Lists start with Pioneer: 300 sites a month are enough to write to a dozen companies a day.'),
+        strip=(('Списки сайтов на «Пионере» за 490 ₽', 'Site lists on Pioneer for $9'), ('300 сайтов в месяц, загрузка CSV и отчет для клиента. На «Следопыте» за 299 ₽ списков нет.', '300 sites a month, CSV upload and a client report. Explorer for $5 has no lists.'))),
+    'brand-protect': dict(trust=('10 имен бесплатно', '10 names free'), row=('Имен под наблюдением на бренд', 'Names under watch per brand'), vals=('10', '25', '50', '150'),
+        lead=('Десять имен закрывают соседние зоны. Тариф нужен, чтобы дойти до похожих букв и опечаток.', 'Ten names cover neighbouring zones. A plan gets you to similar letters and typos.'),
+        strip=(('Двадцать пять имен под наблюдением за 299 ₽', 'Twenty-five names under watch for $5'), ('На «Следопыте» 25 имен вместо 10, проверка раз в неделю и отчет в PDF.', 'Explorer gives 25 names instead of 10, a weekly check and a PDF report.'))),
+    'agent-commerce': dict(trust=('2 проверки в месяц бесплатно', '2 free checks a month'), row=('Проверок магазина в месяц', 'Store checks per month'), vals=('2', '8', '20', '60'),
+        lead=('Двух проверок хватает, чтобы увидеть пропуски и убедиться, что вы их закрыли. Тариф нужен для проверки каждую неделю.', 'Two checks are enough to see the gaps and confirm you closed them. A plan is for a check every week.'),
+        strip=(('Проверка магазина каждую неделю за 299 ₽', 'A weekly store check for $5'), ('На «Следопыте» 8 проверок в месяц вместо 2 и отчет в PDF.', 'Explorer gives 8 checks a month instead of 2 and a PDF report.'))),
 }
 PAGES = {'compliance': ('Страниц за проверку', 'Pages per check', ['3', '5', '10', '30'])}
 

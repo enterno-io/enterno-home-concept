@@ -1,0 +1,33 @@
+﻿Проверка;Статус;Нашли;Что это значит
+Открыта для поиска;ошибка;/catalog/;noindex
+Ответ сервера;в порядке;200;Все 3 страницы
+Canonical;замечание;/price/;Ведет на главную
+H1;замечание;/;Пропал
+Title;совет;/;Стал короче на 18 знаков
+Описание;совет;/;Изменилось
+Текст;в порядке;без потерь;Меньше 20%
+Разметка schema.org;в порядке;на месте;JSON-LD
+Внутренние ссылки;в порядке;64;Было 64
+
+Правка;Важность;Срок;Что даст;Как сделать;Как проверить
+Уберите noindex с каталога;Важно;Сразу;каталог остается в поиске;"<meta name=""robots"" content=""index, follow"">";curl -s https://example.ru/catalog/ | grep -i noindex ничего не находит
+Верните canonical на странице цен;Средне;Сразу;в поиске нужная страница;"<link rel=""canonical"" href=""https://example.ru/price/"">";В коде /price/ canonical совпадает с адресом страницы
+Верните H1 на главную;Средне;Сразу;тема страницы понятна;<h1>Окна с установкой</h1>;На главной ровно один H1
+Добавьте проверку в сборку;Желательно;На этой неделе;поломка видна в день релиза;"seo-check:
+  stage: .post
+  image: alpine
+  rules:
+    - if: $CI_COMMIT_BRANCH == ""main""
+  script:
+    - |
+      apk add --no-cache curl jq
+      API=https://enterno.io/api/v4/seo-guard
+      KEY=""X-API-Key: $ENTERNO_KEY""
+      curl -fsS -H ""$KEY"" -d domain=example.ru -d version=""$CI_COMMIT_SHA"" ""$API?action=deployments""
+      for i in $(seq 40); do
+        sleep 15
+        R=$(curl -fsS -H ""$KEY"" ""$API?action=verdict&domain=example.ru"")
+        [ ""$(echo ""$R"" | jq .data.pending)"" = false ] && break
+      done
+      echo ""$R"" | jq .data
+      test ""$(echo ""$R"" | jq .data.exit_code)"" -lt 3";В сборке появилась задача seo-check с зеленой отметкой

@@ -1,0 +1,19 @@
+﻿Check,Status,Found,What it means
+Secure address,failed,+18,No redirect to HTTPS
+Phone version,failed,+11,No meta viewport
+Response time,passed,0.6 s,Under 1.5 s
+Title,needs work,+10,Empty
+Description,needs work,+7,Missing
+H1,passed,present,
+Company markup,tip,present,LocalBusiness
+Request form,needs work,+10,No privacy link
+Policy on the site,passed,present,In the footer
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Write about HTTPS,High,Right away,there is a reason to talk,Hello! I visited example.com and the browser says “Not secure”. Your customers see it too. It takes a day to set up and the site keeps working. Shall I send a short list of other things I noticed?,The email went to the address for business offers
+Prepare one phone screen,High,Right away,the client sees the difference,"Page: home page of example.com
+Now: tiny text, the button does not fit
+We offer: larger text, a phone number on top, a two-field form
+Time: [days], price: [amount]",The mock-up opens on a phone by link
+Send the report,Medium,This week,you have something to discuss,"Open the site review, press “Copy link” and paste it into your reply.",The link opens without a login
+Remind once,Nice to have,This week,nobody is annoyed,"Hello! I wrote last week about example.com. If this is not a good time, just say so and I will not write again.",Your table has the reminder date and the answer
