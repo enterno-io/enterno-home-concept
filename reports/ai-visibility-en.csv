@@ -1,0 +1,24 @@
+﻿Check,Status,Found,What it means
+Answers with you,needs work,1 of 4,Second place
+First place,failed,0 of 4,BrightHome comes first
+Link to your site,failed,no,Web search was off
+Not mistaken for another,passed,yes,The AI named the right service
+Answers received,passed,4 of 4,No failures
+Precision,needs work,low,You need 10 answers to conclude
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Write a page for the main question,High,Right away,the AI has something to cite,"Windows installed in one day in Leeds
+
+Who it suits: a flat, 1 to 4 windows.
+Price: from [price] per window, fitted.
+Timing: survey tomorrow, fitting in [number] days.
+Warranty: [term] and what it covers.
+When we are not a fit: [an honest case].",The page opens without a login and answers in the first paragraph
+Open the site to AI search robots,Medium,Right away,new pages reach AI search,"User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+Allow: /",The access check shows “open”
+Get listed where answers come from,High,This week,others talk about you too,"Daisy Windows, Leeds
+Windows supplied and fitted in one day
+Price: from [price] per window
+Site: https://example.com/",The listings match the site
+Repeat the same questions,Medium,This week,you see whether the change helped,Which company should I choose to replace windows in Leeds and why?,You have at least 10 answers before and after

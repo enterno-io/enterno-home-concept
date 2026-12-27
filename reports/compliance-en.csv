@@ -1,0 +1,20 @@
+﻿Check,Status,Found,What it means
+Trackers before the answer,failed,2,Should be 0
+Trackers after a refusal,failed,1,Should be 0
+Refusal on the first step,failed,no,Hidden in settings
+Consent checkbox,failed,ticked,It should be empty
+Form submission,passed,HTTPS,Data is encrypted
+Policy link next to forms,passed,present,In both forms
+Privacy policy,passed,opens,/privacy/
+Cookie description,needs work,missing,Add a section
+Third-party services,needs work,Hotjar,Name the recipient and country
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Start Google Analytics only after consent,High,Right away,the visitor’s answer is respected,"<script type=""text/plain"" data-category=""analytics"" src=""https://www.googletagmanager.com/gtag/js?id=G-EXAMPLE""></script>",Google Analytics is gone from “No answer” and “Refused”
+Put the refusal button next to consent,High,Right away,consent is given freely,"<button type=""button"" data-consent=""no"">Only necessary</button>
+<button type=""button"" data-consent=""yes"">Accept all</button>","Both buttons are visible at once, on a phone too"
+Remove the tick set in advance,Medium,Right away,you have proof of consent,"<input type=""checkbox"" name=""consent"" required>",The form is not sent until the person ticks the box
+Describe cookies in the policy,Medium,This week,visitors know what they agree to,"Name: _ga
+Set by: Google Analytics
+Purpose: tell visitors apart
+Expires: 2 years",Every cookie from the report is in the policy

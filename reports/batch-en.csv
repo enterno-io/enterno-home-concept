@@ -1,0 +1,21 @@
+﻿Check,Status,Found,What it means
+shop.example.com,failed,502,It was 200 a week ago
+/catalog/old/,failed,404,The page was removed
+/contacts,needs work,2 steps,One is enough
+The other five,passed,200,Responding
+blog.example.com,needs work,4 days,Until 31 Dec 2026
+example.com,passed,62 days,Renews automatically
+A records,passed,all present,Every name resolves
+MX,passed,2,Mail is set up
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Bring the shop back: shop.example.com returns 502,High,Right away,the shop takes orders again,"grep shop.example.com /var/log/nginx/error.log | tail -n 20
+systemctl --failed",curl -sSI https://shop.example.com/ shows 200
+Renew the blog.example.com certificate,High,Right away,the blog opens without warnings,"certbot renew --cert-name blog.example.com --dry-run
+certbot renew --cert-name blog.example.com",The SSL check shows a new expiry date
+Redirect the removed page,Medium,This week,"people reach the catalogue, not an error","location = /catalog/old/ {
+    return 301 https://example.com/catalog/;
+}",The old address opens the catalogue in one step
+Remove the extra step before /contacts/,Medium,This week,the page opens faster,"location = /contacts {
+    return 301 https://example.com/contacts/;
+}",The chain has one 301 and then 200

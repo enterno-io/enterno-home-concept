@@ -847,3 +847,14 @@ EN-версия — после согласования RU.
 - `http-compare` и `compare-sites` просят два адреса: кнопка стоит после обоих полей. `downtime-calc` и `formatter` адрес не проверяют, ответ встает на место примера.
 - Версии PHP и nginx сверены 26.12.2026 и записаны в `pack7-core.js`; при выходе новых их нужно обновить там же и в `p7_ph.py`, `p7_ng.py`.
 - Проверки: `P7_LANG=ru|en node tests/pack7-blocks.js <база>`, `tests/fixes-blocks.js`, `tests/pack-sweep.js`.
+
+## Восьмой пакет инструментов (27.12.2026)
+
+`extended`, `batch`, `heartbeat`, `compliance`, `compliance-152`, `ai-visibility`, `accessibility`, `attack-surface` — RU и `-en`. Схема седьмого пакета.
+
+- `p8_*.py` — данные страниц, `pack8_data.py` — раскладка, `pack8.py` — свои кирпичи первого экрана, формы и рабочие блоки, `pack8.css`, `pack8.js`.
+- `pack8-core.js` — расчеты без страницы (разбор curl, списков и карты сайта, расписаний cron, кода счетчиков, ответов нейросетей, цветов и HTML, записей DNS). Проверка в Node: `node tests/pack8-core.js`.
+- Свои лимиты вместо «проверок в день» у `heartbeat`, `accessibility`, `attack-surface` и `ai-visibility`: словарь `OWN` в `limits.py`.
+- `compliance-152` в каталог не входит: в каталоге продукта такой карточки нет, ссылка стоит на странице `compliance`.
+- Нормы 152-ФЗ и КоАП сверены с текстом законов 27.12.2026. При изменении закона править `p8_cp.py`, `p8_fz.py` и `pack8-core.js`.
+- Проверки: `P8_LANG=ru|en node tests/pack8-blocks.js`, `tests/fixes-blocks.js`, `tests/limits-blocks.js`, `tests/pack-sweep.js`.

@@ -1,0 +1,17 @@
+﻿Check,Status,Found,What it means
+Separate consent,failed,no,Merged with the terms
+Policy next to the callback form,failed,no,/callback
+Form submission,passed,HTTPS,Data is encrypted
+Policy,passed,opens,/privacy/
+Consent to mailings,passed,separate,The box is empty
+Services abroad,needs work,Google Analytics,Needs a separate notice
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Make consent separate,High,Right away,you can prove consent,"<label><input type=""checkbox"" name=""consent"" required>
+  I give <a href=""/consent/"">consent to the processing of my personal data</a></label>","The form has two boxes, both empty"
+Link the policy next to the callback form,Medium,Right away,people see what happens to their data,"<p>How we handle data: <a href=""/privacy/"">personal data policy</a></p>",The policy opens from /callback
+Check the Roskomnadzor notice,High,Right away,"no exposure under article 13.11, part 10",https://pd.rkn.gov.ru/operators-registry/operators-list/,The company is in the registry and the purposes match the site
+Prepare for a breach,Medium,This week,the team meets the deadline,"Who reports to Roskomnadzor: [name, phone]
+Who closes access: [name, phone]
+Within 24 hours: what happened, causes, measures
+Within 72 hours: the result of the internal inquiry",The note is where people will find it at night

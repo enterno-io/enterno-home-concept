@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+Run on 27 Dec,failed,no signal,Due by 04:00
+Run on 26 Dec,passed,19 minutes,Code 0
+Runs 14–25 Dec,passed,12 of 12,All with code 0
+Duration,needs work,from 12 to 19 minutes,Growing for two weeks
+Grace,passed,60 minutes,Three times the usual run
+Email,passed,on,Sent at 04:00
+Telegram,passed,on,Sent at 04:00
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+See what cron was doing at 03:00,High,Right away,you know what to fix: cron or the script,"systemctl status cron
+journalctl -u cron --since ""02:55"" --until ""03:10""","The log has a CMD line with your command, or it is missing"
+Start cron and enable it at boot,High,Right away,jobs run on schedule again,systemctl enable --now cron,systemctl is-enabled cron answers enabled
+Make a copy now instead of waiting for the night,High,Right away,you have something to restore from,"/opt/backup.sh; echo ""code $?""",Code 0 and a file with today’s date
+Add a start signal and a time limit,Medium,This week,you notice the growth before a failure,"0 3 * * * R=$(date +\%s); curl -fsS -m 10 -o /dev/null ""https://enterno.io/api/heartbeat/TOKEN?state=start&run_id=$R""; /opt/backup.sh; curl -fsS -m 10 --retry 3 --retry-max-time 20 -o /dev/null ""https://enterno.io/api/heartbeat/TOKEN?run_id=$R&exit_code=$?""",The next run shows its duration

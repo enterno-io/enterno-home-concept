@@ -1,0 +1,24 @@
+﻿Check,Status,Found,What it means
+Address,passed,example.com,The name resolves and connects
+Method at the last step,failed,GET,POST was sent
+Request body,failed,lost,At the 301 step
+Status code,failed,405,201 expected
+Allow,passed,POST,The server names the right method
+Content-Type,passed,application/json,Matches the body
+Cache-Control,needs work,none,Keep API responses out of caches: no-store
+Strict-Transport-Security,needs work,none,Browsers will not remember https
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Call the API over https directly,High,Right away,orders are created again,grep -rn 'http://example.com/api' ./src ./config,"The command finds nothing, and an order returns 201"
+Test the request with the right body format,High,Right away,you know the API itself works,"curl -sS -i https://example.com/api/orders \
+  -H 'Content-Type: application/json' \
+  --data-raw '{""sku"":""WD-13"",""qty"":2}'",The response is 201 with an order number. Use a test product on a live API
+Replace 301 with 308 for the API,Medium,This week,old clients stop losing orders,"location /api/ {
+    return 308 https://$host$request_uri;
+}
+location / {
+    return 301 https://$host$request_uri;
+}",curl -sSI http://example.com/api/orders shows 308
+Set a timeout in the code,Medium,This week,an API failure does not stop the site,"const res = await fetch('https://example.com/api/orders', {
+  signal: AbortSignal.timeout(10000),
+});",With the server down the program gives up in 10 seconds

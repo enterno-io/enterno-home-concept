@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+"3306, db",failed,open,"A database, close it"
+"22, www",needs work,open,Key login only
+"80, 443, www",passed,open,The site needs them
+Forgotten CNAME,failed,promo,The target is gone
+Zone transfer,passed,closed,The full list of names is not given out
+CAA,tip,missing,Say who may issue certificates
+www certificate,passed,61 days,Renews by itself
+Security headers,needs work,2 missing,"HSTS, CSP"
+Private files,passed,not served,".git, .env"
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Close the database to the internet,High,Right away,only the web server connects to the database,"ufw delete allow 3306/tcp
+ufw allow from 203.0.113.10 to any port 3306 proto tcp
+ufw status","From your computer, nc -zv db.example.com 3306 does not connect"
+Delete the promo record,High,Right away,nobody can take the name,Find the CNAME record promo.example.com in the DNS panel and delete it.,The command dig +short promo.example.com returns nothing
+Turn off password login on www,Medium,This week,there is nothing to guess,"PermitRootLogin prohibit-password
+PasswordAuthentication no",ssh -o PubkeyAuthentication=no www.example.com says Permission denied
+Give every name an owner,Nice to have,This week,no more forgotten servers,"Name: test.example.com
+Purpose: checks before release
+Owner: [name]
+Needed until: [date]",Each of the six names has an owner and a date

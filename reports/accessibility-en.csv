@@ -1,0 +1,22 @@
+﻿Check,Status,Found,What it means
+Field labels,failed,missing on 3 of 4,WCAG 4.1.2
+Button names,passed,present,WCAG 4.1.2
+Keyboard use,tip,check by hand,WCAG 2.1.1
+Image descriptions,failed,missing on 6 of 18,WCAG 1.1.1
+Text contrast,needs work,3.0:1 in 14 places,WCAG 1.4.3
+Text over photos,tip,2 places,Needs a person
+Page language,passed,en,WCAG 3.1.1
+Page title,passed,present,WCAG 2.4.2
+Zoom on phones,passed,allowed,WCAG 1.4.4
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Label the form fields,High,Right away,"19.5 points, the form works by ear","<label for=""phone"">Phone</label>
+<input id=""phone"" type=""tel"" name=""phone"" autocomplete=""tel"">",Clicking the label puts the cursor in the field
+Describe the six photos,High,Right away,"19.5 points, the product is clear without the picture","<img src=""/roses.jpg"" alt=""Bouquet of 25 red roses"">
+<!-- decorative picture -->
+<img src=""/leaf.svg"" alt="""">",Every image has an alt attribute
+Make prices darker,Medium,This week,"16 points, prices are readable in sunlight",".price-old,
+.card__note {
+  color: #6e7685;
+}",Contrast is 4.5:1 on white
+Place an order without a mouse,Medium,This week,you find what the report cannot show,Press Tab from the top of the page to the Order button. Write down where you cannot see what is selected or the selection disappears.,The order is sent using only the keyboard

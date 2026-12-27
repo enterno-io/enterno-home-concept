@@ -8,15 +8,53 @@ import html
 e = lambda s: html.escape(str(s), quote=True)
 LOCAL = ('jwt', 'cron-tester', 'ip-calc', 'uptime-calc', 'downtime-calc', 'password-generator', 'har', 'formatter')
 LIGHT = ('ttl-calc', 'http-status', 'robots-checker', 'redirects', 'schema-checker', 'cms', 'asn', 'mixed-content', 'llms-txt')
-HEAVY = ('speed', 'screenshot', 'og-preview', 'tech-detect', 'subdomain-enum', 'malware', 'keywords', 'email-check', 'abuse', 'broken-links', 'seo-audit', 'carbon', 'compare-sites')
+HEAVY = ('speed', 'screenshot', 'og-preview', 'tech-detect', 'subdomain-enum', 'malware', 'keywords', 'email-check', 'abuse', 'broken-links', 'seo-audit', 'carbon', 'compare-sites', 'batch', 'compliance', 'compliance-152')
 # Разведчик, Следопыт, Пионер, Штурман, Капитан; 0 — без лимита
 N = dict(light=(50, 150, 300, 0, 0), medium=(15, 50, 80, 500, 0), heavy=(8, 25, 50, 250, 1500))
 PLANS = ((('Разведчик', '0 ₽'), ('Следопыт', '299 ₽'), ('Пионер', '490 ₽'), ('Штурман', '1 490 ₽')),
          (('Scout', '$0'), ('Explorer', '$5'), ('Pioneer', '$9'), ('Navigator', '$19')))
 
+# здесь считают не проверки в день, а свое: подпись у формы, строка таблицы (со знаком «день» не путать), вступление, следующий шаг
+OWN = {
+    'heartbeat': dict(trust=('10 задач бесплатно', '10 jobs free'), row=('Задач под контролем вместе с мониторами', 'Jobs and monitors together'), vals=('10', '30', '75', '150'),
+        lead=('Десяти задач хватает для одного сайта. Тариф нужен, когда серверов несколько или задачи идут чаще раза в 5 минут.', 'Ten jobs are enough for one site. A plan helps when you have several servers or jobs that run more often than every 5 minutes.'),
+        strip=(('Больше задач под контролем за 299 ₽', 'More jobs under watch for $5'), ('На «Следопыте» 30 задач и мониторов вместо 10, отчет в PDF и история за 30 дней.', 'Explorer gives 30 jobs and monitors instead of 10, a PDF report and 30 days of history.'))),
+    'ai-visibility': dict(day=5, trust=('5 снимков в день бесплатно', '5 free snapshots a day'), row=('Вопросов в ИИ-проекте', 'Questions in an AI project'), vals=('10', '25', '50', '250'),
+        lead=('Снимка хватает, чтобы понять, знает ли вас ИИ. Проект нужен, чтобы сравнивать долю каждую неделю и видеть, помогли ли правки.', 'A snapshot tells you whether AI knows you. A project lets you compare your share every week and see whether changes helped.'),
+        strip=(('Ответы ИИ каждую неделю за 299 ₽', 'Weekly AI answers for $5'), ('На «Следопыте» 25 вопросов вместо 10, замер раз в неделю сам и отчет в PDF.', 'Explorer gives 25 questions instead of 10, an automatic weekly run and a PDF report.'))),
+    'accessibility': dict(trust=('3 страницы бесплатно', '3 pages free'), row=('Страниц под наблюдением', 'Pages under watch'), vals=('3', '10', '25', '100'),
+        lead=('Трех страниц хватает для главной, каталога и заказа. Тариф нужен, когда шаблонов больше или отчет уходит заказчику.', 'Three pages cover the home page, the catalogue and the order form. A plan helps when you have more templates or send reports to a client.'),
+        strip=(('Десять страниц под наблюдением за 299 ₽', 'Ten pages under watch for $5'), ('На «Следопыте» 10 страниц вместо 3, проверка раз в сутки и отчет в PDF.', 'Explorer gives 10 pages instead of 3, a daily check and a PDF report.'))),
+    'attack-surface': dict(trust=('3 хоста бесплатно', '3 hosts free'), row=('Хостов под наблюдением', 'Hosts under watch'), vals=('3', '10', '25', '100'),
+        lead=('Поиск имен в счет не входит, считаются только хосты с проверкой портов. Трех хватает для сайта, почты и базы.', 'Finding names does not count, only hosts with a port check do. Three are enough for a site, mail and a database.'),
+        strip=(('Десять хостов под наблюдением за 299 ₽', 'Ten hosts under watch for $5'), ('На «Следопыте» 10 хостов вместо 3, полная проверка раз в неделю и отчет в PDF.', 'Explorer gives 10 hosts instead of 3, a full check once a week and a PDF report.'))),
+}
+PAGES = {'compliance': ('Страниц за проверку', 'Pages per check', ['3', '5', '10', '30'])}
+
+
+def daily(key):
+    """Есть ли у страницы дневной счет: общий по весу инструмента или свой (day)."""
+    return tier(key) or OWN.get(key, {}).get('day')
+
+
+def own_limit(key, i, L, sm, tag):
+    """Свой дневной счет (снимки ИИ): тариф его не меняет, поэтому выход один — проект. Счетчик в продукте по UTC (avFreeScanBudgetKeys)."""
+    n, g = OWN[key]['day'], lambda a, b: (a, b)[i]
+    opt = lambda ic, h, p, u, x, k='ghost', c='': f'<li{f" class=\"{c}\"" if c else ""}>{sm(ic)}<div><h3>{e(h)}</h3><p>{e(p)}</p></div><a class="btn btn--{k}" href="{L(u)}">{e(x)}</a></li>'
+    now = g('Замерять в проекте', 'Measure in a project')
+    li = opt('zap', now, g('Проект задает вопросы сам раз в неделю и хранит историю. На бесплатном тарифе 10 вопросов, 14 дней «Штурмана» дают 250.', 'A project asks the questions by itself once a week and keeps the history. The free plan has 10 questions, 14 days of Navigator give 250.'), '/register', g('Начать бесплатно', 'Start for free'), 'primary', 'a-guest')
+    li += opt('zap', now, g('«Следопыт» за 299 ₽ в месяц: 25 вопросов вместо 10, замер раз в неделю сам и отчет в PDF.', 'Explorer for $5 a month: 25 questions instead of 10, an automatic weekly run and a PDF report.'), '/pricing', g('Выбрать «Следопыт»', 'Choose Explorer'), 'primary', 'a-free')
+    li += opt('zap', now, g('На «Штурмане» 250 вопросов в проектах. Они не зависят от быстрых снимков на этой странице.', 'Navigator has 250 questions in projects. They do not depend on quick snapshots on this page.'), '/dashboard', g('Открыть кабинет', 'Open my account'), 'primary', 'a-paid')
+    li += opt('copy', g('Спросить нейросеть самому', 'Ask an AI yourself'), g('Скопируйте вопросы, задайте их в любом чате и вставьте ответы: посчитаем долю без лимита.', 'Copy the questions, ask them in any chat and paste the answers: we count your share with no limit.'), '#more', g('Разобрать ответы', 'Sort the answers')).replace(L('#more'), '#more')
+    li += opt('clock', g('Подождать до завтра', 'Wait until tomorrow'), g('Другие инструменты работают: у каждого свой лимит.', 'Other tools still work, each has its own limit.'), '/tools', g('Все инструменты', 'All tools'))
+    p = g(f'Сделано {n} из {n} быстрых снимков за сегодня. Счетчик обнулится в 03:00 по Москве.', f'{n} of {n} quick snapshots used today. The counter resets at midnight UTC.')
+    return f'''  <section class="sec v-lim lim9 lim9--own" aria-label="{e(g("Лимит на сегодня", "Daily limit"))}"><div class="frame lim9__c" role="status"><div><h2>{sm("gauge")}{e(g("Снимки на сегодня закончились", "You have used today’s snapshots"))}</h2><p class="lim9__p">{e(p)}</p><progress max="1" value="1" aria-label="{e(g("Использовано за день", "Used today"))}"></progress></div><p class="tag tag--new">{e(tag)}</p></div>
+    <ul class="lim9__o">{li}</ul></section>
+'''
+
 
 def tier(key):
-    return None if key in LOCAL else 'light' if key in LIGHT else 'heavy' if key in HEAVY else 'medium'
+    return None if key in LOCAL or key in OWN else 'light' if key in LIGHT else 'heavy' if key in HEAVY else 'medium'
 
 
 def many(n):
@@ -32,6 +70,8 @@ def cell(n, i):
 def trust(key, i):
     """Одна честная подпись у формы вместо «без регистрации» без цифр."""
     t = tier(key)
+    if key in OWN:
+        return ('gauge', OWN[key]['trust'][i])
     if not t:
         return ('circle-check', ('Без дневного лимита', 'No daily limit')[i])
     n = N[t][0]
@@ -40,6 +80,8 @@ def trust(key, i):
 
 def values(key, i):
     t = tier(key)
+    if key in OWN:
+        return list(OWN[key]['vals'])
     return [cell(n, i) for n in (N[t][:4] if t else (0,) * 4)]
 
 
@@ -47,9 +89,11 @@ def table_html(key, i, crumb, L, sm):
     t, ru = tier(key), i == 0
     p = PLANS[i]
     rows = [(('Цена в месяц', 'Price per month')[i], [x[1] for x in p]),
-            (('Проверок в день', 'Checks per day')[i] if t else ('Расчеты на этой странице', 'Use of this page')[i], values(key, i)),
+            (OWN[key]['row'][i] if key in OWN else ('Проверок в день', 'Checks per day')[i] if t else ('Расчеты на этой странице', 'Use of this page')[i], values(key, i)),
+            *([(('Адресов за раз', 'Addresses at a time')[i], ['10', '20', '25', '50'])] if key == 'batch' else []),
+            *([(PAGES[key][i], PAGES[key][2])] if key in PAGES else []),
             (('Полный отчет в PDF', 'Full PDF report')[i], [('Нет', 'No')[i]] + [('Есть', 'Yes')[i]] * 3),
-            (('Мониторов', 'Monitors')[i], ['10', '30', '75', '150']),
+            *([] if key == 'heartbeat' else [(('Мониторов', 'Monitors')[i], ['10', '30', '75', '150'])]),
             (('Монитор проверяет раз в', 'Monitor checks every')[i], [(f'{m} мин', f'{m} min')[i] for m in (5, 3, 3, 1)]),
             (('Точек проверки', 'Check locations')[i], ['1', '1', '1', '12']),
             (('История мониторов', 'Monitor history')[i], [(f'{d} дней', f'{d} days')[i] for d in (14, 30, 60, 90)])]
@@ -60,7 +104,9 @@ def table_html(key, i, crumb, L, sm):
     body = ''.join(f'<tr><th scope="row">{e(h)}</th>' + ''.join(f'<td data-pl="{k}">{td(v)}</td>' for k, v in enumerate(vs)) + '</tr>' for h, vs in rows)
     free, pay = (N[t][:2] if t else (0, 0))
     q = ('«', '»') if ru else ('“', '”')
-    if t:
+    if key in OWN:
+        lead = OWN[key]['lead'][i]
+    elif t:
         lead = (f'Для своего сайта обычно хватает {free} проверок в день. Тариф нужен, когда сайтов много, отчет уходит клиенту или о сбое надо узнавать сразу.' if free != 1 else '') if ru else \
             f'{free} checks a day are usually enough for your own site. A plan helps when you look after many sites, send reports to clients or need to hear about downtime at once.'
     else:
@@ -80,6 +126,8 @@ def table_html(key, i, crumb, L, sm):
 def limit_html(key, i, crumb, L, sm, tag):
     """Экран исчерпанного лимита: что произошло, когда пройдет само и что можно сделать сейчас."""
     t = tier(key)
+    if OWN.get(key, {}).get('day'):
+        return own_limit(key, i, L, sm, tag)
     if not t:
         return ''
     ru, n = i == 0, N[t]
@@ -114,6 +162,8 @@ def limit_html(key, i, crumb, L, sm, tag):
 def strip(key, i):
     """Предложение вошедшему на бесплатном тарифе: ближайший шаг, а не сразу «Штурман»."""
     t = tier(key)
+    if key in OWN:
+        return tuple(x[i] for x in OWN[key]['strip'])
     if t:
         a, b = N[t][:2]
         return ((f'Больше проверок и отчет в PDF за 299 ₽', 'More checks and a PDF report for $5')[i],
@@ -134,4 +184,4 @@ def left(key, i):
 
 def kept(key, i):
     """Экран ошибки: неудачная проверка лимит не тратит."""
-    return ('Эта попытка не списана с дневного лимита.', 'This attempt does not count towards your daily limit.')[i] if tier(key) else ''
+    return ('Эта попытка не списана с дневного лимита.', 'This attempt does not count towards your daily limit.')[i] if daily(key) else ''
