@@ -1,0 +1,17 @@
+/* Тринадцатая волна: дежурства, push и автоматизация. Только токены. */
+.p13two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p11 .p13pt{margin:12px 0 0;padding:0;border:0}
+.p13tl .ol{margin-top:24px}
+.p13kv>div{grid-template-columns:132px minmax(0,1fr)}.p13kv:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.p11 .p13and{margin:0 0 12px;color:var(--text-2);font-size:.875rem;font-weight:600}
+/* таблица приоритетов: выбранная клетка */
+.p13px{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--text-2)}
+.p13px b{color:var(--text)}.p13px.is-on{border-color:var(--primary);background:var(--tint);color:var(--text)}
+.p13adv{margin-top:24px}
+.p13own{margin-top:16px}.p13own .btn{gap:8px}
+/* сообщение в канале */
+.p13mm{display:flex;gap:12px;padding:12px 0}.p13mm .chi{flex:none}.p13mm>div{min-width:0}
+.p11 .p13mm p{overflow-wrap:anywhere;color:var(--text)}.p11 .p13mm .p13mm__n{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.p13mm .dot{display:inline-block;margin-right:4px}.p13at{color:var(--primary);font-weight:600}
+@media (max-width:760px){.p13kv>div{grid-template-columns:104px minmax(0,1fr)}.p13own .btn{width:100%}}
+@media (max-width:400px){.p13two{grid-template-columns:minmax(0,1fr)}}

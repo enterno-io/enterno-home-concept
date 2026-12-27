@@ -900,3 +900,14 @@ EN-версия — после согласования RU.
 - Битрикс24 добавлен в каталог каналов: `pack10_data.py`, `pack10.py`. После правок в них пересобрать пакеты 10, 11 и 12.
 - Состояния: `?acct=guest|free|trial|paid`.
 - Сборка: `python3 pack12.py`. Проверки: `node tests/pack12-core.js`, `node tests/pack12-seo.js`, `node tests/pack12.js 1440,768,390,360`. `ONLY_LANG=ru|en` делит прогон по языкам, `ONLY_BLOCKS=1` оставляет только формы.
+
+## Тринадцатый пакет: дежурства, push и автоматизация (27.12.2026)
+
+`integration-pagerduty`, `-splunk`, `-opsgenie`, `-servicenow`, `-push`, `-zapier`, `-make`, `-n8n`, `-mattermost`: RU и `-en`.
+
+- `pack13.py`: тексты и сборка поверх пакетов 10–12. `pack13-core.js`: вид ключей и адресов, приоритет ServiceNow, поля Zapier и Make, сценарий n8n. `pack13.js`: формы, `pack13.css`.
+- Готовый сценарий загружен и выполнен в n8n 3.7.6 с тестовым приемником сообщений. Страницы ничего не отправляют. Проба push показывает уведомление только в браузере посетителя.
+- Прямого канала Mattermost нет: страница ведет через n8n, Make или Zapier.
+- Общие части в `pack12.py` и `pack12.js`: после правок пересобрать пакеты 12 и 13.
+- Состояния: `?acct=guest|free|trial|paid`.
+- Сборка: `python3 pack13.py`. Проверки: `node tests/pack13-core.js`, `node tests/pack13-seo.js`, `node tests/pack13.js 1440,768,390,360`.

@@ -1,12 +1,14 @@
 /* Двенадцатая волна: формы каналов. Все считается в браузере, ничего не отправляется. Копирование и вкладки: pack11.js, pack10.js. */
 (function () {
   'use strict';
-  var C = window.P12, H = window.P10.host, en = JSON.parse(document.getElementById('p10d').textContent).i === 1, V = JSON.parse(document.getElementById('p12d').textContent);
+  var C = Object.assign({}, window.P12, window.P13), H = window.P10.host, en = JSON.parse(document.getElementById('p10d').textContent).i === 1, V = JSON.parse(document.getElementById('p12d').textContent);
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var T = function (ru, e) { return en ? e : ru; }, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, RES = $('#res'), shown = false, host = 'shop.example';
   var rnd = function (n) { return crypto.getRandomValues(new Uint8Array(n)); };
 
   function mine() { var t = $('#res-t'); t.textContent = T('ваш сайт', 'your site'); $('#go').hidden = false; shown = true; }
+  /* скринридеру: пример изменился. Неразрывный пробел в конце меняет строку, иначе повтор не прочтут */
+  function say() { var s = $('#res-s'), t = T('Пример обновлен: ', 'Preview updated: ') + host; if (s) s.textContent = s.textContent === t ? t + '\u00a0' : t; }
   function toRes() { if (matchMedia('(max-width:960px)').matches) RES.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }
   function setHost(h) { host = h; $$('[data-h]').forEach(function (x) { x.textContent = h; }); }
 
@@ -18,11 +20,14 @@
       e.preventDefault(); var h = H(u.value); er.textContent = h ? '' : er.getAttribute('data-msg');
       if (!h) { u.setAttribute('aria-invalid', 'true'); u.focus(); return; }
       u.removeAttribute('aria-invalid'); if (check && !check()) return;
-      setHost(h); if (draw) draw(true); mine(); toRes();
+      setHost(h); if (draw) draw(true); mine(); say(); toRes();
     });
     u.addEventListener('input', function () { er.textContent = ''; u.removeAttribute('aria-invalid'); });
-    if (draw) { f.addEventListener('change', function (e) { if (e.target !== u) draw(false); }); draw(false); }
+    if (draw) { f.addEventListener('change', function (e) { if (e.target !== u) { draw(false); say(); } }); draw(false); }
   }
+
+  /* общие части для pack13.js */
+  window.P12UI = { site: site, mine: mine, toRes: toRes, host: function () { return host; }, V: V };
 
   /* ветка Google Chat, галочки задач */
   var th = $('#g-th'), bt = $('#b-t'), bc = $('#b-c');
