@@ -9,7 +9,7 @@ const bad = []; let runs = 0, ok = 0;
 const eq = (n, a, b) => { if (a === b) ok++; else bad.push(`БЛОК ${n}: «${a}» ≠ «${b}»`); };
 srv.listen(0, '127.0.0.1', async () => {
   const B = `http://127.0.0.1:${srv.address().port}/`, br = await chromium.launch({ executablePath: process.env.CHROME });
-  for (const w of WS) for (const l of ['', '-en']) {
+  for (const w of WS) for (const l of process.env.ONLY_LANG ? [process.env.ONLY_LANG === 'en' ? '-en' : ''] : ['', '-en']) {
     const ctx = await br.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' }), pg = await ctx.newPage(); let cur = '';
     pg.on('console', m => { if (m.type() === 'error') bad.push(cur + ' консоль ' + m.text()); }); pg.on('pageerror', e => bad.push(cur + ' ' + e)); pg.on('response', r => { if (r.status() >= 400) bad.push(cur + ' ' + r.status() + ' ' + r.url()); });
     pg.on('request', r => { if (!r.url().startsWith(B) && !r.url().startsWith('data:')) bad.push(cur + ' внешний запрос ' + r.url()); });

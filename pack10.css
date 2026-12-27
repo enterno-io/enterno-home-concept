@@ -94,3 +94,5 @@
 .p10def p{margin:0;color:var(--text-2);line-height:1.65}
 .p10d+.ctas{margin:24px 0 0}
 .p10def a{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
+
+.p12b{display:flex;gap:14px;margin-top:20px;max-width:560px;padding:16px;border:1px solid var(--accent-line);border-radius:14px}.p12b>.ico{flex:none;margin-top:2px;color:var(--primary)}.p12b h3{font-size:1rem}.p10 .p12b p{margin-top:4px;color:var(--text-2);font-size:.875rem;line-height:1.5}

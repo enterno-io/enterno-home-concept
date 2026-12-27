@@ -130,7 +130,7 @@
   if (ics) {
     var iq = $('#iq'), g = 'all', gs = $$('.p10seg [data-g]');
     var flt = function (say) {
-      var s = iq.value.trim().toLowerCase(), al = { 'телеграм': 'telegram', 'телега': 'telegram', 'слак': 'slack', 'почта': 'email', 'письмо': 'email', 'дискорд': 'discord', 'тимс': 'teams', 'вебхук': 'webhook', 'webhooks': 'webhook', 'джира': 'jira', 'пуш': 'push', 'гугл': 'google', 'victorops': 'splunk' };
+      var s = iq.value.trim().toLowerCase(), al = { 'телеграм': 'telegram', 'телега': 'telegram', 'слак': 'slack', 'почта': 'email', 'письмо': 'email', 'дискорд': 'discord', 'тимс': 'teams', 'вебхук': 'webhook', 'webhooks': 'webhook', 'джира': 'jira', 'пуш': 'push', 'гугл': 'google', 'victorops': 'splunk', 'битрикс24': 'bitrix24', 'б24': 'bitrix24' };
       Object.keys(al).forEach(function (k) { if (s.length > 2 && k.indexOf(s) === 0) s = al[k]; });
       var n = 0; $$('.ich', ics).forEach(function (c) { var ok = (g === 'all' || c.getAttribute('data-g') === g) && c.getAttribute('data-q').indexOf(s) > -1; c.hidden = !ok; if (ok) n++; });
       $('#ice').hidden = n > 0; if (say) $('#ic-n').textContent = $('#ic-n').getAttribute('data-t') + ' ' + n;

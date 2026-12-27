@@ -1,4 +1,4 @@
-"""Десятая волна: тарифы и каналы. Источник: enterno.io/pricing и /en/pricing, src/integrations-data.php (27.12.2026)."""
+"""Десятая волна: тарифы и каналы. Источник: enterno.io/pricing и /en/pricing (27.12.2026)."""
 
 INF = '∞'
 PLANS = [  # ключ, RU, EN, руб. мес, руб. год, $ мес, $ год
@@ -75,6 +75,7 @@ CHANNELS = [
     ('pagerduty', 'PagerDuty', 'direct', 0, 'all', 'Инцидент открывается и закрывается сам', 'The incident opens and closes by itself'),
     ('splunk', 'Splunk On-Call', 'direct', 0, 'all', 'Инцидент открывается и закрывается сам', 'The incident opens and closes by itself'),
     ('jira', 'Jira', 'direct', 0, 'all', 'Задача при падении, комментарий при восстановлении', 'An issue when down, a comment on recovery'),
+    ('bitrix24', 'Bitrix24', 'direct', 0, 'all', 'Задача при падении, может закрыться сама после восстановления', 'A task when down, it can close by itself on recovery'),
     ('push', 'Push', 'direct', 2, '-', 'Уведомление в браузере', 'A browser notification'),
     ('opsgenie', 'Opsgenie', 'direct', 3, 'all', 'Тревога открывается и закрывается сама', 'The alert opens and closes by itself'),
     ('servicenow', 'ServiceNow', 'direct', 4, 'all', 'Инцидент в вашей системе', 'An incident in your instance'),
