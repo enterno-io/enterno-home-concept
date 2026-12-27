@@ -82,11 +82,13 @@
     return r;
   };
   /* имя говорит, что внутри секрет: password, client_secret, X-Auth-Key, sessionId */
-  var sec = function (n) { n = low(String(n).replace(/([a-z0-9])([A-Z])/g, '$1_$2')); return !/idempotency|author(?!iz)|public|tokeni[sz]|(max|min|total|num|count)_?tokens?|tokens?_?(count|limit|type|num)|(sort|primary|foreign|partition|order|group)[_-]?key/.test(n) && /passw|passphrase|(^|[^a-z])(pass|pwd|key|sig|sid|pin|otp|cvv|cvc|jwt|hash)([^a-z]|$)|secret|token|api_?key|auth|signature|session|credential|cookie/.test(n); };
+  /* «key: color» и «tokens: 512» секретом не бывают: у таких имен смотрим и на значение */
+  var tame = function (n, v) { n = low(n); return v !== undefined && (n === 'key' && /^(colou?r|size|name|title|label|type|status|state|date|price|brand|model|weight|height|width|material|country|city|lang|language|locale|theme|id|value|email|phone|sort|order|page|limit|category|tag)$/i.test(v) || n === 'cache_key' && /^[a-z]+([:_-][a-z]+)*$/i.test(v) && v.length < 24 || /^((prompt|completion|input|output|total|cached|reasoning)_)?tokens$/.test(n) && /^\d{1,7}$/.test(v)); };
+  var sec = function (n, val) { if (tame(n, val)) return false; n = low(String(n).replace(/([a-z0-9])([A-Z])/g, '$1_$2')); return !/idempotency|author(?!iz)|public|tokeni[sz]|(max|min|total|num|count)_?tokens?|tokens?_?(count|limit|type|num)|(sort|primary|foreign|partition|order|group)[_-]?key/.test(n) && /passw|passphrase|(^|[^a-z])(pass|pwd|key|sig|sid|pin|otp|cvv|cvc|jwt|hash)([^a-z]|$)|secret|token|api_?key|auth|signature|session|credential|cookie/.test(n); };
   var dec = function (s) { try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch (e) { return s; } };
   /* значение поля: внутри может лежать JSON или адрес, обычным видом или закодированный */
   var maskV = function (v) { var d = dec(v), x = maskS(d); if (x === d) return v; return d === v ? x : encodeURIComponent(x).replace(/%2A/gi, '*'); };
-  var maskQ = function (s, url) { return s.replace(url ? /([?&#]|^)([^=&?#\s]+)=([^&#]+)/g : /(&|^)([^=&\s]+)=([^&]+)/g, function (m, a, k, v) { return a + k + '=' + (sec(dec(k)) || dec(k) === 'code' && (url ? v.length > 15 : /(^|&)grant_type=/.test(s)) ? '***' : maskV(v)); }); };
+  var maskQ = function (s, url) { return s.replace(url ? /([?&#]|^)([^=&?#\s]+)=([^&#]+)/g : /(&|^)([^=&\s]+)=([^&]+)/g, function (m, a, k, v) { return a + k + '=' + (/^key$/i.test(dec(k)) || sec(dec(k), dec(v)) || dec(k) === 'code' && (url ? v.length > 15 : /(^|&)grant_type=/.test(s)) ? '***' : maskV(v)); }); };
   /* ключ бывает и в самом пути: Telegram, Slack, Discord */
   C.maskUrl = function (u) {
     u = u.replace(/^(https?:\/\/)[^\/?#@]*@/i, '$1***@'); var i = u.search(/[?#]/), p = i < 0 ? u : u.slice(0, i);
@@ -102,21 +104,21 @@
       if (t === '{' || t === '[') { st.push({ arr: t === '[', on: !!on }); key = null; return t; }
       if (t === '}' || t === ']') { st.pop(); key = null; return t; } if (t === ',') { key = null; return t; } if (t === ':') return t;
       if (top && !top.arr && key === null && t[0] === '"' && /^\s*:/.test(s.slice(at + t.length, at + t.length + 20))) { key = JSON.parse(t); return t; }
-      if (on) return /^(""|null|true|false)$/.test(t) ? t : '"***"'; if (t[0] !== '"') return t;
+      if (on && !(top && !top.arr && !top.on && tame(key, t[0] === '"' ? JSON.parse(t) : t))) return /^(""|null|true|false)$/.test(t) ? t : '"***"'; if (t[0] !== '"') return t;
       var v = JSON.parse(t), x = maskS(v); return x === v ? t : JSON.stringify(x);
     });
   };
   /* любой текст: JSON, адреса и пары «имя: "значение"», как в GraphQL */
   var maskS = function (s) {
     if (/^\s*[[{]/.test(s) && isJson(s)) return maskJ(s);
-    return known(s.replace(/https?:\/\/[^\s"'<>\\]+/gi, C.maskUrl).replace(/(["']?)(?<![\w.-])([\w.-]+)\1(\s*[:=]\s*)("(?:[^"\\]|\\.)+"|'[^']+')/g, function (m, q, k, c, v) { return sec(k) ? q + k + q + c + v[0] + '***' + v[0] : m; }));
+    return known(s.replace(/https?:\/\/[^\s"'<>\\]+/gi, C.maskUrl).replace(/(["']?)(?<![\w.-])([\w.-]+)\1(\s*[:=]\s*)("(?:[^"\\]|\\.)+"|'[^']+')/g, function (m, q, k, c, v) { return sec(k, v.slice(1, -1)) ? q + k + q + c + v[0] + '***' + v[0] : m; }).replace(/((["'])([\w.-]{1,80})\2\s*:\s*["'])(?:[^"'\\]|\\.)+\\?$/, function (m, h, q, k) { return sec(k) ? h + '***' : m; }));
   };
   C.maskBody = function (s) {
     if (s[0] === '@') return s;
     if (isJson(s)) return maskJ(s);
     /* multipart, как его копирует браузер */
     if (/^--/.test(s) && /content-disposition:/i.test(s)) return s.replace(/(content-disposition:[^\r\n]*?;\s*name="([^"]*)"[^\r\n]*(?:\r?\n[^\r\n]+)*\r?\n\r?\n)([\s\S]*?)(?=\r?\n--|$)/gi, function (m, h, k, v) { return h + (sec(k) && v ? '***' : maskS(v)); });
-    if (/^\s*[[{<]/.test(s)) return maskS(s).replace(/(["']?)(?<![\w.-])([\w.-]+)\1(\s*:\s*)([^\s,}\]"'<]+)/g, function (m, q, k, c) { return sec(k) ? q + k + q + c + '"***"' : m; }).replace(/<([\w:.-]+)([^<>]*)>([^<]+)(?=<\/)/g, function (m, k, x) { return sec(k) ? '<' + k + x + '>***' : m; });
+    if (/^\s*[[{<]/.test(s)) return maskS(s).replace(/(["']?)(?<![\w.-])([\w.-]+)\1(\s*:\s*)([^\s,}\]"'<]+)/g, function (m, q, k, c, v) { return sec(k, v) ? q + k + q + c + '"***"' : m; }).replace(/<([\w:.-]+)([^<>]*)>([^<]+)(?=<\/)/g, function (m, k, x) { return sec(k) ? '<' + k + x + '>***' : m; });
     return /^[^=&\s]+=/.test(s) ? maskQ(s) : maskS(s);
   };
   var isJson = function (s) { try { return typeof JSON.parse(s) === 'object'; } catch (e) { return false; } };
@@ -307,14 +309,26 @@
   var idle = function (t) { return !!t.a.type && !/^(text\/javascript|application\/javascript|module|text\/ecmascript)$/i.test(t.a.type.trim()); };
   var noCom = function (s) { return s.replace(/("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*|(?<=(?:^|[(,=:\[!&|?{};\n]|\breturn)\s{0,9})\/(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.){0,200}\]){1,400}\/[a-z]*/g, function (m, q) { return q ? m : m[1] === '/' || m[1] === '*' ? ' ' : '0'; }); };
   /* код выполнится позже или по условию? Сразу выполняются верхний уровень, try и функция, которую тут же вызвали */
-  var later = function (s, at) {
-    s = s.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, function (m) { return m.replace(/[{}()]/g, ' '); }); var st = [], i;
+  var bare = [], memo = {};
+  /* вызов стоит после условия или в стрелке без тела: if (c) ok(), c && ok(), () => ok(). Проверка самой функции (window.gtag && gtag()) условием не считается */
+  var cond = function (s, at, name) {
+    var L = /[^;{}]*$/.exec(s.slice(Math.max(0, at - 400), at))[0].split('\n'), seg = L.pop(), p;
+    while (L.length && (!(p = L[L.length - 1]).trim() || /(=>|&&|\|\||[?:,(=]|\belse)\s*$/.test(p) || /^\s*(else\s+)?(if|while|for)\s*\(.*\)\s*$/.test(p) || /^\s*(&&|\|\||[?:])/.test(seg))) seg = L.pop() + ' ' + seg;
+    seg = seg.replace(new RegExp('(?:window\\.)?' + name.replace(/\$/g, '\\$') + '\\s*&&\\s*$'), '');
+    return /=>|&&|\|\||\?/.test(seg) || /^\s*(else\b|(if|while|for)\s*\()/.test(seg);
+  };
+  var later = function (s, at, deep) {
+    if (!deep && s !== bare[0]) { memo = {}; bare = [s, s.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, function (m) { return m.replace(/[{}();=&|?]/g, ' '); })]; } s = deep ? s : bare[1]; if (!deep && cond(s, at, 'gtag')) return true; var st = [], i;
     for (i = 0; i < at; i++) { if (s[i] === '{') st.push(i); else if (s[i] === '}') st.pop(); }
     return st.some(function (b) {
       var pre = s.slice(Math.max(0, b - 200), b), d = 0, e = b; if (/(^|[;{}\s])try\s*$|(^|[;{}])\s*$/.test(pre)) return false;
       if (!/function[^(){}]*\([^()]*\)\s*$|=>\s*$/.test(pre)) return true;
       for (; e < s.length; e++) { if (s[e] === '{') d++; else if (s[e] === '}' && !--d) break; }
-      return !/^\s*\)?\s*(\(|\.\s*(call|apply)\s*\()/.test(s.slice(e + 1));
+      if (/^\s*\)?\s*(\(|\.\s*(call|apply)\s*\()/.test(s.slice(e + 1, e + 60))) return false;
+      var nm = /function\s+([\w$]+)\s*\([^()]*\)\s*$/.exec(pre) || /([\w$]+)\s*=\s*(?:async\s*)?(?:function\s*)?\([^()]*\)\s*(?:=>\s*)?$/.exec(pre), m, n = 0, id = b + ':' + (deep || 0); if (!nm || (deep || 0) > 2) return true; if (id in memo) return memo[id];
+      var call = new RegExp('(?<![\\w$.])' + nm[1].replace(/\$/g, '\\$') + '\\s*\\(', 'g');
+      while ((m = call.exec(s)) && n++ < 20) if ((m.index < b - 200 || m.index > e || m.index > b) && !(m.index > b && m.index < e) && !/function\s+$/.test(s.slice(Math.max(0, m.index - 20), m.index)) && !cond(s, m.index, nm[1]) && !later(s, m.index, (deep || 0) + 1)) return (memo[id] = false);
+      return (memo[id] = true);
     });
   };
   C.trackers = function (html) {
@@ -363,8 +377,8 @@
   var END = '(?:[аяуюеиыоьй]|[оеаяы][йюмхв]|[аяь]ми|и[яюиейхм]|и[ея]м|и[ея]й|иями|иях|ь[еюяи]|ь[ея][мхв]|ьями)?';
   C.nameRe = function (n) {
     n = noYo(n).trim().replace(/\s+/g, ' '); var L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])', many = n.indexOf(' ') > 0, w = n.split(' ').map(function (x) {
-      if (!/^[а-я]{4,}$/i.test(x)) return esc(x); var a = /^(.{3,})(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/i.exec(x); if (a) return a[1] + '[а-я]{1,3}';
-      var f = (many ? /^(.{2,})[ое]([бвгджзклмнпрстфхцчшщ])$/i : /^(.{2,})[ое]([лкц])$/i).exec(x); return f ? f[1] + '[ое]?' + f[2] + END : x.replace(/[аеиоуыэюяйь]$/i, '').replace(/([бвгджзкмнпрстфхцчшщ])([кнлц])$/i, many && /[ао]$/i.test(x) ? '$1[ое]?$2' : '$1$2') + END;
+      if (!/^[а-я]{4,}$/i.test(x) && !(many && /^[а-я]{2}[бвгджзклмнпрстфхцчшщ]$/i.test(x))) return esc(x); var a = /^(.{3,})(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/i.exec(x); if (a) return a[1] + '[а-я]{1,3}';
+      var f = (many ? /^(.{2,})[ое]([бвгджзклмнпрстфхцчшщ])$/i : /^(.{2,})[ое]([лкц])$/i).exec(x); return f ? f[1] + '[ое]?' + f[2] + END : x.replace(/[аеиоуыэюяйь]$/i, '').replace(/([бвгджзкмнпрстфхцчшщ])([кнлц])$/i, /[ао]$/i.test(x) ? '$1[ое]?$2' : '$1$2') + END;
     }).join('[\\s\\u00a0-]+');
     return new RegExp(L + w + R, 'giu');
   };

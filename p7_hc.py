@@ -5,7 +5,7 @@ _A = 'HTTP/2 200\nserver: nginx\ndate: Sat, 26 Dec 2026 09:14:02 GMT\ncontent-ty
 _B = 'HTTP/2 200\nserver: nginx\ndate: Sat, 26 Dec 2026 09:14:03 GMT\ncontent-type: text/html; charset=UTF-8\ncache-control: public, max-age=600\nx-content-type-options: nosniff\nx-robots-tag: noindex\nset-cookie: PHPSESSID=p7m2; Path=/; Secure'
 
 D = dict(
- tool=dict(path='/http-compare', mon='http', icon='arrow-left-right', cat='DeveloperApplication', crumb='HTTP Compare', arg='urlA',
+ tool=dict(path='/http-compare', mon='http', icon='arrow-left-right', cat='DeveloperApplication', crumb=P('Сравнение HTTP-ответов', 'HTTP response compare'), arg='urlA',
   h1='', lead=P('Сравните ответы двух адресов до переезда или выкладки. Сначала покажем то, что сломает сайт, а случайные отличия уберем.', 'Compare the responses of two addresses before a move or a release. We show what will break the site first and hide the noise.'),
   f_l=P('Адрес A: как должно быть', 'Address A: the reference'), btn=P('Сравнить ответы', 'Compare responses'), hint=P('Берите одинаковые страницы: главную с главной, карточку с той же карточкой.', 'Use matching pages: home with home, a product with the same product.'),
   alt=P('Копия сайта закрыта паролем? Вставьте два ответа сами', 'Staging behind a password? Paste both responses yourself'),

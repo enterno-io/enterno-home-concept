@@ -21,8 +21,8 @@ LIFE = [(398, 'w398'), (200, 'w200'), (100, 'w100'), (47, 'w47')]
 T = {
     'ru': dict(
         file='ssl.html', other='ssl-en.html',
-        title='Проверка SSL-сертификата сайта онлайн: срок, цепочка, оценка A+…F — концепт enterno.io',
-        desc='Проверка SSL-сертификата онлайн: срок действия, цепочка доверия, TLS, HSTS и оценка от A+ до F. Бесплатный мониторинг срока действия с уведомлениями в Telegram и на почту.',
+        title='Проверка SSL-сертификата сайта онлайн: срок и цепочка',
+        desc='Проверка SSL-сертификата онлайн: срок действия, цепочка доверия, TLS, HSTS и оценка от A+ до F. Напомним о продлении в Telegram и на почту.',
         proto='Концепт страницы «Проверка SSL» enterno.io',
         proto_r='Отчет, браузеры и уведомления — вымышленный пример для example.ru. Поля и баллы как в ответе /api/ssl.php, тарифы с enterno.io на 15.12.2026.',
         crumbs=[('Главная', '/'), ('Инструменты', '/tools')], crumb='Проверка SSL', crumbs_aria='Навигационная цепочка',
@@ -159,7 +159,7 @@ T = {
     ),
     'en': dict(
         file='ssl-en.html', other='ssl.html',
-        title='SSL Certificate Checker: expiry, chain and A+…F grade — enterno.io concept',
+        title='SSL certificate checker: expiry, chain and A+ to F grade',
         desc='Check an SSL certificate online: expiry, chain of trust, TLS, HSTS and an A+ to F grade. Free expiry monitoring with alerts in Telegram, Slack or by email.',
         proto='Concept of the enterno.io SSL checker page',
         proto_r='The report, browsers and alerts are a made-up example for example.com. Fields and points match /api/ssl.php; plans as on enterno.io on 15.12.2026.',

@@ -1,7 +1,7 @@
 from p2_base import HI, LO, MD, P, S
 
 D = dict(
- tool=dict(path='/email-check', mon='dns', icon='mail', cat='BusinessApplication', crumb=P('Проверка почты', 'Email check'), arg='domain',
+ tool=dict(path='/email-check', mon='dns', icon='mail', cat='BusinessApplication', crumb=P('SPF, DKIM и DMARC', 'SPF, DKIM and DMARC'), arg='domain',
   h1='', lead=P('Проверим SPF, DKIM, DMARC и еще 7 настроек домена, поставим балл и покажем, что исправить первым. Записи для DNS соберем за вас.', 'We check SPF, DKIM, DMARC and 7 more settings, score the domain and show what to fix first. Then we build the DNS records for you.'),
   f_l=P('Домен или адрес почты', 'Domain or email address'), btn=P('Проверить почту', 'Check email setup'), hint=P('Из адреса возьмем только домен. Письма не отправляем, ящик не проверяем.', 'We use only the domain part. We send no mail and do not test the mailbox.'),
   trust=[('list-checks', P('10 проверок', '10 checks')), ('gauge', P('Балл из 100', 'Score out of 100')), ('circle-check', P('Без регистрации', 'No sign-up'))],

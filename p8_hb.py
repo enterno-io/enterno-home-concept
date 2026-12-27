@@ -6,7 +6,7 @@ _CS = P('0 3 * * * R=$(date +\\%s); curl -fsS -m 10 -o /dev/null "https://entern
 _RUNS = [('ok', 12), ('ok', 12), ('ok', 13), ('ok', 12), ('ok', 14), ('ok', 13), ('ok', 15), ('ok', 14), ('ok', 16), ('ok', 15), ('ok', 17), ('ok', 18), ('ok', 19), ('bad', 0)]
 
 D = dict(
- tool=dict(path='/heartbeat', mon='heartbeat', icon='heart-pulse', cat='DeveloperApplication', crumb=P('Контроль cron-задач', 'Cron job monitoring'), subj=P('Ночной бэкап, 0 3 * * *', 'Nightly backup, 0 3 * * *'),
+ tool=dict(path='/heartbeat', mon='heartbeat', icon='heart-pulse', cat='DeveloperApplication', crumb=P('Мониторинг cron-задач', 'Cron job monitoring'), subj=P('Ночной бэкап, 0 3 * * *', 'Nightly backup, 0 3 * * *'),
   h1='', lead=P('Задача сама сообщает, что отработала. Нет сигнала в срок или пришел код ошибки: напишем на почту и в Telegram.', 'The job itself reports that it ran. If the signal is late or carries an error code, we write to your email and Telegram.'),
   f_l=P('Когда запускается задача', 'When the job runs'), btn=P('Рассчитать и получить команду', 'Calculate and get the command'), hint=P('Подойдет строка из crontab или слова: «раз в 15 минут», «каждый день».', 'Use a crontab line or words: “every 15 minutes”, “every day”.'),
   own=dict(kind='beat', to='hb-v', to2='hb-r', v='0 3 * * *', l2=P('Сколько минут работает', 'How many minutes it takes'), v2='20', ex_l=P('Например:', 'For example:'), ex=[(P('каждую ночь', 'every night'), '0 3 * * *', '20'), (P('раз в 15 минут', 'every 15 minutes'), P('раз в 15 минут', 'every 15 minutes'), '2'), (P('по будням в 9:00', 'weekdays at 9:00'), '0 9 * * 1-5', '10')], err=P('Укажите, когда запускается задача', 'Enter when the job runs')),

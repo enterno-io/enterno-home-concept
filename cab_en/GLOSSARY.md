@@ -118,7 +118,7 @@ Sentence case в заголовках и кнопках («Add monitor», не �
 | AI-видимость бренда | Brand AI visibility |
 | Контроль SEO-регрессий | SEO regression guard |
 | Радар конкурентов | Competitor radar |
-| Доступность для всех / Доступность | Accessibility |
+| Цифровая доступность | Web accessibility |
 | Агентная торговля / Готовность к агентной торговле | Agent commerce / Agent commerce readiness |
 | Пакетная проверка | Batch check |
 | Снимок сайта | Site snapshot |

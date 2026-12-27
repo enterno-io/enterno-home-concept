@@ -2,7 +2,7 @@ from p2_base import HI, LO, MD, P, S
 
 _Z = [('off', 'Spamhaus ZEN'), ('ok', 'SpamCop'), ('ok', 'Barracuda'), ('bad', 'UCEPROTECT-1'), ('ok', 'PSBL'), ('off', 'NiX Spam'), ('ok', 'GBUdb'), ('ok', 'Korea Services'), ('ok', 'Mailspike'), ('ok', 'DroneBL'), ('ok', 'SURBL'), ('off', 'Spamhaus DBL'), ('ok', 'URIBL')]
 D = dict(
- tool=dict(path='/spam', mon='dns', icon='list-checks', cat='BusinessApplication', crumb=P('Спам-листы', 'Blacklist check'),
+ tool=dict(path='/spam', mon='dns', icon='list-checks', cat='BusinessApplication', crumb=P('Черные списки спама', 'Blacklist check'),
   h1='', lead=P('Проверим IP по 10 черным спискам и домен еще по 3. Покажем, какие базы ответили, а какие промолчали, и подскажем, как выйти из главных.', 'We check the IP on 10 blacklists and the domain on 3 more. You see which lists answered and which stayed silent, and how to get off the main ones.'),
   f_l=P('IP-адрес или домен', 'IP address or domain'), btn=P('Проверить в списках', 'Check blacklists'), hint=P('Лучше вводить IP, с которого уходят письма. Для домена проверим IP сайта и первого почтового сервера.', 'Best to enter the IP that sends your mail. For a domain we check the site IP and the first mail server.'),
   trust=[('list-checks', P('13 списков', '13 lists')), ('shield-check', P('Молчание не считаем чистым', 'Silence is not “clean”')), ('circle-check', P('Без регистрации', 'No sign-up'))],

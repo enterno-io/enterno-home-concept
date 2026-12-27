@@ -100,21 +100,21 @@ PRODUCTS = [
     ('domains', 'globe', 'Мои домены', '/domains', 'Домены аккаунта, их проверки и сроки.', 'assets', 'меню'),
     ('crawls', 'scan-line', 'Обходы сайта', '/crawls', 'Обход страниц сайта: битые ссылки, ответы, изменения.', 'assets', 'нигде: только из реестра и синтетики'),
     ('ct-watch', 'shield-check', 'CT Watch (бета)', '/ct-watch', 'Новые сертификаты на ваши домены в публичных журналах CT.', 'assets', 'меню, не у всех'),
-    ('attack-surface', 'shield', 'Внешняя поверхность', '/attack-surface', 'Что видно снаружи: поддомены, порты, сервисы.', 'assets', 'нигде в кабинете'),
-    ('brand-protect', 'fingerprint', 'Защита бренда и доменов', '/brand-protect', 'Похожие домены и подделки бренда.', 'assets', 'нигде в кабинете'),
+    ('attack-surface', 'shield', 'Поверхность атаки', '/attack-surface', 'Что видно снаружи: поддомены, порты, сервисы.', 'assets', 'нигде в кабинете'),
+    ('brand-protect', 'fingerprint', 'Похожие домены', '/brand-protect', 'Похожие домены и подделки бренда.', 'assets', 'нигде в кабинете'),
     ('performance', 'gauge', 'Производительность', '/performance', 'Скорость страниц и Web Vitals по расписанию.', 'data', 'меню'),
     ('rum', 'users', 'RUM', '/rum', 'Web Vitals реальных посетителей сайта.', 'data', 'меню, с тарифа «Штурман»'),
     ('history', 'list', 'История проверок', '/history', 'Все разовые проверки инструментами.', 'data', 'меню'),
-    ('ai-visibility', 'sparkles', 'AI-видимость', '/ai-visibility/projects', 'Упоминают ли ваш бренд ответы нейросетей.', 'data', 'меню'),
+    ('ai-visibility', 'sparkles', 'Бренд в ответах нейросетей', '/ai-visibility/projects', 'Упоминают ли ваш бренд ответы нейросетей.', 'data', 'меню'),
     ('ai-search-auditor', 'search', 'AI Search Auditor', '/ai-search-auditor', 'Аудит сайта для поиска нейросетями.', 'data', 'нигде, страница-сирота'),
-    ('seo-guard', 'trending-down', 'Контроль SEO-регрессий', '/seo-guard', 'Сравнивает title, meta, canonical и robots после каждого релиза.', 'data', 'меню'),
+    ('seo-guard', 'trending-down', 'Контроль SEO после обновления', '/seo-guard', 'Сравнивает title, meta, canonical и robots после каждого релиза.', 'data', 'меню'),
     ('radar', 'signal', 'Радар конкурентов', '/radar', 'Изменения на сайтах конкурентов.', 'data', 'меню'),
-    ('accessibility', 'eye', 'Доступность', '/accessibility', 'Проверка страниц на доступность для людей с ограничениями.', 'data', 'нигде в кабинете'),
-    ('agent-commerce', 'shopping-cart', 'Готовность к агентной торговле', '/agent-commerce', 'Сможет ли ИИ-агент покупателя найти и купить товар в вашем магазине.', 'data', 'нигде в кабинете'),
+    ('accessibility', 'eye', 'Цифровая доступность', '/accessibility', 'Проверка страниц на доступность для людей с ограничениями.', 'data', 'нигде в кабинете'),
+    ('agent-commerce', 'shopping-cart', 'Магазин для ИИ-покупателей', '/agent-commerce', 'Сможет ли ИИ-агент покупателя найти и купить товар в вашем магазине.', 'data', 'нигде в кабинете'),
     ('revenue-guard', 'trending-up', 'Revenue Guard', '/revenue-guard', 'Следит за путями, которые приносят выручку.', 'data', 'нигде, страница-сирота'),
     ('leads', 'briefcase', 'Agency Leads', '/leads', 'Для агентств: сайты-кандидаты с проблемами и готовым отчетом.', 'data', 'карточка на главной кабинета'),
     ('visual', 'image', 'Визуальные изменения', '/visual', 'Скриншот страницы по расписанию: сообщим, если вид изменился сильнее порога.', 'obs', 'нигде в кабинете: только публичная страница'),
-    ('compliance', 'scale', 'Соответствие 152-ФЗ', '/compliance', 'Согласие на cookie, счетчики до согласия, политика и формы: что нарушает закон о персональных данных.', 'assets', 'нигде в кабинете: только публичная проверка'),
+    ('compliance', 'scale', 'Согласие на cookie', '/compliance', 'Какие счетчики срабатывают до согласия, есть ли политика и галочки в формах.', 'assets', 'нигде в кабинете: только публичная проверка'),
     ('batch', 'list-checks', 'Пакетная проверка', '/batch', 'До 100 адресов за раз: доступность, SSL, редиректы, итог в CSV.', 'data', 'только в меню инструментов сайта'),
     ('snapshot', 'camera', 'Снимок сайта', '/agency-snapshot', 'Для агентств: 152-ФЗ, скорость и безопасность сайта клиента одним отчетом.', 'data', 'нигде: только по ссылке после покупки дополнения'),
 ]
@@ -145,16 +145,16 @@ SECTIONS = [
         ('p:crawls', 'scan-line', 'Обходы сайта', '/crawls', '', Y, 'нигде: только из реестра и синтетики', 'lost'),
         ('p:ct-watch', 'shield-check', 'Сертификаты в журналах CT', '/ct-watch', 'beta', Y, 'меню, не у всех', 'moved')]),
     ('Безопасность', False, [
-        ('p:attack-surface', 'shield', 'Внешняя поверхность', '/attack-surface', '', QA, 'нигде в кабинете: только меню «Инструменты»', 'lost'),
-        ('p:brand-protect', 'fingerprint', 'Защита бренда', '/brand-protect', '', ('10 в мес.', '50 в мес.', '150 в мес.', '400 в мес.'), 'нигде в кабинете: только меню «Инструменты»', 'lost'),
-        ('p:compliance', 'scale', 'Соответствие 152-ФЗ', '/compliance', '', Y, 'нигде в кабинете: только публичная проверка', 'lost')]),
+        ('p:attack-surface', 'shield', 'Поверхность атаки', '/attack-surface', '', QA, 'нигде в кабинете: только меню «Инструменты»', 'lost'),
+        ('p:brand-protect', 'fingerprint', 'Похожие домены', '/brand-protect', '', ('10 в мес.', '50 в мес.', '150 в мес.', '400 в мес.'), 'нигде в кабинете: только меню «Инструменты»', 'lost'),
+        ('p:compliance', 'scale', 'Согласие на cookie', '/compliance', '', Y, 'нигде в кабинете: только публичная проверка', 'lost')]),
     ('SEO и AI-поиск', False, [
-        ('p:seo-guard', 'trending-down', 'Контроль SEO-регрессий', '/seo-guard', '', Y, 'меню', 'ok'),
+        ('p:seo-guard', 'trending-down', 'Контроль SEO после обновления', '/seo-guard', '', Y, 'меню', 'ok'),
         ('p:radar', 'signal', 'Радар конкурентов', '/radar', '', Y, 'меню', 'ok'),
-        ('p:ai-visibility', 'sparkles', 'AI-видимость бренда', '/ai-visibility/projects', '', Y, 'меню', 'ok'),
+        ('p:ai-visibility', 'sparkles', 'Бренд в ответах нейросетей', '/ai-visibility/projects', '', Y, 'меню', 'ok'),
         ('p:ai-search-auditor', 'search', 'AI Search Auditor', '/ai-search-auditor', 'addon', ADD, 'нигде: страница-сирота', 'lost'),
-        ('p:accessibility', 'eye', 'Доступность для всех', '/accessibility', '', QA, 'нигде в кабинете: только меню «Инструменты»', 'lost'),
-        ('p:agent-commerce', 'shopping-cart', 'Агентная торговля', '/agent-commerce', '', ('2 в мес.', '20 в мес.', '60 в мес.', '200 в мес.'), 'нигде в кабинете: только меню «Инструменты»', 'lost')]),
+        ('p:accessibility', 'eye', 'Цифровая доступность', '/accessibility', '', QA, 'нигде в кабинете: только меню «Инструменты»', 'lost'),
+        ('p:agent-commerce', 'shopping-cart', 'Магазин для ИИ-покупателей', '/agent-commerce', '', ('2 в мес.', '20 в мес.', '60 в мес.', '200 в мес.'), 'нигде в кабинете: только меню «Инструменты»', 'lost')]),
     ('Отчеты и анализ', True, [
         ('reports', 'bar-chart-2', 'Отчеты и SLA', '/sla-report', '', Y, 'меню', 'ok'),
         ('ai', 'sparkles', 'AI-помощник', '/dashboard', '', ('25 в сутки', '150 в сутки', '500 в сутки', '2000 в сутки'), 'карточка на главной', 'moved'),
@@ -454,7 +454,7 @@ def v_overview():
     resp = card("Время ответа за сутки", '<ul class="lim">' + ''.join(f'<li><span class="lim__r">{n}<b>{v}</b></span>{spark(sp)}</li>' for n, v, sp in [("shop-romashka.ru", "412 мс", MON[0][8]), ("api.shop-romashka.ru", "не отвечает", MON[1][8]), ("romashka-blog.ru", "2,1 с", MON[5][8])]) + '</ul>', go("monitor", "Подробно"))
     onc = card("Кто дежурит", '<ul class="att"><li><span class="av">А</span><span class="att__t"><b>Анна</b><span>до 20:00, Telegram и звонок</span></span></li><li><span class="av av--b">Б</span><span class="att__t"><b>Борис</b><span>ночью, с 20:00 до 08:00</span></span></li></ul>', go("team", "Расписание"))
     stp = card("Статус-страница", '<dl class="dl"><dt>Сейчас</dt><dd>' + pl("Частичный сбой", "wr") + '</dd><dt>Подписчики</dt><dd>214</dd><dt>Просмотров сегодня</dt><dd>380</dd></dl>', go("status", "Открыть"))
-    aiv = card("AI-видимость бренда", '<p class="kpi__v">34%</p><p class="kpi__s">ответов нейросетей упоминают Ромашку, неделю назад 29%</p>', '<a class="lnk" href="?view=prod&amp;p=ai-visibility" data-go="prod" data-p="ai-visibility">Проект</a>')
+    aiv = card("Бренд в ответах нейросетей", '<p class="kpi__v">34%</p><p class="kpi__s">ответов нейросетей упоминают Ромашку, неделю назад 29%</p>', '<a class="lnk" href="?view=prod&amp;p=ai-visibility" data-go="prod" data-p="ai-visibility">Проект</a>')
     grp = card("Доступность по группам", '<ul class="lim">' + ''.join(f'<li><span class="lim__r">{n}<b>{v}</b></span><span class="meter{c}"><i class="u-w{w}"></i></span></li>' for n, v, c, w in [("Магазин", "99,71%", " is-hi", 97), ("Блог", "99,93%", "", 99), ("Инфраструктура", "100%", "", 100)]) + '</ul>', go("reports", "Отчет SLA"))
     quick = card("Быстрые действия", '<div class="qa">' + go("add", ico("plus", "ico ico--sm") + "Добавить монитор", "btn btn--sec btn--sm")
                  + btn("Плановые работы", "btn--sec btn--sm", "calendar", 'data-toast="Демо: плановые работы для группы «Магазин» на 1 час, тревоги не придут"')
@@ -480,7 +480,7 @@ def v_overview():
           ('onc', 'Кто дежурит', 'Команда и уведомления', 'users', 'Дежурный сейчас и ночью, по расписанию команды', 1, onc, 'pro', ''),
           ('dlv', 'Доставка уведомлений', 'Команда и уведомления', 'send', 'Куда ушли последние тревоги и дошли ли они', 1, dlv, '', ''),
           ('stp', 'Статус-страница', 'Команда и уведомления', 'monitor', 'Что видят клиенты, подписчики и просмотры', 1, stp, '', ''),
-          ('aiv', 'AI-видимость бренда', 'Продукты', 'sparkles', 'Как часто нейросети упоминают вашу компанию', 1, aiv, '', ''),
+          ('aiv', 'Бренд в ответах нейросетей', 'Продукты', 'sparkles', 'Как часто нейросети упоминают вашу компанию', 1, aiv, '', ''),
           ('ips', 'Белый список для файрвола', 'Сроки и активы', 'server', 'IP-адреса проверок, чтобы защита от ботов их не резала', 1, ips, '', ''),
           ('news', 'Что нового', 'Аккаунт', 'gift', 'Новые возможности кабинета', 1, news, '', '')]
     assert {i for p in WG_PRESETS.values() for i, _ in p[2]} <= {w[0] for w in WG}, 'в шаблоне виджет, которого нет в реестре'
@@ -1270,7 +1270,7 @@ def p_aivis():
     rows = [('<b>«где купить косметику ромашка»</b>', '3 из 4', '<span class="up-t">+1</span>', 'YandexGPT, GigaChat, DeepSeek'),
             ('<b>«натуральный крем для рук отзывы»</b>', '1 из 4', 'без изменений', 'GigaChat'),
             ('<b>«интернет-магазин косметики доставка»</b>', '0 из 4', '<span class="dn-t">−1</span>', '—')]
-    return f'''{ph('AI-видимость', 'Упоминают ли ваш бренд ответы нейросетей на вопросы покупателей.', btn("Новый проект", "btn--primary", "plus", 'data-sheet="ai"'), crumb=go("products", "Все продукты", ""))}
+    return f'''{ph('Бренд в ответах нейросетей', 'Упоминают ли ваш бренд ответы нейросетей на вопросы покупателей.', btn("Новый проект", "btn--primary", "plus", 'data-sheet="ai"'), crumb=go("products", "Все продукты", ""))}
 <div class="tb">{sel(["Проект: Ромашка", "Проект: Блог"], "Проект")}<span class="mut">Опрос раз в неделю, 4 нейросети, 12 вопросов</span></div>
 <div class="grid g3">{kp("Доля упоминаний", "33%", '<span class="up-t">+8 п. за месяц</span>')}{kp("Вопросов с упоминанием", "4 из 12")}{kp("Чаще всего рядом", "natura-shop.ru", "конкурент в 7 ответах")}</div>
 <div class="sec">{tcard("Вопросы", ["Вопрос", "Упоминаний", "За неделю", "Где упомянули"], rows, note="Пример. Ответы нейросетей меняются, поэтому считаем долю за несколько опросов, а не один ответ.")}</div>'''
@@ -1284,8 +1284,8 @@ def p_seoguard():
                ('18.11, 16:05', 'ok', 'Выкладка: без SEO-изменений', '27 страниц проверено')])
     pins = tbl(["Страница", "title", "canonical", "robots"], [('/', '<span class="wr-t">изменен</span>', 'на месте', 'index'), ('/catalog', 'на месте', '<span class="dn-t">пропал</span>', 'index'), ('/checkout', 'на месте', 'на месте', 'noindex')])
     upd = '<ul class="att">' + ''.join(f'<li><span class="att__t"><b>{a}</b><span>{b}</span></span></li>' for a, b in [('Яндекс: обновление поисковой базы', '13.12'), ('Google: базовое обновление', '04.12 — 18.12')]) + '</ul>'
-    return f'''{ph('Контроль SEO-регрессий', 'После каждой выкладки сравниваем title, description, canonical и robots ключевых страниц.', btn("Добавить сайт", "btn--primary", "plus", 'data-min="pro" data-why="Контроль SEO-регрессий" data-sheet="seo"'), crumb=go("products", "Все продукты", ""))}
-<div class="bn bn--info" data-min="pro" data-why="Контроль SEO-регрессий">{ico("lock")}<div class="bn__t"><b>Входит в тариф «Штурман» и выше</b>Ниже пример по магазину.</div><div class="bn__a">{lock("pro")}</div></div>
+    return f'''{ph('Контроль SEO после обновления', 'После каждой выкладки сравниваем title, description, canonical и robots ключевых страниц.', btn("Добавить сайт", "btn--primary", "plus", 'data-min="pro" data-why="Контроль SEO после обновления" data-sheet="seo"'), crumb=go("products", "Все продукты", ""))}
+<div class="bn bn--info" data-min="pro" data-why="Контроль SEO после обновления">{ico("lock")}<div class="bn__t"><b>Входит в тариф «Штурман» и выше</b>Ниже пример по магазину.</div><div class="bn__a">{lock("pro")}</div></div>
 <div class="grid g-main">{card("Выкладки", dep, sel(["shop-romashka.ru"], "Сайт"))}<div class="stack">{card("Закрепленные страницы", pins, btn("Добавить", "btn--sec btn--sm", "plus", 'data-sheet="pin"'), "card--tbl")}{card("Обновления поисковиков за 30 дней", upd)}</div></div>'''
 
 

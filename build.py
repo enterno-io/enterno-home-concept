@@ -77,36 +77,36 @@ SOCIAL = [('telegram', 'Telegram', '@enterno_io', 'https://t.me/enterno_io'),
           ('dzen', 'Дзен', 'dzen.ru/enterno_io', 'https://dzen.ru/enterno_io')]
 
 FOOT_RU = [
-    ('Мониторинг', [('Мониторинг сайтов', '/monitoring'), ('Cron и фоновые задачи', '/heartbeat'), ('Статус-страницы', '/status-settings'),
-                    ('Интеграции и оповещения', '/integrations'), ('Инциденты', '/incidents'), ('AI-видимость', '/ai-visibility'),
-                    ('Контроль SEO-регрессий', '/seo-guard'), ('Радар конкурентов', '/radar')]),
-    ('Аудит сайта', [('HTTP заголовки', '/headers'), ('Расширенный', '/extended'), ('Health Score', '/health'), ('PageSpeed', '/speed'),
+    ('Мониторинг', [('Мониторинг сайтов', '/monitoring'), ('Мониторинг cron-задач', '/heartbeat'), ('Статус-страницы', '/status-settings'),
+                    ('Интеграции и оповещения', '/integrations'), ('Инциденты', '/incidents'), ('Бренд в ответах нейросетей', '/ai-visibility'),
+                    ('Контроль SEO после обновления', '/seo-guard'), ('Радар конкурентов', '/radar')]),
+    ('Аудит сайта', [('HTTP заголовки', '/headers'), ('HTTP-запрос', '/extended'), ('Проверка сайта: общая оценка', '/health'), ('Скорость сайта', '/speed'),
                      ('Безопасность', '/security'), ('SEO-аудит', '/seo-audit'), ('Цепочки редиректов', '/redirects'), ('Битые ссылки', '/broken-links'),
-                     ('HTTP/2 и HTTP/3', '/protocol-test'), ('HAR Analyzer', '/har'), ('Проверка HTTP статус-кода', '/http-status'), ('HTTP-сравнение', '/http-compare')]),
-    ('DNS и домен', [('DNS Lookup', '/dns'), ('DNS Propagation', '/propagation'), ('Проверка MX-записей', '/mx-lookup'), ('WHOIS', '/whois'),
-                     ('Поддомены', '/subdomain-enum'), ('Reverse IP', '/reverse-ip'), ('Определитель CMS', '/cms'), ('Определитель технологий', '/tech-detect'),
+                     ('HTTP/2 и HTTP/3', '/protocol-test'), ('HAR Analyzer', '/har'), ('Коды ответа HTTP', '/http-status'), ('HTTP-сравнение', '/http-compare')]),
+    ('DNS и домен', [('DNS Lookup', '/dns'), ('Обновление DNS', '/propagation'), ('Проверка MX-записей', '/mx-lookup'), ('WHOIS', '/whois'),
+                     ('Поддомены', '/subdomain-enum'), ('Сайты на одном IP', '/reverse-ip'), ('Определитель CMS', '/cms'), ('Технологии сайта', '/tech-detect'),
                      ('Скриншот сайта', '/screenshot')]),
     ('Безопасность', [('SSL проверка', '/ssl'), ('CSP', '/csp'), ('CORS', '/cors'), ('Cookie', '/cookie'), ('Генератор паролей', '/password-generator'),
-                      ('Mixed Content', '/mixed-content'), ('Антивирус', '/malware'), ('PHP2Shell', '/php2shell'), ('nginx2root', '/nginx2root'),
-                      ('Спам-листы', '/spam'), ('Проверка IP (AbuseIPDB)', '/abuse'), ('Проверка РКН', '/rkn'), ('Соответствие 152-ФЗ', '/compliance')]),
+                      ('Смешанный контент', '/mixed-content'), ('Проверка на вирусы', '/malware'), ('PHP2Shell', '/php2shell'), ('nginx2root', '/nginx2root'),
+                      ('Черные списки спама', '/spam'), ('Проверка IP (AbuseIPDB)', '/abuse'), ('Проверка РКН', '/rkn'), ('Согласие на cookie', '/compliance')]),
     ('О сервисе', [('О нас', '/about'), ('Все инструменты', '/tools'), ('Тарифы', '/pricing'), ('API документация', '/api-docs'),
                    ('MCP-сервер (Claude Desktop)', '/mcp-server'), ('Статьи', '/articles'), ('Справка', '/help'), ('Сравнения', '/compare'),
                    ('Проверено Enterno', '/verified'), ('Партнерская программа', '/partners'), ('Реферальная программа', '/referral'),
                    ('Реклама на сайте', '/advertise'), ('IP-адреса мониторинга', '/monitoring-ips'), ('Контакты', '/contact')]),
 ]
 FOOT_EN = [
-    ('Monitoring', [('Website monitoring', '/monitoring'), ('Cron and background jobs', '/heartbeat'), ('Status pages', '/status-settings'),
+    ('Monitoring', [('Website monitoring', '/monitoring'), ('Cron job monitoring', '/heartbeat'), ('Status pages', '/status-settings'),
                     ('Integrations and alerts', '/integrations'), ('Incidents', '/incidents'), ('AI visibility', '/ai-visibility'),
-                    ('SEO regression control', '/seo-guard'), ('Competitor radar', '/radar')]),
-    ('Site audit', [('HTTP Headers', '/headers'), ('Advanced', '/extended'), ('Health Score', '/health'), ('PageSpeed', '/speed'),
+                    ('SEO release check', '/seo-guard'), ('Competitor radar', '/radar')]),
+    ('Site audit', [('HTTP Headers', '/headers'), ('HTTP request', '/extended'), ('Website health score', '/health'), ('Website speed', '/speed'),
                     ('Security', '/security'), ('SEO Audit', '/seo-audit'), ('Redirect Chain', '/redirects'), ('Broken Links', '/broken-links'),
-                    ('HTTP/2 and HTTP/3', '/protocol-test'), ('HAR Analyzer', '/har'), ('HTTP Status Code Checker', '/http-status'), ('HTTP Compare', '/http-compare')]),
-    ('DNS and domain', [('DNS Lookup', '/dns'), ('DNS Propagation', '/propagation'), ('MX Lookup', '/mx-lookup'), ('WHOIS', '/whois'),
-                        ('Subdomains', '/subdomain-enum'), ('Reverse IP', '/reverse-ip'), ('CMS Detector', '/cms'), ('Tech Stack Detector', '/tech-detect'),
+                    ('HTTP/2 and HTTP/3', '/protocol-test'), ('HAR Analyzer', '/har'), ('HTTP status codes', '/http-status'), ('HTTP Compare', '/http-compare')]),
+    ('DNS and domain', [('DNS Lookup', '/dns'), ('DNS propagation', '/propagation'), ('MX Lookup', '/mx-lookup'), ('WHOIS', '/whois'),
+                        ('Subdomains', '/subdomain-enum'), ('Reverse IP lookup', '/reverse-ip'), ('CMS Detector', '/cms'), ('Site technologies', '/tech-detect'),
                         ('Screenshot', '/screenshot')]),
     ('Security', [('SSL Check', '/ssl'), ('CSP', '/csp'), ('CORS', '/cors'), ('Cookie', '/cookie'), ('Password Generator', '/password-generator'),
-                  ('Mixed Content', '/mixed-content'), ('Malware', '/malware'), ('PHP2Shell', '/php2shell'), ('nginx2root', '/nginx2root'),
-                  ('Spam Lists', '/spam'), ('IP Abuse Check', '/abuse'), ('RKN Check', '/rkn'), ('Privacy compliance', '/compliance')]),
+                  ('Mixed content', '/mixed-content'), ('Malware check', '/malware'), ('PHP2Shell', '/php2shell'), ('nginx2root', '/nginx2root'),
+                  ('Spam blacklists', '/spam'), ('IP Abuse Check', '/abuse'), ('RKN Check', '/rkn'), ('Cookie consent', '/compliance')]),
     ('About', [('About us', '/about'), ('All Tools', '/tools'), ('Pricing', '/pricing'), ('API Documentation', '/api-docs'),
                ('MCP Server (Claude Desktop)', '/mcp-server'), ('Articles', '/articles'), ('Help', '/help'), ('Comparisons', '/compare'),
                ('Verified by Enterno', '/verified'), ('Partner program', '/partners'), ('Referral Program', '/referral'),
@@ -157,7 +157,7 @@ T = {
         caps=[('lightbulb', 'AI-рекомендации', 'Советы AI по сайтам под наблюдением в кабинете. С тарифа «Штурман».', '/pricing'),
               ('bot', 'MCP-сервер', 'AI-ассистент (Claude, Cursor и другие) сам проверяет сайт через Enterno.io.', '/mcp-server'),
               ('scan-line', 'AI Readiness', 'Пускает ли сайт AI-краулеры: YandexAdditional, Google-Extended, PerplexityBot и другие.', '/ai-check'),
-              ('trending-up', 'AI-видимость', 'Упоминают ли ваш бренд YandexGPT, Perplexity и Google AI Overviews. Первая проверка бесплатно.', '/ai-visibility'),
+              ('trending-up', 'Бренд в ответах нейросетей', 'Упоминают ли ваш бренд YandexGPT, Perplexity и Google AI Overviews. Первая проверка бесплатно.', '/ai-visibility'),
               ('file-text', 'llms.txt', None, '/llms-txt')],
         how_h='Как это работает',
         steps=[('Проверьте сайт', '48 проверок: HTTP-ответ, редиректы, DNS, SSL, заголовки безопасности, Core Web Vitals.'),
@@ -170,20 +170,20 @@ T = {
         sp_p='Покажите клиентам, что все работает, или сообщите о сбое раньше, чем они начнут звонить. С тарифа «Штурман» без подписи Enterno, с «Капитана» на вашем домене.',
         feats=[('map-pin', 'До 12 точек проверки', 'Видно, лежит сайт у всех или только в одном регионе. С тарифа «Штурман».'),
                ('lock', 'SSL и срок домена', 'Предупредим заранее, пока сертификат или домен не истекли.'),
-               ('timer', 'Cron и фоновые задачи', 'Heartbeat-монитор ждет сигнал от задачи и поднимет тревогу, если она не отчиталась вовремя.'),
+               ('timer', 'Мониторинг cron-задач', 'Heartbeat-монитор ждет сигнал от задачи и поднимет тревогу, если она не отчиталась вовремя.'),
                ('activity', 'HTTP, DNS, ping и UDP', 'Код и время ответа сайта, DNS-записи, доступность сервера.')],
         ch_h='Оповещения там, где вы работаете', ch_p='Каналы подключаются на любом тарифе, включая бесплатный.',
         ch_via='Через вебхук также подключаются',
         mon_cta='Добавить монитор бесплатно', mon_cta2='Все интеграции',
         who_h='Кому подходит Enterno.io',
         who=[('store', 'Владельцам сайтов и магазинов', 'Сайт упал ночью — вы узнаете раньше клиентов, а утром получите отчет о доступности за неделю.',
-              [('Мониторинг', '/monitoring'), ('Health Score', '/health'), ('Статус-страница', '/status-settings')]),
+              [('Мониторинг', '/monitoring'), ('Проверка сайта', '/health'), ('Статус-страница', '/status-settings')]),
              ('code', 'Разработчикам и DevOps', 'Проверки после каждого релиза через REST API и вебхуки. MCP-сервер дает AI-ассистенту проверять сайт самому.',
               [('API', '/api-docs'), ('MCP-сервер', '/mcp-server'), ('Массовая проверка', '/batch')]),
              ('briefcase', 'Агентствам и студиям', 'Все сайты клиентов в одном кабинете: до 750 мониторов, команда до 30 человек с ролями, отчеты под вашим брендом.',
               [('Тарифы для команд', '/pricing'), ('Партнерская программа, 30%', '/partners')]),
-             ('trending-up', 'SEO-специалистам', 'Контроль SEO-регрессий после релиза, видимость сайта в ответах AI и радар цен конкурентов.',
-              [('Контроль SEO-регрессий', '/seo-guard'), ('AI-видимость', '/ai-visibility'), ('Радар конкурентов', '/radar')])],
+             ('trending-up', 'SEO-специалистам', 'Контроль SEO после обновления сайта, бренд в ответах нейросетей и радар цен конкурентов.',
+              [('Контроль SEO после обновления', '/seo-guard'), ('Бренд в ответах нейросетей', '/ai-visibility'), ('Радар конкурентов', '/radar')])],
         tools_h='Бесплатные инструменты диагностики', tools_p='{n} проверок в {g} разделах. Без регистрации, с дневными лимитами.', tools_all='Все инструменты',
         cmp_h='Чем Enterno.io отличается от аналогов',
         cmp_p='Цены те же, что на страницах сравнения enterno.io/compare. Где другой сервис сильнее, так и пишем.',
@@ -342,13 +342,13 @@ T = {
         mon_cta='Add a monitor for free', mon_cta2='All integrations',
         who_h='Who uses Enterno.io',
         who=[('store', 'Site and shop owners', 'The site goes down at night and you know before your customers do. In the morning you get a weekly availability report.',
-              [('Monitoring', '/monitoring'), ('Health Score', '/health'), ('Status page', '/status-settings')]),
+              [('Monitoring', '/monitoring'), ('Website health score', '/health'), ('Status page', '/status-settings')]),
              ('code', 'Developers and DevOps', 'Checks after every release through the REST API and webhooks. The MCP server lets an AI assistant check the site on its own.',
               [('API', '/api-docs'), ('MCP server', '/mcp-server'), ('Bulk check', '/batch')]),
              ('briefcase', 'Agencies and studios', 'All client sites in one account: up to 750 monitors, a team of up to 30 with roles, reports under your brand.',
               [('Plans for teams', '/pricing'), ('Partner program, 30%', '/partners')]),
              ('trending-up', 'SEO specialists', 'SEO regression control after releases, your visibility in AI answers and a competitor price radar.',
-              [('SEO regression control', '/seo-guard'), ('AI visibility', '/ai-visibility'), ('Competitor radar', '/radar')])],
+              [('SEO release check', '/seo-guard'), ('AI visibility', '/ai-visibility'), ('Competitor radar', '/radar')])],
         tools_h='Free diagnostic tools', tools_p='{n} checks in {g} sections. No sign-up, with daily limits.', tools_all='All tools',
         cmp_h='How Enterno.io compares',
         cmp_p='Prices match the comparison pages at enterno.io/en/compare. Where another service is stronger, we say so.',
@@ -775,12 +775,22 @@ def footer_html(t):
             f'<p class="foot__meta">{e(t["meta"][0])} · {e(t["meta"][1])} <a href="https://enterno.ru" target="_blank" rel="noopener">{e(t["dev"])}</a></p></div></footer>\n')
 
 
+MENU = {
+    'ru': [('Cron и фоновые задачи', 'Мониторинг cron-задач'), ('AI-видимость', 'Бренд в ответах нейросетей'), ('Контроль SEO-регрессий', 'Контроль SEO после обновления')],
+    'en': [('Cron & background jobs', 'Cron job monitoring'), ('SEO & Release Guard', 'SEO release check'), ('Competitor Radar', 'Competitor radar')],
+}
+
+
 def shell(lang, main):
     t = T[lang]
     src = (HDR / t['file']).read_text(encoding='utf-8')
     # у инструментов есть дневные лимиты (limits.py): «без ограничений» в меню неверно
     src, n = re.subn(r'69(\s|&nbsp;)(?:инструментов\s+без\s+ограничений|tools,\s+no\s+limits)', lambda m: '69' + m[1] + ('инструментов' if 'инстр' in m[0] else 'tools') + (' бесплатно' if 'инстр' in m[0] else ' for free'), src)
     assert n, 'строка меню про 69 инструментов изменилась'
+    # имена продуктов в меню те же, что на самих страницах
+    for a, b in MENU[lang]:
+        assert a in src, a
+        src = src.replace(a, b)
     head, rest = src.split('<main id="main">', 1)
     tail = rest.split('</main>', 1)[1]
     head = re.sub(r'<title>.*?</title>', f'<title>{escape(t["title"])}</title>', head)
