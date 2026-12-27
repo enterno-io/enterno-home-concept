@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const [base, pageName, ws = '1440,390', accts = 'free,trial,business,new,overdue', withAxe = '0'] = process.argv.slice(2);
 const VIEWS = ['overview', 'monitors', 'monitor', 'add', 'incidents', 'alerts', 'watch', 'status', 'reports', 'ai', 'team', 'billing', 'api', 'settings', 'referral', 'products', 'map', 'kit', 'logs', 'ips', 'cancel', 'twofa', 'onboarding', 'invite', 'inbox', 'support'];
-const AXE = fs.readFileSync('/root/mba-site-audits-project/tools/node_modules/axe-core/axe.min.js', 'utf8');
+const AXE = fs.readFileSync(process.env.AXE || require.resolve('axe-core/axe.min.js'), 'utf8');
 const EN = /-en\.html/.test(pageName);
 
 (async () => {

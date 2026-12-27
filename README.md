@@ -888,3 +888,5 @@ EN-версия — после согласования RU.
 - Состояния: `partners?pst=guest|new|wait|ok|stop`, `referral?rst=guest|new|some|limit`, остальные `?acct=guest|free|trial|paid`.
 - Страницы ничего не отправляют. Ответы API сохранены с открытого API 27.12.2026 для example.com.
 - Сборка: `python3 pack11.py`. Проверки: `node tests/pack11-core.js`, `node tests/pack11.js 1440,390`.
+
+Путь к axe-core для браузерных проверок задается переменной `AXE`, если пакет не установлен рядом.

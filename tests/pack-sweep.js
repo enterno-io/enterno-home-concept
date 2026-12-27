@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [base, keys, ws = '1440,1024,768,390,360', withAxe = '1'] = process.argv.slice(2);
-const AXE = fs.readFileSync('/root/mba-site-audits-project/tools/node_modules/axe-core/axe.min.js', 'utf8');
+const AXE = fs.readFileSync(process.env.AXE || require.resolve('axe-core/axe.min.js'), 'utf8');
 const ST = [['guest', 'landing'], ['guest', 'progress'], ['guest', 'result'], ['free', 'result'], ['paid', 'result'], ['guest', 'error'], ['guest', 'limit'], ['free', 'limit'], ['paid', 'limit']];
 (async () => {
   const br = await chromium.launch({ executablePath: process.env.CHROME || '/root/.cache/ms-playwright/chromium-1140/chrome-linux/chrome' });

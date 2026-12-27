@@ -1,6 +1,6 @@
 // node tests/pack10.js <ширины> [снимки: каталог]. Открывает файлы с локального сервера (сам его поднимает).
 const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), path = require('path');
-const ROOT = path.join(__dirname, '..'), AXE = fs.readFileSync('/root/mba-site-audits-project/tools/node_modules/axe-core/axe.min.js', 'utf8');
+const ROOT = path.join(__dirname, '..'), AXE = fs.readFileSync(process.env.AXE || require.resolve('axe-core/axe.min.js'), 'utf8');
 const WS = (process.argv[2] || '1440,390').split(',').map(Number), SHOT = process.argv[3];
 const MT = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MT[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
