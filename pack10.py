@@ -392,24 +392,24 @@ def schema(key, title, desc, path):
     return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in out)
 
 
-def page(key, lang):
+def page(key, lang, files=None, pack='pack10', ld=None):
     global i
     i = 0 if lang == 'ru' else 1
-    fn, tr, te, dr, de, path = FILES[key]
-    main = f'<main id="main" class="hm tx p10 p10-{key}" tabindex="-1">{fn()}</main>'
+    fn, tr, te, dr, de, path = (files or FILES)[key]
+    main = f'<main id="main" class="hm tx p10{" p11" if pack != "pack10" else ""} p10-{key}" tabindex="-1">{fn()}</main>'
     build.ICONS = list(dict.fromkeys(build.ICONS + re.findall(r'href="#i-([a-z0-9-]+)"', main)))
     title, desc = (tr, dr) if i == 0 else (te, de)
     build.T[lang] = dict(build.T[lang], title=title)
     out = build.shell(lang, main)
-    out = out.replace('<link rel="stylesheet" href="home.css">', ''.join(f'<link rel="stylesheet" href="{c}.css">\n' for c in ('home', 'sslx', 'shell', 'ui', 'pack10')))
+    out = out.replace('<link rel="stylesheet" href="home.css">', ''.join(f'<link rel="stylesheet" href="{c}.css">\n' for c in dict.fromkeys(('home', 'sslx', 'shell', 'ui', 'pack10', pack))))
     og = {'type': 'website', 'site_name': 'Enterno.io', 'title': title, 'description': desc, 'url': build.T[lang]['base'] + path}
     out = out.replace('</title>', f'</title>\n<meta name="description" content="{e(desc)}">\n' + '\n'.join(f'<meta property="og:{k}" content="{e(v)}">' for k, v in og.items()), 1)
-    out = out.replace('</head>', schema(key, title, desc, path) + '</head>', 1)
+    out = out.replace('</head>', (ld or schema)(key, title, desc, path) + '</head>', 1)
     a, foot = out.split('<footer class="foot">', 1)
     out = a + '<footer class="foot">' + re.sub(r'<h2>(.*?)</h2>', r'<p class="fcol__h">\1</p>', foot)
     data = json.dumps({'plans': plan_js(), 'i': i, 'reg': L('/register'), 'up': L('/upgrade')}, ensure_ascii=False)
     assert out.count('<script src="home.js"></script>') == 1
-    out = out.replace('<script src="home.js"></script>', f'<script type="application/json" id="p10d">{data}</script>\n<script src="pack10-core.js"></script>\n<script src="pack10.js"></script>\n<script src="ui.js"></script>')
+    out = out.replace('<script src="home.js"></script>', f'<script type="application/json" id="p10d">{data}</script>\n<script src="pack10-core.js"></script>\n<script src="pack10.js"></script>\n' + (f'<script src="{pack}.js"></script>\n' if pack != 'pack10' else '') + '<script src="ui.js"></script>')
     out = out.replace('href="index.html" hreflang', f'href="{key}.html" hreflang').replace('href="en.html" hreflang', f'href="{key}-en.html" hreflang')
     assert f'{key}.html" hreflang' in out and f'{key}-en.html" hreflang' in out
     assert 'ё' not in out and 'Ё' not in out and 'noindex' in out and 'style="' not in main

@@ -879,3 +879,12 @@ EN-версия — после согласования RU.
 - Состояния: `?acct=guest|free|trial|paid`, `?per=y`; `upgrade?from=free|trial|starter|pro&to=…`; `payment?state=paid|pending|failed|none|unknown|signed_out`.
 - Разметка: крошки на пяти страницах, цены на `pricing` и `monitoring`; `upgrade` и `payment` в поиске не нужны.
 - Сборка: `python3 pack10.py`. Проверки: `node tests/pack10-core.js`, `node tests/pack10-seo.js`, `node tests/pack10.js 1440,390` (сервер поднимает сам).
+
+## Одиннадцатый пакет: партнеры, реклама и страницы для разработчиков (27.12.2026)
+
+`partners`, `referral`, `advertise`, `api-docs`, `mcp-server` (вместе с установкой), `for-ai-agents`, `badges`, `chrome-extension` — RU и `-en`.
+
+- `pack11_data.py` — инструменты MCP, методы API, цены рекламы и бейджи. `pack11.py` — тексты и сборка поверх `pack10.py`. `pack11-core.js` — расчеты.
+- Состояния: `partners?pst=guest|new|wait|ok|stop`, `referral?rst=guest|new|some|limit`, остальные `?acct=guest|free|trial|paid`.
+- Страницы ничего не отправляют. Ответы API сохранены с открытого API 27.12.2026 для example.com.
+- Сборка: `python3 pack11.py`. Проверки: `node tests/pack11-core.js`, `node tests/pack11.js 1440,390`.
