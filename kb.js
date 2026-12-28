@@ -20,14 +20,28 @@
     lab.addEventListener('input', draw); window.addEventListener('pageshow', draw); draw();
   })();
 
-  /* содержание лонгрида */
+  /* ссылка на статью */
+  var cp = $('#cpl');
+  if (cp) cp.addEventListener('click', function () {
+    var say = function (k) { $('span', cp).textContent = cp.getAttribute(k); };
+    if (!navigator.clipboard) return say('data-no');
+    navigator.clipboard.writeText(cp.getAttribute('data-u')).then(function () { say('data-ok'); }, function () { say('data-no'); });
+  });
+
+  /* содержание статьи */
   var toc = $('.kb-toc details');
   if (toc) {
     if (matchMedia('(max-width:1100px)').matches) toc.open = false;
     var hs = $$('.kb-text h2[id]'), wait;
     var mark = function () {
       wait = 0; var cur = null; hs.forEach(function (x) { if (x.getBoundingClientRect().top < innerHeight * .35) cur = x.id === 'chk-h' ? 'chk' : x.id; });
-      $$('a', toc).forEach(function (a) { if (a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      $$('a', toc).forEach(function (a) {
+        if (a.getAttribute('href') !== '#' + cur) return a.removeAttribute('aria-current');
+        if (a.hasAttribute('aria-current')) return;
+        a.setAttribute('aria-current', 'true');
+        var p = toc.getBoundingClientRect(), r = a.getBoundingClientRect(); /* список длиннее экрана: текущий пункт держим на виду */
+        if (toc.scrollHeight > toc.clientHeight && (r.top < p.top + 40 || r.bottom > p.bottom - 40)) toc.scrollTop += r.top - p.top - p.height / 2;
+      });
     };
     addEventListener('scroll', function () { if (!wait) wait = requestAnimationFrame(mark); }, { passive: true }); mark();
   }

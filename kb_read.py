@@ -1,4 +1,4 @@
-"""Каталог статей и статья. Плашка, крошки, первый экран, секции и финал общие для концепта (pack10), свои только рисунки, схема и чтение."""
+"""Раздел блога и подробная статья. Плашка, крошки, первый экран, секции и финал общие для концепта (pack10), данные ленты в data/blog.json."""
 import re
 from html import escape as e
 
@@ -14,22 +14,7 @@ def K():
 
 def cpt():
     """Плашка концепта как на других страницах, без переключателя посетителя: вид от тарифа не зависит."""
-    return f'<div class="cpt" role="note"><details><summary><span>{_("Концепт страницы", "Page concept")}</span><b>{_("Что это", "What is this")}</b>{ic("chevron-down", "ico ico--sm chev")}</summary><p>{_("Так страница будет выглядеть на enterno.io. Тексты, даты и числа взяты из опубликованных статей и сверены 27.12.2026.", "This is how the page will look on enterno.io. Texts, dates and figures come from published articles and were checked on December 27, 2026.")}</p></details></div>'
-
-
-def rows(R):
-    """Список статей: та же строка, что в остальных каталогах."""
-    k = K()
-    return ''.join(f'<li data-g="{e(r["c"])}" data-q="{e((r["t"] + " " + r["s"].replace("-", " ") + " " + r["c"] + " " + r["x"]).lower())}"><a href="{k.art_url(r["s"])}"><b>{e(r["t"])}</b><span>{e(r["c"])}</span><time datetime="{r["d"]}">{k.day(r["d"])}</time></a></li>' for r in R)
-
-
-def dots(n, cols, cls):
-    """n точек одним контуром на каждый цвет; cls(i) возвращает класс точки."""
-    g = {}
-    for i in range(n):
-        g.setdefault(cls(i), []).append(f'M{i % cols * 10 + 5} {i // cols * 10 + 5}h0')
-    r = ''.join(f'<path d="{"".join(v)}"{f" class={chr(34)}{c}{chr(34)}" if c else ""}/>' for c, v in g.items())
-    return f'<svg class="kb-dots" viewBox="0 0 {cols * 10} {-(-n // cols) * 10}" aria-hidden="true" focusable="false">{r}</svg>'
+    return f'<div class="cpt" role="note"><details><summary><span>{_("Концепт страницы", "Page concept")}</span><b>{_("Что это", "What is this")}</b>{ic("chevron-down", "ico ico--sm chev")}</summary><p>{_("Так страница будет выглядеть на enterno.io. Тексты, даты и числа взяты из опубликованных статей и сверены 28.12.2026.", "This is how the page will look on enterno.io. Texts, dates and figures come from published articles and were checked on December 28, 2026.")}</p></details></div>'
 
 
 def _ns():
@@ -41,43 +26,59 @@ def nb(h):
     return ''.join(x if i % 2 else re.sub(r'\bP-(256|384)\b', 'P\u2011\\1', x) for i, x in enumerate(re.split(r'(<pre.*?</pre>|<code.*?</code>|<[^>]+>)', h, flags=re.S)))
 
 
-STUDIES = ('llms-txt-adoption-study', 'ssl-expiry-near-miss-study', 'state-of-website-uptime-2026', '152fz-sites-study-2026')
+def B():
+    import json
+    return json.loads((build.D / 'data' / 'blog.json').read_text(encoding='utf-8'))['en' if K().en() else 'ru']
 
 
-def studies():
+LEAD = 'chrome-p256-ca-transition'
+
+
+def mins(n):
+    return f'{n}\u00a0min read' if K().en() else f'{n}\u00a0мин'
+
+
+def info(r):
+    """Рубрика, дата и время чтения: одинаково в ленте, главной записи и похожих статьях."""
+    m = f'<span>{mins(r["m"])}</span>' if r.get('m') else ''
+    return f'<p class="kb-meta"><b>{e(r["c"])}</b><time datetime="{r["d"]}">{K().day(r["d"])}</time>{m}</p>'
+
+
+def card(r, h='h3', li=''):
     k = K()
-    fig = lambda s, cls, pic, h, p: f'<li{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}><a class="frame" href="{k.art_url(s)}"><div class="kb-pic">{pic}</div><div><h3>{h}</h3><p>{p}</p></div></a></li>'
-    locks = '<span class="kb-locks" aria-hidden="true">' + ''.join(f'<i{" class=%son%s" % (chr(34), chr(34)) if n == 10 else ""}>{ic("lock", "ico")}</i>' for n in range(18)) + '</span>'
-    out = fig('llms-txt-adoption-study', 'kb-st--w', dots(1000, 50, lambda i: 'on' if i < 96 else 'half' if i < 134 else ''), _('Файл llms.txt есть у 96 сайтов из 1000', '96 of 1,000 sites have an llms.txt file'), _('Еще 38 отвечают обычной страницей вместо файла. Каждая точка здесь один домен из случайной выборки.', 'Another 38 return an ordinary page instead of the file. Each dot is one domain from a random sample.'))
-    out += fig('ssl-expiry-near-miss-study', '', locks, _('У каждого восемнадцатого сайта до конца сертификата не больше месяца', 'One site in eighteen has a month or less left on its certificate'), _('392 из 7220 популярных сайтов на 5 ноября 2026. У 22 из них срок уже вышел.', '392 of 7,220 popular sites on November 5, 2026. For 22 of them it had already expired.'))
-    # 271 день = 6504 часа, медианный простой 34 часа: одна точка из 191
-    out += fig('state-of-website-uptime-2026', '', dots(191, 24, lambda i: 'bad' if i == 100 else ''), _('Типичный сайт простоял 34 часа за девять месяцев', 'A typical site was down for 34 hours in nine months'), _('Медиана по 390 сайтам в нашем мониторинге, аптайм 99,48%. Одна точка равна 34 часам.', 'Median of 390 sites in our monitoring, 99.48% uptime. Each dot is 34 hours.'))
-    if not k.en():
-        out += fig('152fz-sites-study-2026', '', '<span class="kb-half" aria-hidden="true"><i></i></span>', 'Каждый второй сайт ставит трекинговые cookie до согласия', '52,3% сайтов по данным 303 проверок на соответствие 152\u2011ФЗ. Там же: чего не хватает формам.')
-    return f'<ul class="kb-st{" kb-st--en" if k.en() else ""}">{out}</ul>'
+    x = f'<p>{e(r["x"])}</p>' if r.get('x') else ''
+    return f'<li{li}><a href="{k.art_url(r["s"])}">{k.cover(r["s"])}{info(r)}<{h}>{nb(e(r["t"]))}</{h}>{x}</a></li>'
 
 
 def articles():
+    """Раздел блога: поиск, рубрики, главная запись, лента карточек по страницам."""
     k = K()
-    R, tg = k.raw()['rss'], k.raw()['tags']
-    by = {r['s']: r for r in R}
-    ld = by['chrome-p256-ca-transition']
-    f, gs = k.finder(_('Найти статью', 'Find an article'), _('Например, 502 или вебхук', 'For example, 502 or webhook'), [(t, t) for t, n in tg], _('Все темы', 'All topics'))
-    f += k.count()
-    lead = f'''<a class="frame kb-lead" href="{k.art_url(ld["s"])}">{k.cover(ld["s"], True)}<h2>{_("Chrome перестанет открывать часть сайтов 15 марта. Проверьте свой", "Chrome will stop opening some sites on March 15. Check yours")}</h2><p>{_("Причина в ключе удостоверяющего центра. Вставьте вывод одной команды и получите ответ.", "The cause is a certificate authority key. Paste the output of one command and get the answer.")}</p><time datetime="{ld["d"]}">{k.day(ld["d"])}</time></a>'''
-    top = hero(_('Статьи о том, как не терять сайт', 'Articles on keeping your site up'), _('Разборы ошибок, инструкции с командами и наши собственные замеры.', 'Error breakdowns, how-tos with commands and our own measurements.'), f, lead, [(_('Статьи', 'Articles'), None)])
-    pick = [r['s'] for r in sorted(R, key=lambda r: r['d'], reverse=True) if r is not ld and r['s'] not in STUDIES and (build.D / 'img14' / f'{r["s"]}.webp').exists()][:3]
-    new = '<ul class="p14c">' + ''.join(f'<li><a href="{k.art_url(s)}">{k.cover(s)}<h3>{e(by[s]["t"])}</h3><p>{e(by[s]["x"].split(". ")[0].rstrip("."))}.</p><small>{k.day(by[s]["d"])}</small></a></li>' for s in pick) + '</ul>'
-    way = [('site-down-first-15-minutes', _('Первые 15 минут', 'The first 15 minutes'), _('Убедиться, что сайт лежит у всех, и назначить ответственного', 'Make sure it is down for everyone and put one person in charge')),
-           ('php-fpm-502-max-children', _('Сервер отвечает 502', 'The server returns 502'), _('Проверить очередь PHP-FPM и память', 'Check the PHP-FPM queue and memory')),
-           ('nginx-upstream-timed-out-110', _('nginx не дождался ответа', 'nginx timed out'), _('Понять, какой из трех таймаутов сработал', 'Find out which of the three timeouts fired')),
-           ('incident-status-update-templates', _('Что написать клиентам', 'What to tell customers'), _('Готовые тексты, когда причина еще неизвестна', 'Ready texts for when the cause is still unknown')),
-           ('alert-escalation-policy', _('Чтобы ночью ответил человек', 'Make sure someone answers at night'), _('Кого звать следующим и через сколько минут', 'Whom to call next and after how many minutes'))]
-    path = f'<section class="sec kb-way" id="down" aria-labelledby="down-h"><div><h2 id="down-h">{_("Сайт упал", "Your site is down")}</h2><p class="sec__p">{_("Пять статей в том порядке, в котором они понадобятся.", "Five articles in the order you will need them.")}</p></div><ol>' + ''.join(f'<li><a href="{k.art_url(s)}">{t}</a><span>{p}</span></li>' for s, t, p in way) + '</ol></section>'
-    more = f'<div class="ctas"><button type="button" class="btn btn--ghost" id="m14" hidden>{_("Показать остальные", "Show the rest")}</button><a class="btn btn--ghost" id="a14" href="{k.site("/articles?page=2")}" data-u="{k.site("/articles?tag=")}">{_("Весь архив", "Full archive")}</a></div>'
-    sub = f'<p class="kb-sub">{_("Новые статьи приходят в", "New articles arrive by")} <a href="{k.site("/rss.xml")}">RSS</a> {_("и в", "and on")} <a href="https://t.me/enterno_io">Telegram</a>.</p>'
-    arch = sec('all', _('Последние статьи', 'Recent articles'), '', gs + f'<ul class="p14l" id="l14" data-max="14">{rows(R)}</ul>' + k.nothing(_('Попробуйте одно слово или другую тему. Старые статьи есть в архиве.', 'Try a single word or another topic. Older articles are in the archive.')) + more + sub)
-    return cpt() + top + sec('fresh', _('Свежее', 'Latest'), '', new) + sec('num', _('Мы проверили и посчитали', 'We checked and counted'), _('Рисунки построены на числах из наших исследований.', 'The pictures are drawn from the numbers in our studies.'), studies(), 'band') + path + arch + k.end()
+    R = [r for r in B()['cards'] if k.en() or 'ChatGPT' not in r['t'] + r['x']]
+    ld = next(r for r in R if r['s'] == LEAD)
+    have = {r['c'] for r in R}
+    f, gs = k.finder(_('Поиск по статьям', 'Search articles'), _('Например, 502 или сертификат', 'For example, 502 or certificate'), [(t, t) for t in dict.fromkeys([t for t, n in k.raw()['tags']] + [r['c'] for r in R]) if t in have], _('Все', 'All'))
+    # без скрипта поиск и рубрики не работают, их показывает pack14.js
+    f, gs = f.replace('<form ', '<form hidden ', 1), gs.replace('<div ', '<div hidden ', 1)
+    top = hero(_('Блог Enterno.io', 'Enterno.io blog'), _('Пишем о доступности, безопасности и скорости сайтов: разборы ошибок, инструкции с командами и собственные исследования.', 'We write about website uptime, security and speed: error breakdowns, how-tos with commands and our own research.'), '', f, [(_('Блог', 'Blog'), None)]).replace('p10h"', 'p10h kb-top"', 1)
+    lead = f'<a class="frame kb-lead" id="lead" href="{k.art_url(LEAD)}">{k.cover(LEAD, True)}<div>{info(ld)}<h3>{nb(e(ld["t"]))}</h3><p>{nb(e(ld["x"]))}</p><span class="kb-go">{_("Читать статью", "Read the article")}</span></div></a>'
+    q = lambda r: e((r['t'] + ' ' + r['s'].replace('-', ' ') + ' ' + r['c'] + ' ' + r['x']).lower())
+    li = ''.join(card(r, li=f' data-g="{e(r["c"])}" data-q="{q(r)}"' + (' data-lead hidden' if r is ld else '')) for r in R)
+    n = _("457", "461")
+    arch = f'<p class="kb-arch">{_(f"Здесь {len(R)} недавние статьи. Всего в блоге {n}, остальные", f"{len(R)} recent articles are here. The blog has {n}, the rest are")} <a id="a14" href="{k.site("/articles?page=2")}" data-u="{k.site("/articles?tag=")}">{_("в архиве", "in the archive")}</a>.</p>'
+    feed = sec('all', _('Все статьи', 'All articles'), '', gs + k.count() + lead + f'<ul class="p14c kb-feed" id="l14" data-page="9">{li}</ul>' + k.nothing(_('Попробуйте одно слово или другую рубрику.', 'Try a single word or another topic.')) + f'<nav class="kb-pg" id="p14p" aria-label="{_("Страницы", "Pages")}" hidden></nav>' + arch)
+    # канал в Telegram на русском, поэтому в английской версии только RSS
+    rss = btn('RSS' if not k.en() else 'Open the RSS feed', k.site('/rss.xml'), 'ghost' if not k.en() else 'primary')
+    go = rss if k.en() else btn('Открыть канал', 'https://t.me/enterno_io') + rss
+    sub = f'<section class="sec" aria-labelledby="sub-h"><div class="frame kb-sub"><div><h2 id="sub-h">{_("Новые статьи в Telegram", "Follow new articles")}</h2><p>{_("Присылаем анонс, когда выходит статья. Можно читать и через RSS.", "Add the feed to your reader and new articles will show up there.")}</p></div><div class="ctas">{go}</div></div></section>'
+    return cpt() + top + feed + sub + k.end()
+
+
+OURS = (
+    '<p>Инструмент <a href="https://enterno.io/ssl">проверки SSL</a> показывает ключ сертификата сайта, издателя и звенья присланной цепочки. Ключи удостоверяющих центров он не показывает. Мы проверили это 16.12.2026 на cloudflare.com.</p><ul><li><b>Сертификат сайта:</b> тип ключа, длина в битах и алгоритм подписи. Кривая не выводится, только «EC 256».</li><li><b>Звенья цепочки:</b> имя, издатель и даты. Поэтому WE1 на P-256 и GTS Root R4 на P-384 выглядят одинаково.</li><li><b>Доверие браузеров:</b> учитываются срок, имя, самоподпись и недостающий промежуточный сертификат, но не ключи УЦ. После 15 марта у Chrome может остаться галочка для цепочки, которую он отклонит.</li></ul><p>Для ключей УЦ используйте скрипт выше, а Enterno для срока действия, имени и издателя сертификата. Как настроить такие проверки, описано в статье <a href="https://enterno.io/articles/ssl-certificate-monitoring">про мониторинг SSL-сертификатов</a>.</p>',
+    '<p>The <a href="https://enterno.io/en/ssl">SSL checker</a> reports the site certificate key, the issuer and the names in the chain you serve. It does not show the keys of the certificate authorities. We confirmed this on cloudflare.com on December 16, 2026.</p><ul><li><b>Site certificate:</b> key type, size in bits and signature algorithm. No curve name, just "EC 256".</li><li><b>Chain entries:</b> name, issuer and dates. So WE1 on P-256 and GTS Root R4 on P-384 look the same.</li><li><b>Browser trust:</b> expiry, name match, self-signing and missing intermediates count, but CA keys do not. After March 15 it can still show Chrome as trusting a chain Chrome rejects.</li></ul><p>Use the script above for CA keys, and Enterno.io for the expiry, hostname and issuer of the certificate. More in the article on <a href="https://enterno.io/en/articles/check-ssl-certificate">how to check an SSL certificate</a>.</p>')
+HOW = (
+    '<p>Первоисточники прочитаны 16.12.2026: объявление Chrome Root Program, пост Google с уточнением от 11.12.2026, политика Chrome Root Program 1.8, список Chrome Root Store версии 45, заявления Microsoft, Apple и Mozilla, страница программы корней Яндекс Браузера и пост Cloudflare.</p><p>Цепочки сняты в тот же день с 06:25 до 06:52 UTC командой <code>openssl s_client</code> из OpenSSL 3.5.10. Вывод в статье настоящий, сокращения помечены <code># …</code>. Поведение Chrome после 15 марта мы не наблюдали: оно описано по объявлению.</p>',
+    '<p>We read the primary sources on December 16, 2026: the Chrome Root Program announcement, the Google post with its December 11 clarification, Chrome Root Program Policy 1.8, the Chrome Root Store list version 45, statements by Microsoft, Apple and Mozilla, the Yandex Browser root program page and the Cloudflare post.</p><p>The chains were captured the same day between 06:25 and 06:52 UTC with <code>openssl s_client</code> from OpenSSL 3.5.10. The output is real, and cuts are marked <code># …</code>. We have not observed Chrome after March 15: its behaviour is described from the announcement.</p>')
 
 
 def article():
@@ -86,7 +87,6 @@ def article():
     toc, body = [(a, nb(t)) for a, t in toc], nb(body)
     cut = body.rindex('<h2 id=')
     body, src = body[:cut], body[cut:]
-    day = k.day('2026-12-16')
     keys = lambda n, lab, cur, small: f'<fieldset class="kb-key" data-key="{n}"><legend>{lab}</legend><div>' + ''.join(f'<label><input type="radio" name="k{n}" value="{x}"{" checked" if x == cur else ""}><span>{x.replace("-", chr(0x2011))}</span></label>' for x in ('P-256', 'P-384', 'RSA')) + f'</div><small>{small}</small></fieldset>'
     fig = f'''<figure class="frame kb-lab" id="lab">{bar("lab-t", _("Откроет ли Chrome сайт", "Will Chrome open the site"))}<div class="kb-lab__c">{keys(0, _("Сертификат сайта", "Site certificate"), "P-256", _("ключ вашего сервера", "the key on your server"))}{keys(1, _("Промежуточный центр", "Intermediate authority"), "P-256", _("подписал сертификат сайта", "signed the site certificate"))}{keys(2, _("Корневой центр", "Root authority"), "P-384", _("лежит в списке Chrome", "sits in the Chrome list"))}</div>
       <div class="kb-win" aria-live="polite"><div class="kb-win__b"><i></i><i></i><i></i><span>example.com</span></div><div class="kb-win__p"><b id="lab-h">{_("Сайт открывается", "The site opens")}</b><p id="lab-p">{_("Пока открывается. С 15 марта эта цепочка не пройдет.", "It opens for now. From March 15 this chain fails.")}</p></div></div>
@@ -96,13 +96,22 @@ def article():
     chk = f'''<section class="frame kb-chk" id="chk" aria-labelledby="chk-h"><h2 id="chk-h">{_("Проверьте свой сайт", "Check your own site")}</h2><p>{_("Замените example.com на свой сайт, выполните команду и вставьте весь ответ. Он не уходит из браузера.", "Replace example.com with your site, run the command and paste the whole output. It stays in your browser.")}</p>{_ns()}
       <form class="p11f p14z" id="px" novalidate>{code("px-c", cmd, _("Терминал", "Terminal"))}<p class="pk__r"><label for="px-t">{_("Ответ команды", "Command output")}</label><textarea class="pk__in p14ta" id="px-t" spellcheck="false" autocomplete="off" aria-describedby="px-v">{e(k.SNAP)}</textarea></p><div class="ctas"><button class="btn btn--primary" type="submit">{_("Проверить цепочку", "Check the chain")}</button><button class="btn btn--ghost" type="button" id="px-x">{_("Очистить", "Clear")}</button></div></form>
       <div class="p14s"><p class="kb-chk__g" id="px-g">{_("пример: cloudflare.com, 16.12.2026", "sample: cloudflare.com, Dec 16, 2026")}</p><div id="px-v" aria-live="polite"></div><ol class="p14ch" id="px-l"></ol></div></section>'''
-    first = body.index('<h2 id=', 10)
-    body = body[:first] + chk + body[first:]
-    nav = f'<nav class="kb-toc p14toc" aria-label="{_("Содержание", "Contents")}"><details open><summary>{_("Содержание", "Contents")}{ic("chevron-down", "ico ico--sm chev")}</summary><ol>' + ''.join(f'<li><a href="#{a}">{t}</a></li>' for a, t in toc[:1] + [('chk', _('Проверьте свой сайт', 'Check your own site'))] + toc[1:-1]) + '</ol></details></nav>'
-    by = {r['s']: r for r in k.raw()['rss']}
-    rel = [r for r in k.raw()['rss'] if r['c'] == by['chrome-p256-ca-transition']['c'] and r['s'] != 'chrome-p256-ca-transition'][:4]
-    nxt = sec('next', _('Дальше по теме', 'Read next'), '', f'<ul class="p14l">{rows(rel)}</ul>')
-    src = f'<details class="p14src"><summary>{_("Источники", "Sources")}{ic("chevron-down", "ico ico--sm chev")}</summary>{src[src.index("</h2>") + 5:]}</details>'
-    left = f'<p class="kb-by">{_("Игорь Веренцов", "Igor Verentsov")}, <time datetime="2026-12-16">{day}</time></p><div class="ctas"><a class="btn btn--primary btn--lg" href="#chk">{_("Проверить свой сайт", "Check your site")}</a></div>'
-    top = hero(_("Chrome с 15\u00a0марта 2027 отклонит цепочки с УЦ на P\u2011256", "Chrome will reject P\u2011256 certificate authorities from March 15, 2027"), _("Сайт может сломаться, даже если вы ничего не меняли. Дело в ключе центра, который выпустил сертификат.", "A site can break even if you changed nothing. What matters is the key of the authority that issued the certificate."), left, fig, [(_("Статьи", "Articles"), k.L("/articles")), (_("Chrome и P\u2011256", "Chrome and P\u2011256"), None)])
-    return cpt() + top + f'<div class="kb-body">{nav}<article class="p14x kb-text">{body}{src}</article></div>' + nxt + k.end(_('Узнайте об ошибке сертификата раньше посетителей', 'Learn about a certificate error before your visitors do'))
+    d = B()
+    me = next(r for r in d['cards'] if r['s'] == LEAD)
+    # схема и рисунок к разделу про два ключа, проверка сразу после разбора ключей
+    H = [m.start() for m in re.finditer('<h2 id=', body)]
+    pic = f'<figure class="kb-fig"><img src="img14/p256-keys.webp" alt="{e(d["alt"][1])}" width="1280" height="720" loading="lazy" decoding="async"><figcaption>{nb(e(d["cap"][1]))}</figcaption></figure>'
+    body = body[:H[1]] + pic + body[H[1]:H[2]] + fig + body[H[2]:H[4]] + chk + body[H[4]:]
+    ours = f'<h2 id="enterno">{_("Что покажет проверка Enterno.io, а что нет", "What the Enterno.io checker shows and what it misses")}</h2>{nb(OURS[k.en()])}'
+    how = f'<h2 id="how">{_("Как сделан материал", "How we made this")}</h2>{nb(HOW[k.en()])}'
+    qa = f'<h2 id="faq">{_("Частые вопросы", "Common questions")}</h2><div class="kb-faq">' + ''.join(f'<details class="faq__i"><summary>{nb(q)}{ic("chevron-down", "ico ico--sm chev")}</summary><p>{nb(a)}</p></details>' for q, a in d['faq']) + '</div>'
+    T = toc[:4] + [('chk', _('Проверьте свой сайт', 'Check your own site'))] + toc[4:-1] + [('enterno', _('Что покажет Enterno.io', 'What Enterno.io shows')), ('how', _('Как сделан материал', 'How we made this')), ('faq', _('Частые вопросы', 'Common questions')), toc[-1]]
+    nav = f'<nav class="kb-toc p14toc" aria-label="{_("Содержание", "Contents")}"><details open><summary>{_("Содержание", "Contents")}{ic("chevron-down", "ico ico--sm chev")}</summary><ol>' + ''.join(f'<li><a href="#{a}">{t}</a></li>' for a, t in T) + '</ol></details></nav>'
+    url = k.site('/articles/' + LEAD)
+    tldr = f'<div class="kb-tldr"><b>{_("Коротко", "In brief")}</b><p>{nb(d["tldr"])}</p></div>'
+    share = f'<div class="kb-end"><p>{_("Рубрика:", "Topic:")} <a href="{_("articles.html", "articles-en.html")}?tag=SSL%2FTLS">SSL/TLS</a></p><div><a class="btn btn--ghost btn--sm" href="https://t.me/share/url?url={url}">{_("Отправить в Telegram", "Share on Telegram")}</a><button type="button" class="btn btn--ghost btn--sm" id="cpl" data-u="{url}" data-ok="{_("Ссылка скопирована", "Link copied")}" data-no="{_("Не получилось, скопируйте адрес страницы", "Failed, copy the page address")}">{ic("copy")}<span aria-live="polite">{_("Скопировать ссылку", "Copy link")}</span></button></div></div>'
+    rel = sec('next', _('Похожие статьи', 'Related articles'), '', '<ul class="p14c kb-rel">' + ''.join(card(r) for r in d['rel'][:3]) + '</ul>')
+    by = f'<p class="kb-by"><b>{_("Игорь Веренцов", "Igor Verentsov")}</b><time datetime="{me["d"]}">{k.day(me["d"])}</time><span>{mins(me["m"])}{_(" чтения", "")}</span></p>'
+    cov = f'<img class="kb-cov" src="img14/p256-lead.webp" alt="{e(d["alt"][0])}" width="1280" height="720" fetchpriority="high" decoding="async">'
+    top = hero(nb(e(me['t'])), _('Сайт может перестать открываться, даже если вы ничего не меняли. Разбираем новое правило, проверяем цепочку сертификатов и меняем ее, если нужно.', 'A site can stop opening even if you changed nothing. We explain the new rule, check the certificate chain and replace it where needed.'), by, cov, [(_('Блог', 'Blog'), k.L('/articles')), ('SSL/TLS', _('articles.html', 'articles-en.html') + '?tag=SSL%2FTLS'), (_('Chrome и P\u2011256', 'Chrome and P\u2011256'), None)])
+    return cpt() + top + f'<div class="kb-body">{nav}<article class="p14x kb-text">{tldr}<p>{nb(d["intro"])}</p>{body}{ours}{how}{qa}{src}{share}</article></div>' + rel + k.end(_('Узнайте об ошибке сертификата раньше посетителей', 'Learn about a certificate error before your visitors do'))

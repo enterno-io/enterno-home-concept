@@ -379,7 +379,7 @@ def error():
 
 
 FILES = {  # ключ: (функция, title RU, title EN, описание RU, описание EN, адрес на сайте)
-    'articles': (articles, 'Статьи о мониторинге, SSL, DNS и сбоях сайтов', 'Website Monitoring, SSL and DNS Articles | Enterno.io', 'Статьи о работе сайтов: разборы ошибок, инструкции с командами и собственные замеры. Поиск по теме или по тому, что случилось с сайтом.', 'Articles on running websites: error breakdowns, step-by-step commands and our own measurements. Search by topic or by what happened to your site.', '/articles'),
+    'articles': (articles, 'Блог о мониторинге, SSL, DNS и сбоях сайтов', 'Website Monitoring, SSL and DNS Blog | Enterno.io', 'Блог Enterno.io о работе сайтов: разборы ошибок, инструкции с командами и собственные исследования. Ищите по слову или выбирайте рубрику.', 'The Enterno.io blog on running websites: error breakdowns, how-tos with commands and our own research. Search by word or pick a topic.', '/articles'),
     'article': (article, 'Chrome и УЦ на P-256: проверьте цепочку до 15 марта', 'Chrome P-256 CA Distrust: Check Your Certificate Chain', 'С 15 марта 2027 года Chrome отклонит сайты, у которых в цепочке есть УЦ с ключом P-256. Вставьте вывод openssl и узнайте, затронут ли ваш сайт.', 'From March 15, 2027 Chrome rejects sites with a P-256 CA key in the chain. Paste your openssl output, see if your site is affected and what to do.', '/articles/chrome-p256-ca-transition'),
     'cookbook': (cookbook, '100 скриптов для мониторинга сервера | Enterno.io', '100 Server Monitoring Scripts: Bash, Python, SQL', 'Готовые скрипты, которые предупредят о сбое: PostgreSQL, nginx, Docker, Kubernetes, Redis, диск, cron, сертификаты. Поиск по системе, лицензия MIT.', 'Ready scripts that warn you about failures: PostgreSQL, nginx, Docker, Kubernetes, Redis, disk, cron, certificates. Search by system, MIT licence.', '/cookbook'),
     'cookbook-recipe': (recipe, 'Проверка срока SSL-сертификата на Python: скрипт', 'Python Script to Check SSL Certificate Expiry', 'Скрипт на Python считает, сколько дней осталось SSL-сертификату. Впишите сайт и порог, выберите Telegram или Slack и скопируйте готовый код для cron.', 'A Python script that counts days until an SSL certificate expires. Enter your site and threshold, pick Telegram or Slack and copy cron-ready code.', '/cookbook/ssl-expiry-python'),
@@ -393,7 +393,7 @@ UP = {'article': 'articles', 'cookbook-recipe': 'cookbook', 'glossary-term': 'gl
 
 
 def ld(key, title, desc, path):
-    n = {'articles': _('Статьи', 'Articles'), 'cookbook': _('Рецепты', 'Cookbook'), 'glossary': _('Глоссарий', 'Glossary'), 'ssl-errors': _('Ошибки', 'Errors'), 'article': _('Chrome и P-256', 'Chrome and P-256'), 'cookbook-recipe': _('Срок SSL-сертификата', 'SSL certificate expiry'), 'glossary-term': 'TTL', 'ssl-error': 'ERR_CERT_AUTHORITY_INVALID'}
+    n = {'articles': _('Блог', 'Blog'), 'cookbook': _('Рецепты', 'Cookbook'), 'glossary': _('Глоссарий', 'Glossary'), 'ssl-errors': _('Ошибки', 'Errors'), 'article': _('Chrome и P-256', 'Chrome and P-256'), 'cookbook-recipe': _('Срок SSL-сертификата', 'SSL certificate expiry'), 'glossary-term': 'TTL', 'ssl-error': 'ERR_CERT_AUTHORITY_INVALID'}
     base = build.T['en' if en() else 'ru']['base']
     way = [(_('Главная', 'Home'), base + '/')] + ([(n[UP[key]], base + '/' + UP[key])] if key in UP else []) + [(n[key], base + path)]
     out = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': a, 'item': u} for k, (a, u) in enumerate(way)]}]

@@ -12,23 +12,44 @@
   /* поиск по списку на странице */
   var box = $('#l14');
   if (box) (function () {
-    var f = $('#f14'), q = $('#q14'), gb = $$('[data-g14]'), li = $$('li[data-q]', box), n = $('#n14'), none = $('#e14'), more = $('#m14'), arc = $('#a14'), grp = $$('.g14', box), g = '', max = +box.getAttribute('data-max') || 0, full = !max;
+    var f = $('#f14'), q = $('#q14'), gb = $$('[data-g14]'), li = $$('li[data-q]', box), n = $('#n14'), none = $('#e14'), more = $('#m14'), arc = $('#a14'), grp = $$('.g14', box), g = '', max = +box.getAttribute('data-max') || 0, full = !max, per = +box.getAttribute('data-page') || 0, pg = 1, nav = $('#p14p'), lead = $('#lead');
     var arcU = arc && arc.getAttribute('href'), arcT = arc && arc.textContent;
     function draw() {
       var k = 0, s = q.value.trim(), free = !s && !g;
+      if (per) return pages(s, free);
       li.forEach(function (x) { var ok = (!g || x.getAttribute('data-g') === g) && C.match(x.getAttribute('data-q'), s); if (ok) k++; x.hidden = !ok || free && !full && k > max; });
       $$('.g14', box).forEach(function (x) { x.hidden = !$('li:not([hidden])', x); });
       none.hidden = k > 0; n.textContent = free ? '' : n.getAttribute('data-t') + ' ' + k; if (more) more.hidden = full || !free;
       if (arc) { arc.href = g ? arc.getAttribute('data-u') + encodeURIComponent(g) : arcU; arc.textContent = g ? T('Вся тема на сайте', 'Whole topic on the website') : arcT; }
     }
+    /* лента блога: по per карточек, главная запись только на первой странице без поиска и рубрики */
+    function pages(s, free) {
+      var m = li.filter(function (x) { return (!g || x.getAttribute('data-g') === g) && C.match(x.getAttribute('data-q'), s) && !(free && x.hasAttribute('data-lead')); }), all = Math.max(1, Math.ceil(m.length / per));
+      pg = Math.min(Math.max(1, pg), all); li.forEach(function (x) { x.hidden = true; }); m.slice((pg - 1) * per, pg * per).forEach(function (x) { x.hidden = false; });
+      lead.hidden = !free || pg > 1; none.hidden = m.length > 0; n.textContent = free ? '' : n.getAttribute('data-t') + ' ' + m.length; nav.hidden = all < 2;
+      var a = []; for (var i = 1; i <= all; i++) a.push(i); if (pg < all) a.push(0);
+      nav.replaceChildren.apply(nav, a.map(function (i) { var x = mk('a', '', i || T('Дальше', 'Next')); x.href = '?' + query(i || pg + 1); x.setAttribute('data-p', i || pg + 1); if (i) x.setAttribute('aria-label', T('Страница ', 'Page ') + i); if (i === pg) x.setAttribute('aria-current', 'page'); return x; }));
+      arc.href = g ? arc.getAttribute('data-u') + encodeURIComponent(g) : arcU;
+    }
+    function query(p) { var u = new URLSearchParams(), s = q.value.trim(); if (s) u.set('q', s); if (g) u.set('tag', g); if (p > 1) u.set('page', p); return u.toString(); }
+    function read() { var u = new URLSearchParams(location.search), t = u.get('tag') || ''; q.value = (u.get('q') || '').slice(0, 80); group(gb.some(function (b) { return b.getAttribute('data-g14') === t; }) ? t : ''); pg = parseInt(u.get('page'), 10) || 1; }
+    if (per) {
+      f.hidden = gb[0].parentNode.hidden = false;
+      nav.addEventListener('click', function (e) {
+        var a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); pg = +a.getAttribute('data-p');
+        try { history.pushState(null, '', location.pathname + (query(pg) ? '?' + query(pg) : '')); } catch (x) { /* file:// */ }
+        draw(); var f = $('a', lead.hidden ? $('li:not([hidden])', box) : lead.parentNode); (lead.hidden ? f : lead).focus({ preventScroll: true }); $('#all').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+      });
+      addEventListener('popstate', function () { read(); draw(); });
+    }
     function group(v) { g = v; press(gb, gb.filter(function (b) { return b.getAttribute('data-g14') === v; })[0]); }
-    function url() { var u = new URL(location.href), s = q.value.trim(); if (s) u.searchParams.set('q', s); else u.searchParams.delete('q'); try { history.replaceState(null, '', u); } catch (e) { /* file:// */ } }
+    function url(add) { if (per) { try { history[add ? 'pushState' : 'replaceState'](null, '', location.pathname + (query(1) ? '?' + query(1) : '')); } catch (e) { /* file:// */ } return; } var u = new URL(location.href), s = q.value.trim(); if (s) u.searchParams.set('q', s); else u.searchParams.delete('q'); try { history.replaceState(null, '', u); } catch (e) { /* file:// */ } }
     function show() { box.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }
-    q.addEventListener('input', function () { group(''); draw(); url(); });
+    q.addEventListener('input', function () { group(''); pg = 1; draw(); url(); });
     f.addEventListener('submit', function (e) { e.preventDefault(); draw(); (none.hidden ? $('#list,#all') : none).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
     $$('[data-q14]').forEach(function (b) { b.addEventListener('click', function () { q.value = b.getAttribute('data-q14'); group(''); draw(); url(); $('#list,#all').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }); });
-    gb.forEach(function (b) { b.addEventListener('click', function () { q.value = ''; group(b.getAttribute('data-g14')); draw(); url(); }); });
-    $('#c14').addEventListener('click', function () { q.value = ''; group(''); full = true; draw(); url(); (gb[0] || q).focus({ preventScroll: true }); show(); });
+    gb.forEach(function (b) { b.addEventListener('click', function () { q.value = ''; group(b.getAttribute('data-g14')); pg = 1; draw(); url(true); }); });
+    $('#c14').addEventListener('click', function () { q.value = ''; group(''); full = true; pg = 1; draw(); url(); (gb[0] || q).focus({ preventScroll: true }); show(); });
     if (more) more.addEventListener('click', function () { var first = li[max]; full = true; draw(); if (first) $('a', first).focus(); });
     /* по темам или по алфавиту: те же строки, другие заголовки */
     var ob = $$('[data-o14]'), az = null;
@@ -46,7 +67,7 @@
       }
       draw();
     }); });
-    var s0 = new URLSearchParams(location.search).get('q'); if (s0) { q.value = s0.slice(0, 80); }
+    var s0 = new URLSearchParams(location.search).get('q'); if (per) read(); else if (s0) { q.value = s0.slice(0, 80); }
     draw();
   })();
 
