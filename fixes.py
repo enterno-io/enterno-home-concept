@@ -101,6 +101,7 @@ STEPS = {
     'http-compare': 'diag nginx nginx php', 'compare-sites': 'html text html html', 'php2shell': 'sh diag sh', 'nginx2root': 'sh nginx diag nginx',
     'extended': 'web pc nginx html', 'batch': 'diag sh nginx nginx',
     'seo-guard': 'html html html build', 'radar': 'text text text own', 'agency-leads': 'text plan panel text', 'brand-protect': 'text pc dns panel', 'agent-commerce': 'html html pc plan',
+    'availability': 'diag panel pc own',
     'heartbeat': 'diag sh sh sh', 'compliance': 'html html html text', 'compliance-152': 'html html web plan', 'ai-visibility': 'text file text web', 'accessibility': 'html html html web', 'attack-surface': 'sh dns sh plan',
     'llms-txt': 'file file file', 'carbon': 'pc html plan', 'downtime-calc': 'own plan plan', 'formatter': 'web pc web',
 }
@@ -212,6 +213,8 @@ FIX = {
     ('accessibility', 0): dict(where=P('Откройте шаблон формы. Сначала сделайте копию файла.', 'Open the form template. Back up the file first.'), ins=P('Добавьте подпись и свяжите ее с полем: for и id должны совпадать', 'Add a label and connect it to the field: for and id must match')),
     ('accessibility', 1): dict(ins=P('Допишите alt: суть картинки или пустые кавычки, если она для украшения', 'Add alt: what the picture shows, or empty quotes if it is decorative')),
     ('accessibility', 2): dict(where=P('Откройте файл стилей. Сначала сделайте его копию.', 'Open the stylesheet. Back it up first.'), ins=P('Замените цвет, имена классов возьмите свои', 'Change the colour, using your own class names')),
+    ('availability', 1): dict(where=P('Откройте правила безопасности в кабинете Cloudflare или другой защиты.', 'Open the security rules in Cloudflare or your other protection.'), ins=P('Найдите запрещающее правило с таким условием. Уберите из него нужные страны или выключите правило целиком', 'Find the blocking rule with this condition. Remove the countries you need from it or turn the rule off')),
+    ('availability', 3): dict(ins=P('Добавьте монитор сайта @H и отметьте в нем нужные города. Москва есть на любом тарифе, остальные с «Штурмана»', 'Add a monitor for @H and tick the cities you need. Moscow comes with any plan, the others start with Navigator')),
     ('seo-guard', 0): dict(where=P('Откройте шаблон раздела каталога в теме сайта. Сделайте копию файла.', 'Open the catalogue section template in the site theme. Back up the file.'), ins=P('Найдите meta robots с noindex и замените на эту строку. Если запрет ставит модуль SEO, снимите галочку там', 'Find meta robots with noindex and replace it with this line. If an SEO module adds the ban, untick it there')),
     ('seo-guard', 1): dict(ins=P('Замените canonical в шаблоне страницы цен на ее собственный адрес', 'Replace the canonical in the price page template with its own address')),
     ('seo-guard', 2): dict(ins=P('Верните заголовок в шаблон главной вместо обычного блока', 'Put the heading back into the home page template instead of a plain block')),

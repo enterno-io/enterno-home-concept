@@ -1,0 +1,15 @@
+﻿Check,Status,Found,What it means
+Opened the site,passed,6 of 8,"Moscow, Frankfurt, Dubai, New York, Tokyo, Sydney"
+São Paulo,failed,403,The server refused
+Singapore,failed,403,The server refused
+Domain resolved,passed,8 of 8,DNS is fine
+Certificate,passed,8 of 8,Accepted in every city
+No answer,passed,0,Routes are fine
+Fastest,passed,64 ms,Moscow
+Slowest,needs work,812 ms,Sydney
+
+Fix,Severity,When,Benefit,How to do it,How to verify
+Find what returns the refusal,High,Right away,you do not touch the wrong part,sudo grep ' 403 ' /var/log/nginx/access.log | tail -20,You know where to look for the rule: the server or the protection
+Open the site to Brazil and Singapore,High,Right away,all 8 cities see the site,"(ip.src.country in {""BR"" ""SG""})",A repeat check shows 200 in São Paulo and Singapore
+Decide whether you need a CDN,Medium,This week,the page is faster far from the server,curl -so /dev/null -w '%{time_total}\n' https://example.com/,The time from Sydney is under 400 ms
+Keep checking from several cities,Nice to have,This month,you know before customers do,,The cities you need are ticked in the monitor

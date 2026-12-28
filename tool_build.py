@@ -27,6 +27,8 @@ import pack8
 import pack8_data  # noqa: F401  то же для восьмого пакета
 import pack9
 import pack9_data  # noqa: F401  то же для девятого пакета
+import pack16
+import pack16_data  # noqa: F401  то же для шестнадцатого пакета
 import ssl_build as sb
 import ssl_states as st
 import tool_deep as td
@@ -576,7 +578,7 @@ def rel_html(key, i, t, link, host):
     return ''.join(f'<li><a class="cap spot" href="{e(link(h))}"><span class="cap__ic">{sm(by[h]["i"])}</span><span class="cap__h">{e(by[h]["t"])}</span><span class="cap__p"{f" data-res=\"{e(res)}\"" if not k else ""}>{e(by[h]["d"])}</span></a></li>' for k, h in enumerate(t['rel']))
 
 
-R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS, *pack7.KEYS, *pack8.KEYS, *pack9.KEYS)} | pack2.R | pack3.R | pack4.R | pack5.R | pack6.R | pack7.R | pack8.R | pack9.R
+R = {k: tuple(globals()[f'{p}_{ {"seo-audit": "seo"}.get(k, k)}'.replace(' ', '')] for p in ('hero', 'rep', 'sig')) for k in TOOLS if k not in (*pack2.KEYS, *pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS, *pack7.KEYS, *pack8.KEYS, *pack9.KEYS, *pack16.KEYS)} | pack2.R | pack3.R | pack4.R | pack5.R | pack6.R | pack7.R | pack8.R | pack9.R | pack16.R
 pack2.setup(globals())
 pack3.setup(globals())
 pack4.setup(globals())
@@ -585,6 +587,7 @@ pack6.setup(globals())
 pack7.setup(globals())
 pack8.setup(globals())
 pack9.setup(globals())
+pack16.setup(globals())
 
 
 def faq_ld(qa):
@@ -632,7 +635,7 @@ def main_html(key, lang):
     t['h1'] = x.get('h1', t['h1'])
     t['rep_h'], t['sig_h'] = H.get('rep', t['rep_h']), H.get('sig', t['sig_h'])
     t['faq'] = [*t['faq'], *x['faq']]
-    day = 27 if key in (*pack8.KEYS, *pack9.KEYS) else 26 if key in pack7.KEYS else 25 if key in (*pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS) else 23 if key in pack2.KEYS else 22
+    day = 28 if key in pack16.KEYS else 27 if key in (*pack8.KEYS, *pack9.KEYS) else 26 if key in pack7.KEYS else 25 if key in (*pack3.KEYS, *pack4.KEYS, *pack5.KEYS, *pack6.KEYS) else 23 if key in pack2.KEYS else 22
     tt = sb.T[lang]
     link = linker(lang)
     base = build.T[lang]['base']
@@ -678,7 +681,7 @@ def main_html(key, lang):
     url = base + t['path']
     ld = json.dumps({'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebApplication', '@id': url + '#software', 'name': t['h1'], 'url': url, 'applicationCategory': t['cat'], 'operatingSystem': 'Any', 'inLanguage': lang,
-         'featureList': s['pg_inc'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RUB' if ru else 'USD'}},
+         'featureList': t.get('feat', s['pg_inc']), 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'RUB' if ru else 'USD'}},
         {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': n, 'item': base + u} for k, (n, u) in enumerate(tt['crumbs'] + [(t['crumb'], t['path'])])]},
         faq_ld(t['faq'])]}, ensure_ascii=False).replace('</', '<\\/')
     note = f' {WATCH_NOTE[i]}' if s['watch_prop'] and key not in ('rkn', 'email-check') else ''
@@ -840,6 +843,9 @@ def page(key, lang):
         n = 9 if key in pack9.KEYS else 8 if key in pack8.KEYS else 7 if key in pack7.KEYS else 6 if key in pack6.KEYS else 5 if key in pack5.KEYS else 4 if key in pack4.KEYS else 3 if key in pack3.KEYS else 2
         css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in range(2, n + 1))
         out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n' + (('<script src="pack5-words.js"></script>\n' if key == 'password-generator' else '') + f'<script src="pack{n}-core.js"></script>\n' if n >= 5 else '') + f'<script src="pack{n}.js"></script>')
+    if key in pack16.KEYS:  # стили второго — шестого пакетов и свои; скриптов прежних пакетов странице не нужно
+        css = ''.join(f'\n<link rel="stylesheet" href="pack{k}.css">' for k in (2, 3, 4, 5, 6, 16))
+        out = out.replace('<link rel="stylesheet" href="deep.css">', '<link rel="stylesheet" href="deep.css">' + css).replace('<script src="deep.js"></script>', '<script src="deep.js"></script>\n<script src="pack16-core.js"></script>\n<script src="pack16.js"></script>')
     if key == 'seo-audit':
         out = out.replace('href="toolx.css">', 'href="toolx.css">\n<link rel="stylesheet" href="seox.css">').replace('<script src="toolx.js"></script>', '<script src="toolx.js"></script>\n<script src="seox.js"></script>')
     if key != 'tools':
