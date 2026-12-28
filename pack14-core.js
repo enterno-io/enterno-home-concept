@@ -101,6 +101,11 @@
     }); });
     return best;
   }
-  var A = { certs: certs, p256: p256, trust: trust, days: days, recipe: recipe, ttl: ttl, match: match, find: find };
+  /* правило Chrome: k = ключи [сайт, промежуточный, корень], at = дата */
+  function gate(k, at) {
+    var bad = [1, 2].filter(function (n) { return k[n] === 'P-256'; }), on = at >= Date.UTC(2027, 2, 15);
+    return { on: on, bad: bad, no: on && bad.length > 0 };
+  }
+  var A = { gate: gate, certs: certs, p256: p256, trust: trust, days: days, recipe: recipe, ttl: ttl, match: match, find: find };
   if (typeof module !== 'undefined') module.exports = A; else root.P14 = A;
 })(this);

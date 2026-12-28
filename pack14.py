@@ -404,13 +404,21 @@ def ld(key, title, desc, path):
     return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in out)
 
 
+import sys  # noqa: E402
+sys.modules.setdefault('pack14', sys.modules[__name__])
+import kb_read  # noqa: E402
+
+for _k, _m in (('articles', kb_read), ('article', kb_read)):
+    FILES[_k] = (getattr(_m, _k.replace('-', '_')),) + FILES[_k][1:]
+P.FILES.update(FILES)
+
 if __name__ == '__main__':
     for lang in ('ru', 'en'):
         for key in FILES:
             f = key + ('' if lang == 'ru' else '-en') + '.html'
             out = P.page(key, lang, FILES, 'pack14', ld)
-            out = out.replace('<link rel="stylesheet" href="pack14.css">', ''.join(f'<link rel="stylesheet" href="{c}.css">\n' for c in ('pack11', 'pack12', 'pack14')).rstrip(), 1)
-            out = out.replace('<script src="pack14.js">', '<script src="pack11-core.js"></script>\n<script type="application/json" id="p11d">{}</script>\n<script src="pack11.js"></script>\n<script src="pack14-core.js"></script>\n<script src="pack14.js">', 1)
+            out = out.replace('<link rel="stylesheet" href="pack14.css">', ''.join(f'<link rel="stylesheet" href="{c}.css">\n' for c in ('pack11', 'pack12', 'pack14', 'kb')).rstrip(), 1)
+            out = out.replace('<script src="pack14.js">', '<script src="pack11-core.js"></script>\n<script type="application/json" id="p11d">{}</script>\n<script src="pack11.js"></script>\n<script src="pack14-core.js"></script>\n<script src="pack14.js"></script>\n<script src="kb.js">', 1)
             for k in KEYS:  # меню и подвал ведут в разделы концепта
                 out = re.sub(r'href="(?:https://enterno\.io)?(?:/en)?/' + k + '"', f'href="{k}{"-en" if lang == "en" else ""}.html"', out)
             (build.D / f).write_text(out, encoding='utf-8')

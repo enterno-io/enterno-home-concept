@@ -19,6 +19,9 @@ const E = require('child_process').execFileSync('python3', ['-c', 'import json,p
   ["curl: (60) SSL: no alternative certificate subject name matches target host name 'a'", 'ERR_CERT_COMMON_NAME_INVALID'], ['curl: (60) SSL certificate problem: certificate is not yet valid', 'ERR_CERT_DATE_INVALID'], ['curl: (60) SSL certificate problem: self-signed certificate', 'MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT'], ['curl: (60) SSL certificate problem: certificate has expired', 'certificate has expired'],
   ['curl: (6) Could not resolve host: a', 'NXDOMAIN'], ['x509: certificate is valid for a, not b', 'ERR_CERT_COMMON_NAME_INVALID'], ['ERR_CONNECTION_CLOSED', 'ECONNRESET'], ['getaddrinfo EAI_AGAIN', 'SERVFAIL'], ['DEPTH_ZERO_SELF_SIGNED_CERT', 'MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT']].forEach(([x, w]) => { const k = C.find(AL, x), r = A.find(y => y[0] === k); t('текст: ' + x, r ? r[1] : null, w); });
 // рецепт: настоящий Python, приемник тревог на localhost
+/* правило Chrome: ключ центра и дата, граница 15.03.2027 00:00 UTC */
+{ const a = new Date('2027-03-14T23:59:59Z'), b = new Date('2027-03-15T00:00:00Z'), g = (k, d) => { const r = C.gate(k, d); return [r.no, r.bad.join()]; };
+  t('gate до срока', g(['P-256', 'P-256', 'P-384'], a), [false, '1']); t('gate в срок', g(['P-256', 'P-256', 'P-384'], b), [true, '1']); t('gate корень', g(['RSA', 'RSA', 'P-256'], b), [true, '2']); t('gate ключ сайта', g(['P-256', 'P-384', 'RSA'], b), [false, '']); }
 const got = [], srv = http.createServer((q, s) => { let b = ''; q.on('data', x => b += x); q.on('end', () => { got.push(b); s.end('ok'); }); });
 const py = (code, env) => new Promise(z => { const c = spawn('python3', ['-I', '-c', code], { env: { ...process.env, ...env } }); let e = ''; c.stderr.on('data', x => e += x); c.on('close', k => z([k, e.trim()])); });
 srv.listen(0, '127.0.0.1', async () => {

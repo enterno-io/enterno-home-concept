@@ -7,7 +7,7 @@ for (const k of K) for (const l of ['', '-en']) {
   const f = `${k}${l}`, s = R(f + '.html'), title = un(s.match(/<title>(.*?)</)[1]), d = un(s.match(/name="description" content="(.*?)"/)[1]), vis = s.replace(/<script[\s\S]*?<\/script>/g, ''), main = vis.slice(vis.indexOf('<main'), vis.indexOf('</main>'));
   const L = [...s.matchAll(/ld\+json">(.*?)<\/script>/gs)].map(m => JSON.parse(m[1])), by = x => L.find(j => j['@type'] === x);
   t(`${f} title ${title.length} ${title}`, title.length <= 60 && !seen.has(title)); seen.add(title); t(`${f} описание ${d.length}`, d.length > 120 && d.length <= 156); t(f + ' H1', (s.match(/<h1/g) || []).length === 1);
-  t(f + ' крошки', by('BreadcrumbList').itemListElement.length === (UP[k] ? 3 : 2)); t(f + ' вопросы', by('FAQPage').mainEntity.length >= 4 && by('FAQPage').mainEntity.every(q => un(vis).includes(q.name)));
+  t(f + ' крошки', by('BreadcrumbList').itemListElement.length === (UP[k] ? 3 : 2)); t(f + ' вопросы', /^articles?$/.test(k) ? !by('FAQPage') : by('FAQPage').mainEntity.length >= 4 && by('FAQPage').mainEntity.every(q => un(vis).includes(q.name)));
   const ids = [...vis.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); t(f + ' повтор id', new Set(ids).size === ids.length);
   t(f + ' якоря', [...vis.matchAll(/href="#([a-z][\w-]*)"/g)].every(m => m[1].startsWith('i-') || ids.includes(m[1]))); t(f + ' копия', [...vis.matchAll(/data-copy="([^"]+)"/g)].every(m => ids.includes(m[1])));
   t(f + ' ссылки в концепте', [...main.matchAll(/href="([\w-]+\.html)/g)].every(m => fs.existsSync(path.join(__dirname, '..', m[1]))));

@@ -59,7 +59,7 @@
   /* статья: ключи удостоверяющих центров в цепочке */
   var px = $('#px');
   if (px) (function () {
-    var t = $('#px-t'), v = $('#px-v'), l = $('#px-l'), tag = $('#px-g'), fix = $('.hero .btn--ghost').getAttribute('href');
+    var t = $('#px-t'), v = $('#px-v'), l = $('#px-l'), tag = $('#px-g'), fix = T('#chto-delat-esli-v-cepochke-nashelsya-p-256', '#fixing-a-chain-with-a-p-256-ca');
     function go() {
       var r = C.p256(t.value), bad = r.bad || [], own = r.r === 'empty' || r.r === 'none';
       if (r.r === 'hit') ans(v, 'bad', T('Затронут: Chrome отклонит этот сайт', 'Affected: Chrome will reject this site'), T('Ключ P-256 у центра: ', 'P-256 key at: ') + bad.join(', ') + '.', [fix, T('Что делать', 'What to do')]);
