@@ -20,6 +20,14 @@
     lab.addEventListener('input', draw); window.addEventListener('pageshow', draw); draw();
   })();
 
+  /* термин TTL: секунды в минуты, часы и дни */
+  var tv = $('#tv');
+  if (tv) (function () {
+    var s = $('#tv-s'), o = $('#tv-o'), n = $('#tv-n'), say = n.textContent;
+    function draw() { var r = C.dur(s.value, en); o.textContent = r || ''; o.hidden = !r; n.textContent = r ? say : n.getAttribute('data-e'); s.setAttribute('aria-invalid', String(!r)); $$('[data-tv]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tv') === s.value.trim())); }); }
+    s.addEventListener('input', draw); tv.addEventListener('submit', function (e) { e.preventDefault(); draw(); }); $$('[data-tv]').forEach(function (b) { b.addEventListener('click', function () { s.value = b.getAttribute('data-tv'); draw(); }); }); window.addEventListener('pageshow', draw);
+  })();
+
   /* ссылка на статью */
   var cp = $('#cpl');
   if (cp) cp.addEventListener('click', function () {

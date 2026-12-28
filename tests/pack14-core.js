@@ -22,11 +22,20 @@ const E = require('child_process').execFileSync('python3', ['-c', 'import json,p
 /* правило Chrome: ключ центра и дата, граница 15.03.2027 00:00 UTC */
 { const a = new Date('2027-03-14T23:59:59Z'), b = new Date('2027-03-15T00:00:00Z'), g = (k, d) => { const r = C.gate(k, d); return [r.no, r.bad.join()]; };
   t('gate до срока', g(['P-256', 'P-256', 'P-384'], a), [false, '1']); t('gate в срок', g(['P-256', 'P-256', 'P-384'], b), [true, '1']); t('gate корень', g(['RSA', 'RSA', 'P-256'], b), [true, '2']); t('gate ключ сайта', g(['P-256', 'P-384', 'RSA'], b), [false, '']); }
+t('поиск: код с NET::', [C.match('err_cert_authority_invalid', 'NET::ERR_CERT_AUTHORITY_INVALID'), C.match('err_cert_authority_invalid', 'net::err_cert_date_invalid')], [true, false]); t('секунды словами', [3600, 300, 86400, 172800, 5400, 0, 1, 11 * 60, 21 * 3600, 'x', '', '-5', '9999999999'].map(x => C.dur(x)), ['1 час', '5 минут', '1 день', '2 дня', '1 час 30 минут', '0 секунд', '1 секунда', '11 минут', '21 час', null, null, null, null]); t('seconds in words', [3600, 172801].map(x => C.dur(x, 1)), ['1 hour', '2 days 1 second']);
 const got = [], srv = http.createServer((q, s) => { let b = ''; q.on('data', x => b += x); q.on('end', () => { got.push(b); s.end('ok'); }); });
 const py = (code, env) => new Promise(z => { const c = spawn('python3', ['-I', '-c', code], { env: { ...process.env, ...env } }); let e = ''; c.stderr.on('data', x => e += x); c.on('close', k => z([k, e.trim()])); });
 srv.listen(0, '127.0.0.1', async () => {
   const [k, e] = await py(C.recipe('127.0.0.1', 14, 'slack', false).replace('port=443', 'port=1'), { SLACK_WEBHOOK: `http://127.0.0.1:${srv.address().port}/` });
   t('тревога ушла', [k, got.length, JSON.parse(got[0] || '{}').text === e, e.includes('нет соединения')], [1, 1, true, true]);
   for (const to of ['code', 'tg', 'slack']) for (const en of [0, 1]) { const [k2, e2] = await py('import ast,sys\nast.parse(sys.stdin.read())' && `compile(${JSON.stringify(C.recipe('a.ru', 14, to, en))},"r","exec")`); t('разбирается ' + to, [k2, e2], [0, '']); }
+/* цикл для нескольких сайтов: код со страницы, подмена только сети */
+for (const [f, w] of [['cookbook-recipe', 'осталось дней'], ['cookbook-recipe-en', 'days left']]) {
+  const un = x => x.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const loop = un(require('fs').readFileSync(__dirname + '/../' + f + '.html', 'utf8').match(/id="r-3"[^>]*><code>([\s\S]*?)<\/code>/)[1]);
+  const head = C.recipe('example.com', 14, 'code', 0).split('\ntry:')[0], net = d => `\ndef days_left(h, port=443):\n    v = ${d}[h]\n    if v is None: raise OSError("timed out")\n    return v\n`;
+  t(f + ' несколько сайтов: тревога', await py(head + net('{"example.com": 3, "shop.example.com": None}') + loop, {}), [1, `example.com: ${w}: 3\nshop.example.com: timed out`]);
+  t(f + ' несколько сайтов: все в порядке', await py(head + net('{"example.com": 57, "shop.example.com": 14}') + loop, {}), [0, '']);
+}
   srv.close(); console.log(`pack14-core: ${ok} прошло, ${bad} провалов`); process.exit(bad ? 1 : 0);
 });

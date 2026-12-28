@@ -19,6 +19,7 @@
       if (per) return pages(s, free);
       li.forEach(function (x) { var ok = (!g || x.getAttribute('data-g') === g) && C.match(x.getAttribute('data-q'), s); if (ok) k++; x.hidden = !ok || free && !full && k > max; });
       $$('.g14', box).forEach(function (x) { x.hidden = !$('li:not([hidden])', x); });
+      $$('.kb-az a').forEach(function (x) { x.hidden = $(x.getAttribute('href')).hidden; });
       none.hidden = k > 0; n.textContent = free ? '' : n.getAttribute('data-t') + ' ' + k; if (more) more.hidden = full || !free;
       if (arc) { arc.href = g ? arc.getAttribute('data-u') + encodeURIComponent(g) : arcU; arc.textContent = g ? T('Вся тема на сайте', 'Whole topic on the website') : arcT; }
     }
@@ -33,8 +34,8 @@
     }
     function query(p) { var u = new URLSearchParams(), s = q.value.trim(); if (s) u.set('q', s); if (g) u.set('tag', g); if (p > 1) u.set('page', p); return u.toString(); }
     function read() { var u = new URLSearchParams(location.search), t = u.get('tag') || ''; q.value = (u.get('q') || '').slice(0, 80); group(gb.some(function (b) { return b.getAttribute('data-g14') === t; }) ? t : ''); pg = parseInt(u.get('page'), 10) || 1; }
+    f.hidden = false; gb[0].parentNode.hidden = false; /* без скрипта поиск и фильтры не работают и скрыты */
     if (per) {
-      f.hidden = gb[0].parentNode.hidden = false;
       nav.addEventListener('click', function (e) {
         var a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); pg = +a.getAttribute('data-p');
         try { history.pushState(null, '', location.pathname + (query(pg) ? '?' + query(pg) : '')); } catch (x) { /* file:// */ }

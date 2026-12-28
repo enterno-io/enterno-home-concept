@@ -378,15 +378,15 @@ def error():
         + sec('new', _('Как заменить самоподписанный сертификат', 'How to replace a self-signed certificate'), '', new) + sec('corp', _('Если центр известен только вам', 'If only you know the authority'), '', corp) + faq(qa) + sec('rel', _('Похожие ошибки', 'Related errors'), '', rel) + end(_('Узнайте об ошибке раньше посетителей', 'Find out before your visitors do'), _('Монитор SSL сообщит о проблеме с сертификатом и напомнит о продлении. Бесплатно для 10 мониторов.', 'An SSL monitor reports certificate problems and reminds you to renew. Free for 10 monitors.')) + J
 
 
-FILES = {  # ключ: (функция, title RU, title EN, описание RU, описание EN, адрес на сайте)
-    'articles': (articles, 'Блог о мониторинге, SSL, DNS и сбоях сайтов', 'Website Monitoring, SSL and DNS Blog | Enterno.io', 'Блог Enterno.io о работе сайтов: разборы ошибок, инструкции с командами и собственные исследования. Ищите по слову или выбирайте рубрику.', 'The Enterno.io blog on running websites: error breakdowns, how-tos with commands and our own research. Search by word or pick a topic.', '/articles'),
-    'article': (article, 'Chrome и УЦ на P-256: проверьте цепочку до 15 марта', 'Chrome P-256 CA Distrust: Check Your Certificate Chain', 'С 15 марта 2027 года Chrome отклонит сайты, у которых в цепочке есть УЦ с ключом P-256. Вставьте вывод openssl и узнайте, затронут ли ваш сайт.', 'From March 15, 2027 Chrome rejects sites with a P-256 CA key in the chain. Paste your openssl output, see if your site is affected and what to do.', '/articles/chrome-p256-ca-transition'),
-    'cookbook': (cookbook, '100 скриптов для мониторинга сервера | Enterno.io', '100 Server Monitoring Scripts: Bash, Python, SQL', 'Готовые скрипты, которые предупредят о сбое: PostgreSQL, nginx, Docker, Kubernetes, Redis, диск, cron, сертификаты. Поиск по системе, лицензия MIT.', 'Ready scripts that warn you about failures: PostgreSQL, nginx, Docker, Kubernetes, Redis, disk, cron, certificates. Search by system, MIT licence.', '/cookbook'),
-    'cookbook-recipe': (recipe, 'Проверка срока SSL-сертификата на Python: скрипт', 'Python Script to Check SSL Certificate Expiry', 'Скрипт на Python считает, сколько дней осталось SSL-сертификату. Впишите сайт и порог, выберите Telegram или Slack и скопируйте готовый код для cron.', 'A Python script that counts days until an SSL certificate expires. Enter your site and threshold, pick Telegram or Slack and copy cron-ready code.', '/cookbook/ssl-expiry-python'),
-    'glossary': (glossary, 'Глоссарий: DNS, SSL, HTTP и почта простыми словами', 'Glossary: DNS, SSL, HTTP and Email in Plain Words', '134 термина о сайтах, DNS, HTTPS, почте и разработке. Короткое объяснение видно сразу, есть поиск, темы и подборки под вашу задачу.', '134 terms about websites, DNS, HTTPS, email and development. Each has a one-line meaning. Search, browse by topic or pick a set for your task.', '/glossary'),
-    'glossary-term': (term, 'Что такое TTL в DNS и какой поставить | Enterno.io', 'What Is DNS TTL and Which Value to Set | Enterno.io', 'TTL в DNS: сколько секунд серверы помнят запись. Рассчитайте, когда все увидят новый адрес, выберите значение и смените сервер без простоя.', 'DNS TTL is how long servers remember a record. Calculate when everyone sees your new address, choose the right value and move servers without downtime.', '/s/glossary-ttl'),
-    'ssl-errors': (errors, 'Ошибки SSL и соединения: причина по тексту ошибки', 'SSL and Connection Errors: Find the Cause by Message', 'Вставьте текст ошибки из Chrome, Firefox, curl или журнала сервера и узнайте причину. 95 ошибок SSL, DNS и соединения с пояснением простыми словами.', 'Paste an error from Chrome, Firefox, curl or a server log and see the cause. 95 SSL, DNS and connection errors explained in plain words.', '/ssl-errors'),
-    'ssl-error': (error, 'ERR_CERT_AUTHORITY_INVALID: как исправить ошибку', 'ERR_CERT_AUTHORITY_INVALID: Causes and How to Fix It', 'Браузер не доверяет сертификату сайта. Что делать посетителю и как исправить владельцу: полная цепочка для nginx, Apache, HAProxy и проверка openssl.', 'The browser does not trust the site’s certificate. What a visitor should do and how an owner fixes it: full chain for nginx, Apache, HAProxy.', '/s/ssl-error-err-cert-authority-invalid'),
+FILES = {  # ключ: (функция, title RU, title EN, описание RU, описание EN, адрес на сайте). Слова, по которым страницу находят, взяты с сайта
+    'articles': (articles, 'Блог Enterno.io: статьи и руководства о работе сайтов', 'Enterno.io Blog: Articles & Guides on Running Websites', 'Статьи и руководства для тех, кто отвечает за сайт: SSL/TLS, DNS, HTTP, мониторинг, SEO и безопасность. Разборы ошибок, команды и свои исследования.', 'Articles and guides for people who run websites: SSL/TLS, DNS, HTTP, monitoring, SEO and security. Error breakdowns, commands and our own research.', '/articles'),
+    'article': (article, 'Chrome с 15 марта 2027 отклонит цепочки с УЦ на P-256: как проверить', 'Chrome P-256 CA Distrust: Check Every CA Key in Your Chain', 'С 15.03.2027 Chrome отклонит цепочки, где у УЦ ключ P-256, а ключ сайта не в счет. Команды openssl, скрипт на 43 строки и пять реальных цепочек от 16.12.2026.', 'From March 15, 2027 Chrome rejects chains with a P-256 CA key, whatever your server key. openssl commands, a 43-line script and five live chains, Dec 16, 2026.', '/articles/chrome-p256-ca-transition'),
+    'cookbook': (cookbook, '100 рецептов мониторинга: uptime, SSL, cron, Kubernetes', '100 Monitoring Recipes: Uptime, SSL, Cron, Kubernetes', 'Готовые рецепты мониторинга: HTTP uptime, срок SSL, репликация PostgreSQL, cron heartbeat, Kubernetes, nginx, Redis. Скрипты с лицензией MIT.', 'Ready monitoring recipes: HTTP uptime, SSL expiry, PostgreSQL replication, cron heartbeat, Kubernetes, nginx, Redis. Scripts under the MIT licence.', '/cookbook'),
+    'cookbook-recipe': (recipe, 'Проверка срока SSL-сертификата на Python: скрипт', 'SSL Certificate Expiry Check in Python: Script', 'Скрипт на Python считает, сколько дней осталось SSL-сертификату. Впишите сайт и порог, выберите Telegram или Slack и скопируйте готовый код для cron.', 'A Python script that counts days until an SSL certificate expires. Enter your site and threshold, pick Telegram or Slack and copy cron-ready code.', '/cookbook/ssl-expiry-python'),
+    'glossary': (glossary, 'Глоссарий: термины веб-инфраструктуры и безопасности', 'Glossary: Web Infrastructure and Security Terms', 'Глоссарий на 134 термина: записи DNS, SSL/TLS, заголовки HTTP, почта и безопасность. Простыми словами, с поиском по алфавиту и темам.', 'A glossary of 134 terms: DNS records, SSL/TLS, HTTP headers, email and security. In plain words, with search, an A to Z list and topics.', '/glossary'),
+    'glossary-term': (term, 'TTL в DNS: что это, расшифровка и как рассчитать', 'TTL in DNS: What It Is and How to Calculate It', 'TTL (Time to Live) в DNS: сколько это 300, 3600 и 86400, какое значение поставить и когда все увидят новую запись. Калькулятор и команды dig.', 'TTL (Time to Live) in DNS: how long 300, 3600 and 86400 are, which value to set and when everyone sees a new record. Calculator and dig commands.', '/s/glossary-ttl'),
+    'ssl-errors': (errors, 'Ошибки SSL, HTTP, DNS и браузера: справочник и как исправить', 'SSL, HTTP, DNS & Browser Errors: Reference and How to Fix', 'Справочник ошибок Chrome, Firefox, SSL/TLS, HTTP и DNS: NET::ERR_CERT_*, ERR_SSL_*, SSL_ERROR_*, SEC_ERROR_* и curl. Причины и исправление.', 'Browser, SSL/TLS, HTTP, DNS and proxy errors: NET::ERR_CERT_*, ERR_SSL_*, SSL_ERROR_*, curl, nginx, Envoy and Cloudflare. Root causes and fixes.', '/ssl-errors'),
+    'ssl-error': (error, 'NET::ERR_CERT_AUTHORITY_INVALID: как исправить ошибку', 'NET::ERR_CERT_AUTHORITY_INVALID: How to Fix (Chrome)', 'Браузер показывает NET::ERR_CERT_AUTHORITY_INVALID? Что это значит, можно ли обойти и как исправить: полная цепочка для nginx, Apache и HAProxy.', 'NET::ERR_CERT_AUTHORITY_INVALID means no path to a trusted root: a missing intermediate, a self-signed certificate or HTTPS scanning. How to fix each.', '/s/ssl-error-err-cert-authority-invalid'),
 }
 P.FILES.update(FILES)
 UP = {'article': 'articles', 'cookbook-recipe': 'cookbook', 'glossary-term': 'glossary', 'ssl-error': 'ssl-errors'}
@@ -397,19 +397,35 @@ def ld(key, title, desc, path):
     base = build.T['en' if en() else 'ru']['base']
     way = [(_('Главная', 'Home'), base + '/')] + ([(n[UP[key]], base + '/' + UP[key])] if key in UP else []) + [(n[key], base + path)]
     out = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': k + 1, 'name': a, 'item': u} for k, (a, u) in enumerate(way)]}]
+    lang, url, img = 'en' if en() else 'ru', base + path, SITE + '/assets/images/'
+    org = {'@type': 'Organization', '@id': SITE + '/#organization', 'name': 'Enterno.io', 'url': SITE}
+    who = {'@type': 'Person', '@id': SITE + '/about#author', 'name': _('Игорь Веренцов', 'Igor Verentsov'), 'url': SITE + '/about'}
+    art = lambda typ, made, seen, pic, **x: out.append({'@context': 'https://schema.org', '@type': typ, '@id': url + '#article', 'headline': title, 'description': desc, 'url': url, 'inLanguage': lang, 'author': who, 'publisher': org, 'datePublished': made, 'dateModified': seen, 'mainEntityOfPage': url, 'image': img + pic, **x})
     if key == 'article':
-        out.append({'@context': 'https://schema.org', '@type': 'TechArticle', 'headline': title, 'description': desc, 'datePublished': '2026-12-16', 'author': {'@type': 'Person', 'name': _('Игорь Веренцов', 'Igor Verentsov')}, 'publisher': {'@type': 'Organization', 'name': 'Enterno.io', 'url': SITE}, 'mainEntityOfPage': base + path, 'inLanguage': 'en' if en() else 'ru'})
+        art('TechArticle', '2026-12-16', '2026-12-28', 'articles/chrome-p256-ca-transition/lead.webp', articleSection='SSL/TLS')
+    if key == 'cookbook-recipe':
+        art('TechArticle', '2026-04-28', '2026-12-28', 'og-default.png', author=org, articleSection='Monitoring', about='python, ssl, tls', proficiencyLevel='Intermediate')
     if key == 'glossary-term':
-        out.append({'@context': 'https://schema.org', '@type': 'DefinedTerm', 'name': 'TTL', 'alternateName': 'Time to Live', 'description': desc, 'inDefinedTermSet': base + '/glossary'})
+        art('Article', '2026-04-17', '2026-12-28', 'seo/glossary-ttl.webp', articleSection='Glossary')
+        out.append({'@context': 'https://schema.org', '@type': 'DefinedTerm', '@id': url + '#term', 'name': 'TTL', 'alternateName': 'Time to Live', 'description': desc, 'url': url, 'inLanguage': lang, 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': _('Глоссарий Enterno.io', 'Enterno.io Glossary'), 'url': base + '/glossary'}})
+    if key == 'ssl-error':
+        art('Article', '2026-04-17', '2026-12-28', 'seo/ssl-error-err-cert-authority-invalid.webp', articleSection='SSL & Network Errors')
+    if key in KEYS:  # список каталога: те же адреса, что в видимых ссылках
+        n_ = 3 if en() else 2
+        rows = {'articles': [(base + '/articles/' + r['s'], r['t']) for r in kb_read.B()['cards'] if en() or 'ChatGPT' not in r['t'] + r['x']],
+                'cookbook': [(base + '/cookbook/' + r[0], r[n_]) for r in D.COOK], 'glossary': [(base + '/s/glossary-' + r[0], r[n_]) for r in D.GLOSS],
+                'ssl-errors': [(base + '/s/ssl-error-err-cert-authority-invalid' if r[0] == 'err-cert-authority-invalid' else er_url(r), r[3]) for r in D.ERR if not er_only(r)]}[key]
+        out.append({'@context': 'https://schema.org', '@type': 'CollectionPage', '@id': url + '#collection', 'name': title, 'description': desc, 'url': url, 'inLanguage': lang, 'publisher': org, 'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(rows), 'itemListElement': [{'@type': 'ListItem', 'position': p + 1, 'url': u, 'name': t} for p, (u, t) in enumerate(rows)]}})
     return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in out)
 
 
 import sys  # noqa: E402
 sys.modules.setdefault('pack14', sys.modules[__name__])
 import kb_read  # noqa: E402
+import kb_ref  # noqa: E402
 
-for _k, _m in (('articles', kb_read), ('article', kb_read)):
-    FILES[_k] = (getattr(_m, _k.replace('-', '_')),) + FILES[_k][1:]
+for _k, _m in (('articles', kb_read), ('article', kb_read), ('cookbook', kb_ref), ('cookbook-recipe', kb_ref), ('glossary', kb_ref), ('glossary-term', kb_ref), ('ssl-errors', kb_ref), ('ssl-error', kb_ref)):
+    FILES[_k] = (getattr(_m, {'cookbook-recipe': 'recipe', 'glossary-term': 'term', 'ssl-errors': 'errors', 'ssl-error': 'error'}.get(_k, _k)),) + FILES[_k][1:]
 P.FILES.update(FILES)
 
 if __name__ == '__main__':
@@ -419,6 +435,9 @@ if __name__ == '__main__':
             out = P.page(key, lang, FILES, 'pack14', ld)
             out = out.replace('<link rel="stylesheet" href="pack14.css">', ''.join(f'<link rel="stylesheet" href="{c}.css">\n' for c in ('pack11', 'pack12', 'pack14', 'kb')).rstrip(), 1)
             out = out.replace('<script src="pack14.js">', '<script src="pack11-core.js"></script>\n<script type="application/json" id="p11d">{}</script>\n<script src="pack11.js"></script>\n<script src="pack14-core.js"></script>\n<script src="pack14.js"></script>\n<script src="kb.js">', 1)
+            if key in UP:
+                out = out.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+            out = out.replace('</head>', '<noscript><link rel="stylesheet" href="nojs.css"></noscript>\n</head>', 1)
             for k in KEYS:  # меню и подвал ведут в разделы концепта
                 out = re.sub(r'href="(?:https://enterno\.io)?(?:/en)?/' + k + '"', f'href="{k}{"-en" if lang == "en" else ""}.html"', out)
             (build.D / f).write_text(out, encoding='utf-8')

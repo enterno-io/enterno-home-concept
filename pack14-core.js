@@ -83,7 +83,7 @@
   var AL = { 'постгрес': 'postgresql', 'postgres': 'postgresql', 'докер': 'docker', 'кубернетес': 'kubernetes', 'кубер': 'kubernetes', 'k8s': 'kubernetes', 'сертификаты': 'сертификат', 'телеграм': 'telegram', 'днс': 'dns', 'бэкап': 'копи', 'бекап': 'копи', 'энжинкс': 'nginx', 'редис': 'redis', 'кафка': 'kafka', 'крон': 'cron', 'слак': 'slack', 'вебхуки': 'вебхук', 'куки': 'cookie', 'корс': 'cors' };
   /* все слова запроса должны найтись; у длинных русских слов отбрасываем окончание */
   function match(hay, q) {
-    return String(q || '').toLowerCase().replace(/ё/g, 'е').split(/[\s,:;]+/).filter(Boolean).every(function (w) {
+    return String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/\bnet::/g, '').split(/[\s,:;]+/).filter(Boolean).every(function (w) {
       if (hay.indexOf(w) > -1 || AL[w] && hay.indexOf(AL[w]) > -1) return true;
       return /^[а-я]{6,}$/.test(w) && hay.indexOf(w.slice(0, -2)) > -1;
     });
@@ -106,6 +106,16 @@
     var bad = [1, 2].filter(function (n) { return k[n] === 'P-256'; }), on = at >= Date.UTC(2027, 2, 15);
     return { on: on, bad: bad, no: on && bad.length > 0 };
   }
-  var A = { gate: gate, certs: certs, p256: p256, trust: trust, days: days, recipe: recipe, ttl: ttl, match: match, find: find };
+  /* секунды словами: 3600 -> 1 час, 5400 -> 1 час 30 минут */
+  function dur(v, en) {
+    var s = String(v).trim(), n = Number(s); if (!/^\d{1,10}$/.test(s) || n > 2147483647) return null;
+    if (!n) return en ? '0 seconds' : '0 секунд';
+    var W = en ? [['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']] : [['день', 'дня', 'дней'], ['час', 'часа', 'часов'], ['минута', 'минуты', 'минут'], ['секунда', 'секунды', 'секунд']];
+    return [86400, 3600, 60, 1].map(function (d, i) {
+      var k = Math.floor(n / d); n -= k * d; if (!k) return '';
+      return k + ' ' + (en ? W[i][k === 1 ? 0 : 1] : W[i][k % 10 === 1 && k % 100 !== 11 ? 0 : k % 10 > 1 && k % 10 < 5 && (k % 100 < 12 || k % 100 > 14) ? 1 : 2]);
+    }).filter(Boolean).join(' ');
+  }
+  var A = { dur: dur, gate: gate, certs: certs, p256: p256, trust: trust, days: days, recipe: recipe, ttl: ttl, match: match, find: find };
   if (typeof module !== 'undefined') module.exports = A; else root.P14 = A;
 })(this);
