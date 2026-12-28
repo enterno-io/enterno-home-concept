@@ -28,7 +28,7 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); draw(); (none.hidden ? $('#list,#all') : none).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
     $$('[data-q14]').forEach(function (b) { b.addEventListener('click', function () { q.value = b.getAttribute('data-q14'); group(''); draw(); url(); $('#list,#all').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }); });
     gb.forEach(function (b) { b.addEventListener('click', function () { q.value = ''; group(b.getAttribute('data-g14')); draw(); url(); }); });
-    $('#c14').addEventListener('click', function () { q.value = ''; group(''); full = true; draw(); url(); q.focus(); show(); });
+    $('#c14').addEventListener('click', function () { q.value = ''; group(''); full = true; draw(); url(); (gb[0] || q).focus({ preventScroll: true }); show(); });
     if (more) more.addEventListener('click', function () { var first = li[max]; full = true; draw(); if (first) $('a', first).focus(); });
     /* по темам или по алфавиту: те же строки, другие заголовки */
     var ob = $$('[data-o14]'), az = null;
@@ -166,15 +166,4 @@
     };
     $('#ow').addEventListener('submit', function (e) { e.preventDefault(); var k = C.trust(t.value), a = A[k]; ans(v, a[0], a[1], a[2], a[3]); var no = k === 'empty' || k === 'none'; t.setAttribute('aria-invalid', String(no)); if (no) t.focus(); else v.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); });
   })();
-
-  /* содержание статьи на телефоне свернуто */
-  var toc = $('.p14toc details');
-  if (toc) {
-    if (matchMedia('(max-width:960px)').matches) toc.open = false;
-    var ln = $$('a', toc);
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) ln.forEach(function (a) { if (a.getAttribute('href') === '#' + x.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }); }, { rootMargin: '-80px 0px -70% 0px' });
-      $$('.p14x h2[id]').forEach(function (h) { io.observe(h); });
-    }
-  }
 })();
