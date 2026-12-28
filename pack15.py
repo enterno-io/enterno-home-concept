@@ -51,8 +51,12 @@ def ld(key, title, desc, path):
     else:
         i = 2 if en else 1
         rows = {'status-codes': [('/status-codes/' + r[0], ' '.join(D.code_name(r[0]))) for r in D.CODES], 'headers': [('/headers/' + r[0], D.head_name(r[0])) for r in D.HEAD],
-                'ports': [('/s/port-' + r[0], f'{r[0]} {r[2].split("/")[-1 if en else 0]}') for r in D.PORTS if r[0] in D.PPAGE], 'dns-record': [('/dns-record/' + r[0].lower(), r[0]) for r in D.DNS], 'how-to': [('/s/how-to-' + r[0], r[i + 1]) for r in D.HOW]}[key]
+                'ports': [(('/ports/' if r[0] in D.PREF else '/s/port-') + r[0], f'{r[0]} {r[2].split("/")[-1 if en else 0]}') for r in D.PORTS if r[0] in D.PPAGE | D.PREF], 'dns-record': [('/dns-record/' + r[0].lower(), r[0]) for r in D.DNS], 'how-to': [('/s/how-to-' + r[0], r[i + 1]) for r in D.HOW]}[key]
         out.append({'@context': 'https://schema.org', '@type': 'CollectionPage', '@id': url + '#collection', 'name': title, 'description': desc, 'url': url, 'inLanguage': lang, 'publisher': org, 'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(rows), 'itemListElement': [{'@type': 'ListItem', 'position': p + 1, 'url': base + u, 'name': t} for p, (u, t) in enumerate(rows)]}})
+        terms = {'status-codes': [(p, *D.code_name(r[0]), r[i]) for p, r in zip([u for u, _t in rows], D.CODES)], 'headers': [('/headers/' + r[0], '', D.head_name(r[0]), r[i + 1]) for r in D.HEAD],
+                 'dns-record': [('/dns-record/' + r[0].lower(), r[0], r[0], r[i]) for r in D.DNS]}.get(key)
+        if terms:  # на сайте справочник размечен терминами: сохраняем
+            out.append({'@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': url + '#terms', 'name': title, 'url': url, 'inLanguage': lang, 'hasDefinedTerm': [{'@type': 'DefinedTerm', **({'termCode': c} if c else {}), 'name': n_, 'description': d, 'url': base + u} for u, c, n_, d in terms]})
     return ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in out)
 
 

@@ -73,7 +73,25 @@ def code_name(slug):
     return n, t
 
 
-CG = [('1', 'Ход запроса', 'Progress'), ('2', 'Успех', 'Success'), ('3', 'Перенаправление', 'Redirects'), ('4', 'Ошибка в запросе', 'Client errors'), ('5', 'Ошибка на сервере', 'Server errors')]
+CG = [('1', 'Ход запроса', 'Progress'), ('2', 'Успех', 'Success'), ('3', 'Перенаправление', 'Redirects'), ('4', 'Ошибка в запросе', 'Client errors'), ('5', 'Ошибка на сервере', 'Server errors'), ('x', 'Нестандартные: nginx, Cloudflare', 'Unofficial: nginx, Cloudflare')]
+# код | кто отдает | название | RU | EN. Своих страниц на сайте нет, в разметку поиска не входят
+ODD = _t('''
+419|Laravel|Page Expired|Устарела сессия формы, обновите страницу|The form session expired, reload the page
+444|nginx|No Response|nginx закрыл соединение без ответа. Код виден только в журнале|nginx closed the connection without an answer. Seen only in the log
+494|nginx|Request Header Too Large|Слишком большие заголовки, часто из-за cookie. Посетитель видит 400|Headers are too large, often because of cookies. The visitor sees 400
+495|nginx|SSL Certificate Error|Сертификат клиента не прошел проверку. Посетитель видит 400|The client certificate failed verification. The visitor sees 400
+496|nginx|SSL Certificate Required|Клиент не прислал сертификат. Посетитель видит 400|The client sent no certificate. The visitor sees 400
+497|nginx|HTTP Request Sent to HTTPS Port|На порт HTTPS пришел запрос без шифрования. Посетитель видит 400|A plain HTTP request reached the HTTPS port. The visitor sees 400
+499|nginx|Client Closed Request|Клиент ушел, не дождавшись ответа. Код виден только в журнале|The client left before the answer was ready. Seen only in the log
+520|Cloudflare|Unknown Error|Ваш сервер ответил пусто или непонятно|Your server sent an empty or unexpected answer
+521|Cloudflare|Web Server Is Down|Ваш сервер отказал в соединении|Your server refused the connection
+522|Cloudflare|Connection Timed Out|Не удалось вовремя соединиться с сервером|Connecting to your server timed out
+523|Cloudflare|Origin Is Unreachable|До вашего сервера нет маршрута|There is no route to your server
+524|Cloudflare|A Timeout Occurred|Соединение есть, но ответ не пришел вовремя|Connected, but the answer did not come in time
+525|Cloudflare|SSL Handshake Failed|Не удалось установить TLS с сервером|The TLS handshake with your server failed
+526|Cloudflare|Invalid SSL Certificate|Сертификат на вашем сервере не принят|The certificate on your server was rejected
+530|Cloudflare|Error 1xxx|Причина в номере 1xxx на странице ошибки|The cause is the 1xxx number on the error page
+''')
 
 HG = [('sec', 'Безопасность', 'Security'), ('cache', 'Кеширование', 'Caching'), ('cors', 'CORS: запросы с других сайтов', 'CORS: requests from other sites'), ('resp', 'Ответ сервера', 'Response'), ('req', 'Запрос браузера', 'Request')]
 # адрес | группа | RU | EN
@@ -145,15 +163,15 @@ PORTS = _t('''
 995|TCP|POP3S|mail|o|Скачивание почты с шифрованием|Downloading mail with encryption
 143|TCP|IMAP|mail|l|Чтение почты, шифрование через STARTTLS|Reading mail, encryption through STARTTLS
 110|TCP|POP3|mail|l|Скачивание почты, шифрование через STLS|Downloading mail, encryption through STLS
-3306|TCP|MySQL, MariaDB|db|x|База данных|A database
-5432|TCP|PostgreSQL|db|x|База данных|A database
-1433|TCP|MS SQL Server|db|x|База данных|A database
-1521|TCP|Oracle|db|x|База данных|A database
+3306|TCP|MySQL, MariaDB|db|x|База данных сайтов: WordPress, 1С-Битрикс и другие|The database behind WordPress and many other sites
+5432|TCP|PostgreSQL|db|x|База данных приложений и сервисов|A database for apps and services
+1433|TCP|MS SQL Server|db|x|База данных Microsoft, часто под 1С|The Microsoft database
+1521|TCP|Oracle|db|x|База данных Oracle, прием подключений (listener)|The Oracle database listener
 6379|TCP|Redis|db|x|Быстрое хранилище и кеш|A fast store and cache
-27017|TCP|MongoDB|db|x|База данных|A database
+27017|TCP|MongoDB|db|x|База документов. Без пароля ее быстро находят и стирают|A document database. Without a password it is quickly found and wiped
 9200|TCP|Elasticsearch|db|x|Поиск по данным|A search engine
 11211|TCP, UDP|Memcached|db|x|Кеш в памяти|An in-memory cache
-5984|TCP|CouchDB|db|x|База данных|A database
+5984|TCP|CouchDB|db|x|База документов с доступом по HTTP|A document database accessed over HTTP
 8086|TCP|InfluxDB|db|x|База для показателей|A metrics database
 22|TCP|SSH, SFTP|adm|l|Управление сервером и передача файлов|Server control and file transfer
 3389|TCP, UDP|RDP|adm|x|Удаленный рабочий стол Windows|Windows Remote Desktop
@@ -175,17 +193,17 @@ PORTS = _t('''
 514|UDP|Syslog|net|x|Сбор журналов|Log collection
 500|UDP|IPsec IKE|net|o|VPN, обмен ключами|VPN key exchange
 4500|UDP|IPsec NAT-T|net|o|VPN через роутер|VPN through a router
-1194|UDP, TCP|OpenVPN|net|o|VPN|VPN
-51820|UDP|WireGuard|net|o|VPN|VPN
-1080|TCP|SOCKS|net|x|Прокси|A proxy
-3128|TCP|Squid|net|x|Прокси|A proxy
+1194|UDP, TCP|OpenVPN|net|o|Сервер OpenVPN, чаще по UDP|An OpenVPN server, usually over UDP
+51820|UDP|WireGuard|net|o|Сервер WireGuard, только UDP|A WireGuard server, UDP only
+1080|TCP|SOCKS|net|x|Прокси для любых программ. Открытым пользуются чужие|A proxy for any program. Strangers will use an open one
+3128|TCP|Squid|net|x|Прокси Squid для веб-страниц|The Squid web proxy
 1900|UDP|SSDP, UPnP|net|x|Поиск устройств в домашней сети|Finds devices in a home network
 5353|UDP|mDNS|net|x|Имена устройств в локальной сети|Device names in a local network
 5223|TCP|Apple Push|net|out|Уведомления Apple, исходящее соединение|Apple notifications, an outgoing connection
 5228|TCP|Firebase|net|out|Уведомления Android, исходящее соединение|Android notifications, an outgoing connection
 3000|TCP|Node.js, Grafana|dev|x|Сайт в разработке или панель Grafana|A site in development or Grafana
-5000|TCP|Flask|dev|x|Сайт в разработке|A site in development
-8000|TCP|Django|dev|x|Сайт в разработке|A site in development
+5000|TCP|Flask|dev|x|Сайт на Flask, пока его пишут. В macOS порт занимает AirPlay|A Flask site in development. On macOS, AirPlay uses this port
+8000|TCP|Django|dev|x|Сайт на Django или простой сервер Python|A Django site or a simple Python server
 8888|TCP|Jupyter|dev|x|Блокноты с кодом|Code notebooks
 9000|TCP|SonarQube, PHP-FPM|dev|x|Проверка кода или обработка PHP|Code checks or PHP processing
 9090|TCP|Prometheus|dev|x|Сбор показателей|Metrics collection
@@ -197,16 +215,16 @@ PORTS = _t('''
 8883|TCP|MQTT TLS|dev|l|Датчики и умный дом с шифрованием|Sensors and smart home with encryption
 2375|TCP|Docker API|dev|x|Полный доступ к серверу без пароля|Full access to the server with no password
 2376|TCP|Docker API, TLS|dev|x|Управление Docker с сертификатом|Docker control with a certificate
-6443|TCP|Kubernetes API|dev|l|Управление кластером|Cluster control
+6443|TCP|Kubernetes API|dev|l|Управление кластером Kubernetes через kubectl|Kubernetes cluster control through kubectl
 2379|TCP|etcd|dev|x|Хранилище Kubernetes|The Kubernetes store
 3690|TCP|Subversion|dev|x|Хранилище кода SVN|An SVN code repository
 5060|TCP, UDP|SIP|media|l|Звонки через интернет|Internet calls
 5061|TCP|SIP TLS|media|l|Звонки с шифрованием|Encrypted calls
 3478|UDP, TCP|STUN, TURN|media|o|Помогает видеозвонкам соединиться|Helps video calls connect
-25565|TCP|Minecraft Java|media|o|Игровой сервер|A game server
-19132|UDP|Minecraft Bedrock|media|o|Игровой сервер|A game server
-27015|TCP, UDP|Steam, Source|media|o|Игровой сервер|A game server
-7777|TCP|Terraria|media|o|Игровой сервер|A game server
+25565|TCP|Minecraft Java|media|o|Сервер Minecraft для компьютера|A Minecraft server for computers
+19132|UDP|Minecraft Bedrock|media|o|Сервер Minecraft для телефонов и приставок|A Minecraft server for phones and consoles
+27015|TCP, UDP|Steam, Source|media|o|Серверы Counter-Strike и других игр на Source|Counter-Strike and other Source game servers
+7777|TCP|Terraria|media|o|Сервер Terraria|A Terraria server
 21|TCP|FTP|old|x|Передача файлов без шифрования, замена SFTP|Unencrypted file transfer, use SFTP
 20|TCP|FTP, данные/FTP, data|old|x|Второй канал FTP|The second FTP channel
 23|TCP|Telnet|old|x|Управление без шифрования, замена SSH|Unencrypted control, use SSH
@@ -219,6 +237,7 @@ PORTS = _t('''
 17|UDP|QOTD|old|x|Цитата дня, используют для атак|Quote of the day, abused in attacks
 ''')
 PPAGE = set('80 443 8080 8443 25 110 143 465 587 993 995 1433 1521 3306 5432 6379 9200 11211 27017 22 3389 5900 53 123 161 1080 1194 3128 389 445 636 2049 3478 5060 9090 25565 21 23 1723'.split())
+PREF = set('162 179 194 20 3690 5061 514 51820 6697 67 68'.split())  # у этих портов страница /ports/N
 
 # тип | что делает | EN | пример значения
 DNS = _t('''
