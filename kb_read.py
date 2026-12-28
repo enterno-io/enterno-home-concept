@@ -1,4 +1,4 @@
-"""Журнал и лонгрид: каталог статей и статья. Светлый лист для чтения, шрифт Literata."""
+"""Журнал и лонгрид: каталог статей и статья. Палитра и шрифт общие для сайта."""
 import re
 from html import escape as e
 
@@ -98,5 +98,5 @@ def article():
     nx = by['ecdsa-vs-rsa-certificates']
     nxt = f'<a class="kb-next" href="{k.art_url(nx["s"])}"><span>{_("Дальше по теме", "Read next")}</span><b>{e(nx["t"])}</b></a>'
     src = f'<details class="p14src"><summary>{_("Источники", "Sources")}{ic("chevron-down", "ico ico--sm chev")}</summary>{src[src.index("</h2>") + 5:]}</details>'
-    return f'''<div class="kb-sheet kb-long"><header class="kb-th">{crumbs((_("Статьи", "Articles"), k.L("/articles")), ("SSL/TLS", None))}<h1>{_("Chrome с 15 марта&nbsp;2027 отклонит цепочки с УЦ на P‑256", "Chrome will reject P‑256 certificate authorities from March 15, 2027")}</h1><p class="kb-dek">{_("Сайт может сломаться, даже если вы ничего не меняли. Дело в ключе центра, который выпустил сертификат.", "A site can break even if you changed nothing. What matters is the key of the authority that issued the certificate.")}</p><p class="kb-by">{_("Игорь Веренцов", "Igor Verentsov")}, <time datetime="2026-12-16">{day}</time>. <a href="#chk">{_("Сразу к проверке", "Skip to the check")}</a></p></header>
+    return f'''<div class="kb-sheet kb-long"><header class="kb-th">{crumbs((_("Статьи", "Articles"), k.L("/articles")), ("SSL/TLS", None))}<h1>{_("Chrome с 15\u00a0марта 2027 отклонит цепочки с УЦ на P‑256", "Chrome will reject P‑256 certificate authorities from March 15, 2027")}</h1><p class="kb-dek">{_("Сайт может сломаться, даже если вы ничего не меняли. Дело в ключе центра, который выпустил сертификат.", "A site can break even if you changed nothing. What matters is the key of the authority that issued the certificate.")}</p><p class="kb-by">{_("Игорь Веренцов", "Igor Verentsov")}, <time datetime="2026-12-16">{day}</time>. <a href="#chk">{_("Сразу к проверке", "Skip to the check")}</a></p></header>
       {fig}<div class="kb-body">{nav}<article class="p14x kb-text">{body}{src}</article></div>{nxt}{note()}</div>'''
