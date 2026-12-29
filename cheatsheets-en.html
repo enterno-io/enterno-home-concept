@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>curl, nginx and .htaccess Cheat Sheets: 121 Commands</title>
+<meta name="description" content="Ready curl commands and nginx and .htaccess snippets: redirects, SSL, cache, headers. Put in your domain and copy.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enterno.io">
+<meta property="og:title" content="curl, nginx and .htaccess Cheat Sheets: 121 Commands">
+<meta property="og:description" content="Ready curl commands and nginx and .htaccess snippets: redirects, SSL, cache, headers. Put in your domain and copy.">
+<meta property="og:url" content="https://enterno.io/en/cheatsheets">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="header.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="sslx.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="pack10.css">
+<link rel="stylesheet" href="pack11.css">
+<link rel="stylesheet" href="pack12.css">
+<link rel="stylesheet" href="pack14.css">
+<link rel="stylesheet" href="kb.css">
+<link rel="stylesheet" href="svc.css">
+<link rel="stylesheet" href="pack19.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "@id": "https://enterno.io/en/cheatsheets#page", "name": "curl, nginx and .htaccess Cheat Sheets: 121 Commands", "description": "Ready curl commands and nginx and .htaccess snippets: redirects, SSL, cache, headers. Put in your domain and copy.", "url": "https://enterno.io/en/cheatsheets", "inLanguage": "en", "publisher": {"@type": "Organization", "@id": "https://enterno.io/#organization", "name": "Enterno.io", "url": "https://enterno.io"}, "headline": "curl, nginx and .htaccess Cheat Sheets: 121 Commands", "author": {"@type": "Organization", "@id": "https://enterno.io/#organization", "name": "Enterno.io", "url": "https://enterno.io"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://enterno.io/en/"}, {"@type": "ListItem", "position": 2, "name": "Cheat sheets", "item": "https://enterno.io/en/cheatsheets"}]}</script>
+<noscript><link rel="stylesheet" href="nojs.css"></noscript>
+</head>
+<body data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
+<svg width="0" height="0" class="sr-only" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24">
+    <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
+  </symbol><symbol id="i-alert-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+  </symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24">
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+    <path d="M12 9v4"/><path d="M12 17h.01"/>
+  </symbol><symbol id="i-arrow-left-right" viewBox="0 0 24 24">
+    <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/>
+    <path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+  </symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol><symbol id="i-arrow-right-from-line" viewBox="0 0 24 24">
+    <path d="M3 5v14"/><path d="M21 12H7"/><path d="m15 18 6-6-6-6"/>
+  </symbol><symbol id="i-ban" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/>
+  </symbol><symbol id="i-bar-chart-2" viewBox="0 0 24 24">
+    <path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>
+  </symbol><symbol id="i-bell" viewBox="0 0 24 24">
+    <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
+    <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
+  </symbol><symbol id="i-book-open" viewBox="0 0 24 24">
+    <path d="M12 7v14"/>
+    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+  </symbol><symbol id="i-bot" viewBox="0 0 24 24">
+    <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/>
+    <path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+  </symbol><symbol id="i-braces" viewBox="0 0 24 24">
+    <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/>
+    <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>
+  </symbol><symbol id="i-building-2" viewBox="0 0 24 24">
+    <path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/>
+    <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/>
+    <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+  </symbol><symbol id="i-calculator" viewBox="0 0 24 24">
+    <rect width="16" height="20" x="4" y="2" rx="2"/>
+    <line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/>
+    <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+    <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+  </symbol><symbol id="i-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="2"/>
+    <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+    <line x1="3" y1="10" x2="21" y2="10"/>
+  </symbol><symbol id="i-camera" viewBox="0 0 24 24">
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/>
+    <circle cx="12" cy="13" r="3"/>
+  </symbol><symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M20 6 9 17l-5-5"/>
+  </symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol><symbol id="i-circle" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+  </symbol><symbol id="i-circle-check" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>
+  </symbol><symbol id="i-circle-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+    <path d="M12 17h.01"/>
+  </symbol><symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </symbol><symbol id="i-code" viewBox="0 0 24 24">
+    <path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>
+  </symbol><symbol id="i-code-2" viewBox="0 0 24 24">
+    <path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>
+  </symbol><symbol id="i-columns-2" viewBox="0 0 24 24">
+    <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>
+  </symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+  </symbol><symbol id="i-cpu" viewBox="0 0 24 24">
+    <rect width="16" height="16" x="4" y="4" rx="2"/>
+    <path d="M9 9h.01"/><path d="M9 15h.01"/><path d="M15 9h.01"/><path d="M15 15h.01"/>
+    <path d="M8 4v16"/><path d="M16 4v16"/><path d="M4 8h16"/><path d="M4 16h16"/>
+  </symbol><symbol id="i-credit-card" viewBox="0 0 24 24">
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+  </symbol><symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol><symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol><symbol id="i-file-code" viewBox="0 0 24 24">
+    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
+    <path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/>
+  </symbol><symbol id="i-file-text" viewBox="0 0 24 24">
+    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+    <path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+  </symbol><symbol id="i-fingerprint" viewBox="0 0 24 24">
+    <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+    <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+    <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+    <path d="M2 12a10 10 0 0 1 18-6"/>
+    <path d="M2 16h.01"/>
+    <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+    <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+    <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+    <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+  </symbol><symbol id="i-flame" viewBox="0 0 24 24">
+    <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>
+  </symbol><symbol id="i-gauge" viewBox="0 0 24 24">
+    <path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+  </symbol><symbol id="i-gift" viewBox="0 0 24 24">
+    <polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/>
+    <line x1="12" y1="22" x2="12" y2="7"/>
+    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+  </symbol><symbol id="i-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+    <path d="M2 12h20"/>
+  </symbol><symbol id="i-globe-2" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/>
+    <path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/>
+    <path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/>
+  </symbol><symbol id="i-grip-vertical" viewBox="0 0 24 24">
+    <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
+    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+    <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+  </symbol><symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+  </symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24">
+    <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>
+    <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+  </symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol><symbol id="i-key" viewBox="0 0 24 24">
+    <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/>
+    <path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>
+  </symbol><symbol id="i-key-round" viewBox="0 0 24 24">
+    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/>
+    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>
+  </symbol><symbol id="i-layout-dashboard" viewBox="0 0 24 24">
+    <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>
+    <rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+  </symbol><symbol id="i-leaf" viewBox="0 0 24 24">
+    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+  </symbol><symbol id="i-lightbulb" viewBox="0 0 24 24">
+    <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+  </symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 19.07"/></symbol><symbol id="i-link-2" viewBox="0 0 24 24">
+    <path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/>
+    <line x1="8" x2="16" y1="12" y2="12"/>
+  </symbol><symbol id="i-link-2-off" viewBox="0 0 24 24">
+    <path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 4 8"/>
+    <line x1="8" x2="12" y1="12" y2="12"/><line x1="2" x2="22" y1="2" y2="22"/>
+  </symbol><symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/>
+    <path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>
+  </symbol><symbol id="i-list-checks" viewBox="0 0 24 24">
+    <path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/>
+    <path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>
+  </symbol><symbol id="i-lock" viewBox="0 0 24 24">
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol><symbol id="i-log-out" viewBox="0 0 24 24">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol><symbol id="i-mail" viewBox="0 0 24 24">
+    <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+  </symbol><symbol id="i-mail-check" viewBox="0 0 24 24">
+    <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/>
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    <path d="m16 19 2 2 4-4"/>
+  </symbol><symbol id="i-mail-x" viewBox="0 0 24 24">
+    <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/>
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+    <path d="m17 17 4 4"/><path d="m21 17-4 4"/>
+  </symbol><symbol id="i-map-pin" viewBox="0 0 24 24">
+    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+    <circle cx="12" cy="10" r="3"/>
+  </symbol><symbol id="i-megaphone" viewBox="0 0 24 24">
+    <path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+  </symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24">
+    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>
+  </symbol><symbol id="i-monitor" viewBox="0 0 24 24">
+    <rect x="2" y="3" width="20" height="14" rx="2"/>
+    <line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+  </symbol><symbol id="i-monitor-check" viewBox="0 0 24 24">
+    <path d="m9 10 2 2 4-4"/>
+    <rect width="20" height="14" x="2" y="3" rx="2"/>
+    <path d="M12 17v4"/><path d="M8 21h8"/>
+  </symbol><symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+  </symbol><symbol id="i-octagon-x" viewBox="0 0 24 24">
+    <path d="m15 9-6 6"/>
+    <path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/>
+    <path d="m9 9 6 6"/>
+  </symbol><symbol id="i-package" viewBox="0 0 24 24">
+    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/>
+    <path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>
+  </symbol><symbol id="i-percent" viewBox="0 0 24 24">
+    <line x1="19" x2="5" y1="5" y2="19"/>
+    <circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
+  </symbol><symbol id="i-plug" viewBox="0 0 24 24">
+    <path d="M12 22v-5"/><path d="M15 8V2"/>
+    <path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>
+  </symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24">
+    <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>
+  </symbol><symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24">
+    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+    <path d="M21 3v5h-5"/>
+    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+    <path d="M8 16H3v5"/>
+  </symbol><symbol id="i-rocket" viewBox="0 0 24 24">
+    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/>
+    <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/>
+    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>
+  </symbol><symbol id="i-route" viewBox="0 0 24 24">
+    <circle cx="6" cy="19" r="3"/>
+    <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>
+    <circle cx="18" cy="5" r="3"/>
+  </symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/></symbol><symbol id="i-scan-line" viewBox="0 0 24 24">
+    <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+    <path d="M7 12h10"/>
+  </symbol><symbol id="i-search" viewBox="0 0 24 24">
+    <path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>
+  </symbol><symbol id="i-send" viewBox="0 0 24 24">
+    <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/>
+    <path d="m21.854 2.147-10.94 10.939"/>
+  </symbol><symbol id="i-settings" viewBox="0 0 24 24">
+    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol><symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol><symbol id="i-shield-check" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+    <path d="m9 12 2 2 4-4"/>
+  </symbol><symbol id="i-shield-x" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+    <path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/>
+  </symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24">
+    <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/>
+    <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/>
+    <circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>
+  </symbol><symbol id="i-signal" viewBox="0 0 24 24">
+    <path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/>
+    <path d="M17 20V8"/><path d="M22 4v16"/>
+  </symbol><symbol id="i-smartphone" viewBox="0 0 24 24">
+    <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+    <path d="M12 18h.01"/>
+  </symbol><symbol id="i-sparkles" viewBox="0 0 24 24">
+    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+    <path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>
+  </symbol><symbol id="i-tag" viewBox="0 0 24 24">
+    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+    <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+  </symbol><symbol id="i-timer" viewBox="0 0 24 24">
+    <line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/>
+    <circle cx="12" cy="14" r="8"/>
+  </symbol><symbol id="i-trending-down" viewBox="0 0 24 24">
+    <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/>
+    <polyline points="16 17 22 17 22 11"/>
+  </symbol><symbol id="i-trending-up" viewBox="0 0 24 24">
+    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+  </symbol><symbol id="i-unlock" viewBox="0 0 24 24">
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+  </symbol><symbol id="i-user" viewBox="0 0 24 24">
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol><symbol id="i-users" viewBox="0 0 24 24">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol><symbol id="i-video" viewBox="0 0 24 24">
+    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/>
+    <rect x="2" y="6" width="14" height="12" rx="2"/>
+  </symbol><symbol id="i-x" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol><symbol id="i-zap" viewBox="0 0 24 24">
+    <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+  </symbol></defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="hdr__in">
+    <a class="logo" href="https://enterno.io/en/"><img src="logo.svg" alt="" width="32" height="32"><span>enterno<span>.io</span></span></a>
+    <nav class="nav" aria-label="Main menu">
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-product">Product<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-tools">Tools<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-res">Resources<svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button>
+      <a class="nav__link" href="pricing-en.html" data-idx="Product" data-icon="credit-card">Pricing</a>
+    </nav>
+    <div class="act">
+      <button type="button" class="search-trigger" data-cmd-open aria-label="Search the site (Ctrl K)"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><span>Search the site</span><kbd>/</kbd></button>
+      <div class="lsel"><button type="button" class="lsel__btn" data-panel aria-expanded="false" aria-controls="p-lang"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-globe"></use></svg><span aria-hidden="true">EN</span><span class="sr-only">Site language: English</span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div class="panel panel--lang" id="p-lang" hidden><ul><li><a href="cheatsheets.html" hreflang="ru" lang="ru" aria-current="false"><span>Русский</span></a></li><li><a href="cheatsheets-en.html" hreflang="en" lang="en" aria-current="true"><span>English</span><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg></a></li></ul></div></div>
+      <a class="btn btn--ghost guest" href="https://enterno.io/en/login">Sign in</a>
+      <a class="btn btn--primary guest" href="https://enterno.io/en/register">Start free</a>
+      <a class="usage member" href="https://enterno.io/en/monitors" aria-label="Plan “Scout”, Monitors 3 of 10. Open monitors">
+        <span class="usage__top"><span class="usage__l">Monitors</span> <b data-st-used>3 of 10</b></span><span class="bar" aria-hidden="true"><span class="bar__fill" data-w="30"></span></span>
+      </a>
+      <a class="btn btn--up btn--sm up-cta member" href="upgrade-en.html" aria-label="Upgrade plan: you are almost out of monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade</a>
+      <button type="button" class="acct__btn member" data-panel aria-expanded="false" aria-controls="p-acct">
+        <span class="avatar" aria-hidden="true">A<span class="inc-dot"></span></span>
+        <span class="acct__txt"><b>Anna</b><small data-st-plan-btn>Plan “Scout”</small></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg>
+        <span class="sr-only">— Dashboard and plan<span class="inc-only">, open incident</span></span>
+      </button>
+      <button type="button" class="icon-btn only-m" data-cmd-open aria-label="Search the site"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
+      <button type="button" class="icon-btn only-m" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
+  </div>
+
+  <div class="panel panel--product" id="p-product" hidden>
+    <div class="panel__in">
+      <div class="p-col"><p class="p-title">Watch your site</p><a class="p-item" href="monitoring-en.html" data-idx="Product" data-icon="activity"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Website monitoring</b><small>HTTP, SSL, ping and DNS 24/7, alerts in seconds</small></span></a><a class="p-item" href="https://enterno.io/en/heartbeat" data-idx="Product" data-icon="heart-pulse"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron job monitoring</b><small>Get told when a job does not run on time</small></span></a><a class="p-item" href="https://enterno.io/en/pricing#status-pages" data-idx="Product" data-icon="monitor-check"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status pages</b><small>A public uptime page for your customers</small></span></a><a class="p-item" href="https://enterno.io/en/performance" data-idx="Product" data-icon="trending-up"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b><small>Response time graphs for your monitors</small></span></a></div><div class="p-col"><p class="p-title">Grow in search</p><a class="p-item" href="https://enterno.io/en/ai-visibility" data-idx="Product" data-icon="sparkles"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b><small>Do ChatGPT, Perplexity and YandexGPT recommend you</small></span></a><a class="p-item" href="https://enterno.io/en/seo-guard" data-idx="Product" data-icon="search"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b><small>Know when a release breaks pages that earn traffic</small></span></a><a class="p-item" href="https://enterno.io/en/radar" data-idx="Product" data-icon="radar"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b><small>Competitor pricing and landing changes the same day</small></span></a><a class="p-item" href="https://enterno.io/en/verified" data-idx="Product" data-icon="shield-check"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield-check"></use></svg></span><span><b>Verified by Enterno</b><small>Domains passing every required check</small></span></a></div><div class="p-col"><p class="p-title">For developers</p><a class="p-item" href="https://enterno.io/en/api-docs" data-idx="Product" data-icon="braces"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API</b><small>Every check and monitor over REST</small></span></a><a class="p-item" href="https://enterno.io/en/mcp-server" data-idx="Product" data-icon="cpu"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-cpu"></use></svg></span><span><b>MCP server</b><small>Run checks from your AI assistant</small></span></a><a class="p-item" href="integrations-en.html" data-idx="Product" data-icon="plug"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg></span><span><b>Integrations & alerts</b><small>Telegram, Slack, Discord, email, webhooks</small></span></a><a class="p-item" href="https://enterno.io/en/batch" data-idx="Product" data-icon="list"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Batch check</b><small>Up to 20 sites at once, CSV and JSON export</small></span></a><a class="p-item" href="monitoring-ips-en.html" data-idx="Product" data-icon="shield"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b><small>For your firewall allowlist</small></span></a></div>
+      <aside class="p-card guest"><h3>Free plan “Scout”</h3><ul class="checks"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>10 monitors</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--primary" href="https://enterno.io/en/register">Start free</a><span class="p-card__note">No card required</span></aside>
+    </div>
+  </div>
+  <div class="panel panel--tools" id="p-tools" hidden>
+    <div class="panel__in">
+      <div class="cats" role="tablist" aria-orientation="vertical" aria-label="Tools"></div>
+      <div class="tpane">
+        <div class="tpane__head"><h3 id="tpane-h"></h3><a id="tpane-all" href="https://enterno.io/en/tools">All in section</a></div>
+        <div class="tlist" id="tlist" role="tabpanel" aria-labelledby="tpane-h"></div>
+      </div>
+      <div class="tools-foot"><span>Looking for a specific check? Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></span><a href="https://enterno.io/en/tools">All tools: <span data-tools-total></span></a></div>
+    </div>
+  </div>
+  <div class="panel panel--res" id="p-res" hidden>
+    <div class="panel__in"><div class="p-col"><p class="p-title">Learn</p><a class="p-item" href="articles-en.html" data-idx="Resources" data-icon="book-open"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-book-open"></use></svg></span><span><b>Articles</b><small>Deep dives and practical tips</small></span></a><a class="p-item" href="how-to-en.html" data-idx="Resources" data-icon="compass"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><b>How-to guides</b><small>Step-by-step instructions</small></span></a><a class="p-item" href="glossary-en.html" data-idx="Resources" data-icon="file-text"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>Glossary</b><small>Terms in plain words</small></span></a><a class="p-item" href="https://enterno.io/en/research" data-idx="Resources" data-icon="bar-chart-2"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-bar-chart-2"></use></svg></span><span><b>Research</b><small>Data from thousands of sites</small></span></a></div><div class="p-col"><p class="p-title">References</p><a class="p-item" href="headers-en.html" data-idx="Resources" data-icon="file-code"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-file-code"></use></svg></span><span><b>HTTP headers</b><small>What every header means</small></span></a><a class="p-item" href="status-codes-en.html" data-idx="Resources" data-icon="list"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>HTTP status codes</b><small>Every server response code</small></span></a><a class="p-item" href="ssl-errors-en.html" data-idx="Resources" data-icon="shield-x"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-shield-x"></use></svg></span><span><b>SSL errors</b><small>Causes and fixes</small></span></a><a class="p-item" href="ports-en.html" data-idx="Resources" data-icon="signal"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-signal"></use></svg></span><span><b>TCP/UDP ports</b><small>Which service runs on which port</small></span></a></div><div class="p-col"><p class="p-title">Help & news</p><a class="p-item" href="help-en.html" data-idx="Resources" data-icon="circle-help"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-circle-help"></use></svg></span><span><b>Help center</b><small>Answers to common questions</small></span></a><a class="p-item" href="changelog-en.html" data-idx="Resources" data-icon="history"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-history"></use></svg></span><span><b>What’s new</b><small>Release history</small></span></a><a class="p-item" href="outages-en.html" data-idx="Resources" data-icon="alert-triangle"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Outages</b><small>What is down on the internet right now</small></span></a><a class="p-item" href="https://enterno.io/en/compare" data-idx="Resources" data-icon="scale"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-scale"></use></svg></span><span><b>Comparisons</b><small>enterno.io vs other services</small></span></a></div><div class="p-col"><p class="p-title">Company</p><a class="p-item" href="about-en.html" data-idx="Resources" data-icon="building-2"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-building-2"></use></svg></span><span><b>About Enterno.io</b><small>Who we are and what we do</small></span></a><a class="p-item" href="https://enterno.io/en/partners" data-idx="Resources" data-icon="rocket"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-rocket"></use></svg></span><span><b>Partner program</b><small>30% of client payments</small></span></a><a class="p-item" href="https://enterno.io/en/referral" data-idx="Resources" data-icon="gift"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referral program</b><small>+30 days of Pro for every friend</small></span></a><a class="p-item" href="contact-en.html" data-idx="Resources" data-icon="mail"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-mail"></use></svg></span><span><b>Contact</b><small>Write to us</small></span></a></div></div>
+  </div>
+  <div class="panel panel--acct member" id="p-acct" hidden>
+    <div class="panel__in">
+      <div class="acct-side"><div class="who"><span class="avatar avatar--lg" aria-hidden="true">A</span><span><b>Anna</b><small>anna@example.com</small></span></div><div class="team teams-only"><button type="button" class="team__btn" aria-expanded="false" aria-controls="team-p"><span class="avatar avatar--sq" aria-hidden="true" data-team-ini>P</span><span><small>Workspace</small><b data-team-name>Personal</b></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><ul class="team__list" id="team-p" hidden><li><button type="button" data-team="0" aria-current="true"><span class="avatar avatar--sq" aria-hidden="true">P</span><span><b>Personal</b><small>Just you</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="1" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">R</span><span><b>Romashka online store</b><small>5 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="2" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">S</span><span><b>Sever agency</b><small>3 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li></ul></div><div class="plan-card plan-free"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Scout <span class="pill">free plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>14 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>1 check region</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 10 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--up btn--block" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><p class="plan-card__next">“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history. <a href="pricing-en.html">Compare plans</a></p></div><div class="plan-card plan-paid"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Navigator <span class="pill pill--paid">paid plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every minute</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>90 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>12 check regions</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 50 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>RUM: visitor Web Vitals</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Team of up to 5, weekly reports</li></ul><div class="pay"><span>Next payment</span><b>$19, January 15, 2027</b><small>Renews automatically, card •• 4242</small></div><div class="plan-card__act"><a class="btn btn--up high-only" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><a class="btn btn--soft" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-credit-card"></use></svg>Plan & billing</a></div></div></div>
+      <div class="acct-main">
+        <div class="acct-main__head"><a class="cab-link" href="https://enterno.io/en/dashboard" data-idx="Dashboard" data-icon="layout-dashboard" data-member="1"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>Open dashboard</a>
+          <a class="btn btn--primary" href="https://enterno.io/en/monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add monitor</a></div>
+        <div class="acct-cols"><div class="p-col"><p class="p-title">Monitoring</p><a class="p-item p-item--c" href="https://enterno.io/en/monitors" data-idx="Dashboard" data-icon="activity" data-member="1" data-desc="Uptime, SSL, DNS, ping"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Monitors</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/incidents" data-idx="Dashboard" data-icon="alert-triangle" data-member="1" data-desc="What went down and for how long"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Incidents</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/heartbeat" data-idx="Dashboard" data-icon="heart-pulse" data-member="1" data-desc="Alert when a job goes silent"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron jobs</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/synthetics" data-idx="Dashboard" data-icon="list-checks" data-member="1" data-desc="Requests and browser scenarios on a schedule"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"></use></svg></span><span><b>Synthetic checks</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/registry" data-idx="Dashboard" data-icon="calendar" data-member="1" data-desc="Domains and certificates, expiry dates"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span><b>Asset register</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/performance" data-idx="Dashboard" data-icon="trending-up" data-member="1" data-desc="Monitor response times"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b></span></a></div><div class="p-col"><p class="p-title">Data</p><a class="p-item p-item--c" href="https://enterno.io/en/domains" data-idx="Dashboard" data-icon="globe" data-member="1" data-desc="Every domain you watch"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-globe"></use></svg></span><span><b>My domains</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/history" data-idx="Dashboard" data-icon="clock" data-member="1" data-desc="Your tool runs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Check history</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/ai-visibility/projects" data-idx="Dashboard" data-icon="sparkles" data-member="1" data-desc="Projects and missed prompts"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/seo-guard" data-idx="Dashboard" data-icon="search" data-member="1" data-desc="Pages a release broke"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/radar" data-idx="Dashboard" data-icon="radar" data-member="1" data-desc="Pricing and landing changes"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/rum" data-idx="Dashboard" data-icon="gauge" data-member="1" data-desc="Web Vitals of real visitors"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg></span><span><b>RUM<em class="tag">from “Navigator”</em></b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/sla-report" data-idx="Dashboard" data-icon="file-text" data-member="1" data-desc="Uptime for last month"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>SLA reports</b></span></a></div><div class="p-col"><p class="p-title">Connections</p><a class="p-item p-item--c" href="https://enterno.io/en/status-settings" data-idx="Dashboard" data-icon="monitor-check" data-member="1" data-desc="Public page for your customers"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status page</b></span></a><a class="p-item p-item--c" href="integrations-en.html" data-idx="Dashboard" data-icon="puzzle" data-member="1" data-desc="Telegram, Slack, Discord, email"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg></span><span><b>Integrations</b></span></a><a class="p-item p-item--c" href="integrations-en.html" data-idx="Dashboard" data-icon="braces" data-member="1" data-desc="Access to the REST API"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API keys</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/monitor-logs" data-idx="Dashboard" data-icon="send" data-member="1" data-desc="Log of sent alerts"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></span><span><b>Webhooks & logs</b></span></a><a class="p-item p-item--c" href="monitoring-ips-en.html" data-idx="Dashboard" data-icon="shield" data-member="1" data-desc="For your firewall allowlist"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b></span></a></div><div class="p-col"><p class="p-title">Account</p><a class="p-item p-item--c" href="https://enterno.io/en/settings" data-idx="Dashboard" data-icon="settings" data-member="1" data-desc="Name, email, password, notifications"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></span><span><b>Profile & settings</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/team" data-idx="Dashboard" data-icon="users" data-member="1" data-desc="Invite colleagues"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-users"></use></svg></span><span><b>Team</b></span></a><a class="p-item p-item--c" href="upgrade-en.html" data-idx="Dashboard" data-icon="credit-card" data-member="1" data-desc="Change plan, invoices"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-credit-card"></use></svg></span><span><b>Plan & billing</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/referral" data-idx="Dashboard" data-icon="gift" data-member="1" data-desc="+30 days of Pro for every friend"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referrals</b></span></a><a class="p-item p-item--c" href="https://enterno.io/en/sessions" data-idx="Dashboard" data-icon="key-round" data-member="1" data-desc="Where you are signed in"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-key-round"></use></svg></span><span><b>Sessions</b></span></a></div></div>
+        <div class="acct-main__foot"><a class="status-line" href="https://enterno.io/en/incidents"><span class="dot" aria-hidden="true"></span><span class="ok-only">3 monitors up, no open incidents</span><span class="inc-only">shop-romashka.ru has been down for 12 minutes</span></a>
+          <a class="btn btn--out" href="https://enterno.io/en/logout"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-log-out"></use></svg>Sign out</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="d-acct guest">
+    <a class="btn btn--primary btn--block" href="https://enterno.io/en/register">Start free</a>
+    <a class="btn btn--ghost btn--block" href="https://enterno.io/en/login">Sign in</a>
+  </div>
+  <div class="d-acct member">
+    <div class="who"><span class="avatar avatar--lg" aria-hidden="true">A</span><span><b>Anna</b><small>anna@example.com</small></span></div><div class="team teams-only"><button type="button" class="team__btn" aria-expanded="false" aria-controls="team-d"><span class="avatar avatar--sq" aria-hidden="true" data-team-ini>P</span><span><small>Workspace</small><b data-team-name>Personal</b></span><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><ul class="team__list" id="team-d" hidden><li><button type="button" data-team="0" aria-current="true"><span class="avatar avatar--sq" aria-hidden="true">P</span><span><b>Personal</b><small>Just you</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="1" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">R</span><span><b>Romashka online store</b><small>5 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li><li><button type="button" data-team="2" aria-current="false"><span class="avatar avatar--sq" aria-hidden="true">S</span><span><b>Sever agency</b><small>3 members</small></span><svg class="ico ico--sm team__ok" aria-hidden="true"><use href="#i-check"></use></svg></button></li></ul></div>
+    <a class="status-line" href="https://enterno.io/en/incidents"><span class="dot" aria-hidden="true"></span><span class="ok-only">3 monitors up, no open incidents</span><span class="inc-only">shop-romashka.ru has been down for 12 minutes</span></a>
+    <a class="d-usage" href="https://enterno.io/en/monitors" aria-label="Plan “Scout”, Monitors 3 of 10. Open monitors"><span><span class="usage__l" data-st-plan-btn>Plan “Scout”</span> <b>Monitors <span data-st-used>3 of 10</span></b></span><span class="bar" aria-hidden="true"><span class="bar__fill" data-w="30"></span></span></a>
+    <a class="btn btn--primary btn--block" href="https://enterno.io/en/monitors"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add monitor</a>
+  </div>
+  <button type="button" class="d-search" data-cmd-open><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>Search the site</button>
+  <div class="member"><div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-cab"><span class="d-sec__t">Dashboard</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab" hidden><a class="d-row" href="https://enterno.io/en/dashboard"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>Open dashboard</a><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-0"><span class="d-sec__t">Monitoring</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-0" hidden><ul><li><a href="https://enterno.io/en/monitors"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Monitors</b></span></a></li><li><a href="https://enterno.io/en/incidents"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Incidents</b></span></a></li><li><a href="https://enterno.io/en/heartbeat"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron jobs</b></span></a></li><li><a href="https://enterno.io/en/synthetics"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list-checks"></use></svg></span><span><b>Synthetic checks</b></span></a></li><li><a href="https://enterno.io/en/registry"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-calendar"></use></svg></span><span><b>Asset register</b></span></a></li><li><a href="https://enterno.io/en/performance"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-1"><span class="d-sec__t">Data</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-1" hidden><ul><li><a href="https://enterno.io/en/domains"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-globe"></use></svg></span><span><b>My domains</b></span></a></li><li><a href="https://enterno.io/en/history"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span><span><b>Check history</b></span></a></li><li><a href="https://enterno.io/en/ai-visibility/projects"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b></span></a></li><li><a href="https://enterno.io/en/seo-guard"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b></span></a></li><li><a href="https://enterno.io/en/radar"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b></span></a></li><li><a href="https://enterno.io/en/rum"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gauge"></use></svg></span><span><b>RUM<em class="tag">from “Navigator”</em></b></span></a></li><li><a href="https://enterno.io/en/sla-report"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>SLA reports</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-2"><span class="d-sec__t">Connections</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-2" hidden><ul><li><a href="https://enterno.io/en/status-settings"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status page</b></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"></use></svg></span><span><b>Integrations</b></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API keys</b></span></a></li><li><a href="https://enterno.io/en/monitor-logs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></span><span><b>Webhooks & logs</b></span></a></li><li><a href="monitoring-ips-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b></span></a></li></ul></div></div><div class="d-sec d-sec--sub"><button type="button" aria-expanded="false" aria-controls="d-cab-3"><span class="d-sec__t">Account</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-cab-3" hidden><ul><li><a href="https://enterno.io/en/settings"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></span><span><b>Profile & settings</b></span></a></li><li><a href="https://enterno.io/en/team"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-users"></use></svg></span><span><b>Team</b></span></a></li><li><a href="upgrade-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-credit-card"></use></svg></span><span><b>Plan & billing</b></span></a></li><li><a href="https://enterno.io/en/referral"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referrals</b></span></a></li><li><a href="https://enterno.io/en/sessions"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-key-round"></use></svg></span><span><b>Sessions</b></span></a></li></ul></div></div><div class="d-plan"><div class="plan-card plan-free"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Scout <span class="pill">free plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every 5 minutes</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>14 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>1 check region</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 10 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Alerts to Telegram and email</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>69 tools for free</li></ul><a class="btn btn--up btn--block" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><p class="plan-card__next">“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history. <a href="pricing-en.html">Compare plans</a></p></div><div class="plan-card plan-paid"><p class="plan-card__name"><span class="sr-only">Your plan: </span>Navigator <span class="pill pill--paid">paid plan</span></p><div class="plan-use"><span>Monitors</span><b data-st-used>3 of 10</b><span class="bar" role="img" aria-label="Monitors: 3 of 10"><span class="bar__fill" data-w="30"></span></span><small class="plan-use__left high-only" data-st-left></small></div><p class="sr-only">Included</p><ul class="incl"><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Checks every minute</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>90 days of history</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>12 check regions</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Batch check up to 50 addresses</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>RUM: visitor Web Vitals</li><li><svg class="ico ico--sm" aria-hidden="true"><use href="#i-check"></use></svg>Team of up to 5, weekly reports</li></ul><div class="pay"><span>Next payment</span><b>$19, January 15, 2027</b><small>Renews automatically, card •• 4242</small></div><div class="plan-card__act"><a class="btn btn--up high-only" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-zap"></use></svg>Upgrade plan</a><a class="btn btn--soft" href="upgrade-en.html"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-credit-card"></use></svg>Plan & billing</a></div></div></div></div></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-product"><span class="d-sec__t">Product</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-product" hidden><p class="d-sub">Watch your site</p><ul><li><a href="monitoring-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><b>Website monitoring</b><small>HTTP, SSL, ping and DNS 24/7, alerts in seconds</small></span></a></li><li><a href="https://enterno.io/en/heartbeat"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-heart-pulse"></use></svg></span><span><b>Cron job monitoring</b><small>Get told when a job does not run on time</small></span></a></li><li><a href="https://enterno.io/en/pricing#status-pages"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-monitor-check"></use></svg></span><span><b>Status pages</b><small>A public uptime page for your customers</small></span></a></li><li><a href="https://enterno.io/en/performance"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-trending-up"></use></svg></span><span><b>Performance</b><small>Response time graphs for your monitors</small></span></a></li></ul><p class="d-sub">Grow in search</p><ul><li><a href="https://enterno.io/en/ai-visibility"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg></span><span><b>AI visibility</b><small>Do ChatGPT, Perplexity and YandexGPT recommend you</small></span></a></li><li><a href="https://enterno.io/en/seo-guard"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></span><span><b>SEO release check</b><small>Know when a release breaks pages that earn traffic</small></span></a></li><li><a href="https://enterno.io/en/radar"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-radar"></use></svg></span><span><b>Competitor radar</b><small>Competitor pricing and landing changes the same day</small></span></a></li><li><a href="https://enterno.io/en/verified"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield-check"></use></svg></span><span><b>Verified by Enterno</b><small>Domains passing every required check</small></span></a></li></ul><p class="d-sub">For developers</p><ul><li><a href="https://enterno.io/en/api-docs"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-braces"></use></svg></span><span><b>API</b><small>Every check and monitor over REST</small></span></a></li><li><a href="https://enterno.io/en/mcp-server"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-cpu"></use></svg></span><span><b>MCP server</b><small>Run checks from your AI assistant</small></span></a></li><li><a href="integrations-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg></span><span><b>Integrations & alerts</b><small>Telegram, Slack, Discord, email, webhooks</small></span></a></li><li><a href="https://enterno.io/en/batch"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>Batch check</b><small>Up to 20 sites at once, CSV and JSON export</small></span></a></li><li><a href="monitoring-ips-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg></span><span><b>Monitoring IP addresses</b><small>For your firewall allowlist</small></span></a></li></ul></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-tools"><span class="d-sec__t">Tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-tools" hidden><div id="d-tools-list"></div><a class="d-row" href="https://enterno.io/en/tools"><svg class="ico" aria-hidden="true"><use href="#i-layout-dashboard"></use></svg>All tools: <span data-tools-total></span></a></div></div>
+  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-res"><span class="d-sec__t">Resources</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"></use></svg></button><div id="d-res" hidden><p class="d-sub">Learn</p><ul><li><a href="articles-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-book-open"></use></svg></span><span><b>Articles</b><small>Deep dives and practical tips</small></span></a></li><li><a href="how-to-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-compass"></use></svg></span><span><b>How-to guides</b><small>Step-by-step instructions</small></span></a></li><li><a href="glossary-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-text"></use></svg></span><span><b>Glossary</b><small>Terms in plain words</small></span></a></li><li><a href="https://enterno.io/en/research"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-bar-chart-2"></use></svg></span><span><b>Research</b><small>Data from thousands of sites</small></span></a></li></ul><p class="d-sub">References</p><ul><li><a href="headers-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-file-code"></use></svg></span><span><b>HTTP headers</b><small>What every header means</small></span></a></li><li><a href="status-codes-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg></span><span><b>HTTP status codes</b><small>Every server response code</small></span></a></li><li><a href="ssl-errors-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-shield-x"></use></svg></span><span><b>SSL errors</b><small>Causes and fixes</small></span></a></li><li><a href="ports-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-signal"></use></svg></span><span><b>TCP/UDP ports</b><small>Which service runs on which port</small></span></a></li></ul><p class="d-sub">Help & news</p><ul><li><a href="help-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-circle-help"></use></svg></span><span><b>Help center</b><small>Answers to common questions</small></span></a></li><li><a href="changelog-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-history"></use></svg></span><span><b>What’s new</b><small>Release history</small></span></a></li><li><a href="outages-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-alert-triangle"></use></svg></span><span><b>Outages</b><small>What is down on the internet right now</small></span></a></li><li><a href="https://enterno.io/en/compare"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-scale"></use></svg></span><span><b>Comparisons</b><small>enterno.io vs other services</small></span></a></li></ul><p class="d-sub">Company</p><ul><li><a href="about-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-building-2"></use></svg></span><span><b>About Enterno.io</b><small>Who we are and what we do</small></span></a></li><li><a href="https://enterno.io/en/partners"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-rocket"></use></svg></span><span><b>Partner program</b><small>30% of client payments</small></span></a></li><li><a href="https://enterno.io/en/referral"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-gift"></use></svg></span><span><b>Referral program</b><small>+30 days of Pro for every friend</small></span></a></li><li><a href="contact-en.html"><span class="tile tile--sm"><svg class="ico" aria-hidden="true"><use href="#i-mail"></use></svg></span><span><b>Contact</b><small>Write to us</small></span></a></li></ul></div></div>
+  <a class="d-link" href="pricing-en.html">Pricing</a>
+  <div class="d-out member"><a class="btn btn--out btn--block" href="https://enterno.io/en/logout"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-log-out"></use></svg>Sign out</a></div>
+  <div class="d-lang"><span>Language</span><div class="lang" role="group" aria-label="Site language"><a href="cheatsheets.html" hreflang="ru" lang="ru" aria-current="false">RU</a><a href="cheatsheets-en.html" hreflang="en" lang="en" aria-current="true">EN</a></div></div>
+</div>
+
+<div class="cmd" id="cmd" hidden role="dialog" aria-modal="true" aria-label="Search the site">
+  <div class="cmd__box">
+    <div class="cmd__top"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><input id="cmd-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Tool, page or website address" aria-label="Search the site"><kbd>Esc</kbd></div>
+    <div class="cmd__list" id="cmd-list" role="listbox" aria-label="Search the site"></div>
+    <div class="cmd__foot"><span><kbd>↑</kbd><kbd>↓</kbd> select</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+
+<svg width="0" height="0" class="sprite-x" aria-hidden="true"><defs><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol></defs></svg>
+<main id="main" class="hm tx p10 p11 p10-cheatsheets" tabindex="-1"><div class="cpt" role="note"><details><summary><span>Page concept, data as of Dec 29, 2026</span><b>What is this</b><svg class="ico ico--sm chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><p>This is how the page will look on enterno.io. Names and figures were taken from the site on December 29, 2026 and do not update.</p></details></div><section class="hero p10h" aria-labelledby="h1"><div class="hero__txt"><nav class="p10cr" aria-label="Breadcrumbs"><a href="en.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Cheat sheets</span></nav><h1 id="h1">curl, nginx and .htaccess cheat sheets</h1><p class="lead">121 ready commands. Put in your domain, copy and paste.</p><form class="p14f of-f" data-ff hidden role="search"><label class="chk__l" for="of-q">Find a command</label><div class="chk__row"><div class="chk__f"><svg class="ico chk__ic" aria-hidden="true"><use href="#i-search"></use></svg><input class="chk__in" id="of-q" name="q" type="search" maxlength="100" autocomplete="off" placeholder="For example, redirect or gzip"></div></div></form></div><aside class="frame res o-first" aria-labelledby="cs-h"><div class="frame__bar"><h2 class="pkr__t" id="cs-h">Used most often</h2></div><p>See response headers</p><code>curl -I https://example.com</code><p>Get only the status code</p><code>curl -sS -o /dev/null -w &quot;%{http_code}&quot; https://example.com</code><p>Test the config and reload</p><code>nginx -t &amp;&amp; nginx -s reload</code></aside></section><section class="sec" id="list" aria-labelledby="list-h"><div class="sec__head"><h2 id="list-h">All commands</h2></div><div class="p14gs of-g" data-fg hidden role="group" aria-label="Section"><button type="button" class="seg__b p14g" data-k="" aria-pressed="true">All <small>121</small></button><button type="button" class="seg__b p14g" data-k="curl" aria-pressed="false">curl <small>48</small></button><button type="button" class="seg__b p14g" data-k="nginx" aria-pressed="false">nginx <small>39</small></button><button type="button" class="seg__b p14g" data-k="htaccess" aria-pressed="false">.htaccess <small>34</small></button></div><form class="o-host" id="ch" hidden><label for="ch-h">Use your own domain</label><input class="pk__in" id="ch-h" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" aria-describedby="ch-e"><p class="chk__hint" id="ch-e" role="status">We will replace example.com in every command.</p></form><p class="p14n" id="of-n" role="status"></p><p class="o-warn"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-alert-triangle"></use></svg><span>Back up the file before you edit nginx or .htaccess. The -k flag in curl turns off certificate checks: use it for debugging only. HSTS with preload is hard to undo: start with a short max-age. Let’s Encrypt no longer runs OCSP, so its certificates do not need ssl_stapling.</span></p><div data-fl id="cs"><div class="of-gr" data-gr="curl"><h3 id="curl-basic">curl: basic Requests</h3><ul class="o-sn"><li data-g="curl" data-q="curl basic requests simple get request fetch a url with default get method curl https://example.com"><h4>Simple GET request</h4><p>Fetch a URL with default GET method</p><div class="cb"><pre class="p10pre" id="s1" tabindex="0"><code>curl https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s1" aria-label="Copy: Simple GET request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests get with verbose output show request/response headers and connection details curl -v https://example.com"><h4>GET with verbose output</h4><p>Show request/response headers and connection details</p><div class="cb"><pre class="p10pre" id="s2" tabindex="0"><code>curl -v https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s2" aria-label="Copy: GET with verbose output"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests follow redirects automatically follow http redirects (301, 302, etc.) curl -l https://example.com"><h4>Follow redirects</h4><p>Automatically follow HTTP redirects (301, 302, etc.)</p><div class="cb"><pre class="p10pre" id="s3" tabindex="0"><code>curl -L https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s3" aria-label="Copy: Follow redirects"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests head request fetch only http headers, no body curl -i https://example.com"><h4>HEAD request</h4><p>Fetch only HTTP headers, no body</p><div class="cb"><pre class="p10pre" id="s4" tabindex="0"><code>curl -I https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s4" aria-label="Copy: HEAD request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests include response headers show response headers before the body curl -i https://example.com"><h4>Include response headers</h4><p>Show response headers before the body</p><div class="cb"><pre class="p10pre" id="s5" tabindex="0"><code>curl -i https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s5" aria-label="Copy: Include response headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests silent mode suppress progress bar and errors curl -s https://example.com"><h4>Silent mode</h4><p>Suppress progress bar and errors</p><div class="cb"><pre class="p10pre" id="s6" tabindex="0"><code>curl -s https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s6" aria-label="Copy: Silent mode"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests silent with error reporting suppress progress but show errors curl -ss https://example.com"><h4>Silent with error reporting</h4><p>Suppress progress but show errors</p><div class="cb"><pre class="p10pre" id="s7" tabindex="0"><code>curl -sS https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s7" aria-label="Copy: Silent with error reporting"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl basic requests show only http status code return just the http status code curl -s -o /dev/null -w &quot;%{http_code}&quot; https://example.com"><h4>Show only HTTP status code</h4><p>Return just the HTTP status code</p><div class="cb"><pre class="p10pre" id="s8" tabindex="0"><code>curl -s -o /dev/null -w &quot;%{http_code}&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s8" aria-label="Copy: Show only HTTP status code"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-headers">curl: headers &amp; Auth</h3><ul class="o-sn"><li data-g="curl" data-q="curl headers &amp; auth custom header send a custom http header curl -h &quot;x-custom-header: value&quot; https://example.com"><h4>Custom header</h4><p>Send a custom HTTP header</p><div class="cb"><pre class="p10pre" id="s9" tabindex="0"><code>curl -H &quot;X-Custom-Header: value&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s9" aria-label="Copy: Custom header"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth multiple headers send multiple custom headers curl -h &quot;accept: application/json&quot; \
+  -h &quot;authorization: bearer token&quot; \
+  https://api.example.com"><h4>Multiple headers</h4><p>Send multiple custom headers</p><div class="cb"><pre class="p10pre" id="s10" tabindex="0"><code>curl -H &quot;Accept: application/json&quot; \
+  -H &quot;Authorization: Bearer TOKEN&quot; \
+  https://api.example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s10" aria-label="Copy: Multiple headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth basic authentication send username:password for http basic auth curl -u username:password https://api.example.com"><h4>Basic authentication</h4><p>Send username:password for HTTP Basic Auth</p><div class="cb"><pre class="p10pre" id="s11" tabindex="0"><code>curl -u username:password https://api.example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s11" aria-label="Copy: Basic authentication"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth bearer token authenticate with a bearer token curl -h &quot;authorization: bearer your_token&quot; \
+  https://api.example.com"><h4>Bearer token</h4><p>Authenticate with a Bearer token</p><div class="cb"><pre class="p10pre" id="s12" tabindex="0"><code>curl -H &quot;Authorization: Bearer YOUR_TOKEN&quot; \
+  https://api.example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s12" aria-label="Copy: Bearer token"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth custom user-agent set a custom user-agent string curl -a &quot;myapp/1.0&quot; https://example.com"><h4>Custom User-Agent</h4><p>Set a custom User-Agent string</p><div class="cb"><pre class="p10pre" id="s13" tabindex="0"><code>curl -A &quot;MyApp/1.0&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s13" aria-label="Copy: Custom User-Agent"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth send cookies send cookies with the request curl -b &quot;session=abc123; lang=en&quot; https://example.com"><h4>Send cookies</h4><p>Send cookies with the request</p><div class="cb"><pre class="p10pre" id="s14" tabindex="0"><code>curl -b &quot;session=abc123; lang=en&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s14" aria-label="Copy: Send cookies"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth save and send cookies save cookies to file, then send them # save cookies
+curl -c cookies.txt https://example.com
+
+# send cookies
+curl -b cookies.txt https://example.com/dashboard"><h4>Save and send cookies</h4><p>Save cookies to file, then send them</p><div class="cb"><pre class="p10pre" id="s15" tabindex="0"><code># Save cookies
+curl -c cookies.txt https://example.com
+
+# Send cookies
+curl -b cookies.txt https://example.com/dashboard</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s15" aria-label="Copy: Save and send cookies"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl headers &amp; auth referer header set the referer header curl -e &quot;https://google.com&quot; https://example.com"><h4>Referer header</h4><p>Set the Referer header</p><div class="cb"><pre class="p10pre" id="s16" tabindex="0"><code>curl -e &quot;https://google.com&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s16" aria-label="Copy: Referer header"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-data">curl: pOST/PUT Data</h3><ul class="o-sn"><li data-g="curl" data-q="curl post/put data post json data send json payload with post curl -x post \
+  -h &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;john&quot;,&quot;email&quot;:&quot;john@example.com&quot;}&#x27; \
+  https://api.example.com/users"><h4>POST JSON data</h4><p>Send JSON payload with POST</p><div class="cb"><pre class="p10pre" id="s17" tabindex="0"><code>curl -X POST \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;John&quot;,&quot;email&quot;:&quot;john@example.com&quot;}&#x27; \
+  https://api.example.com/users</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s17" aria-label="Copy: POST JSON data"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data post form data send url-encoded form data curl -x post \
+  -d &quot;username=admin&amp;password=secret&quot; \
+  https://example.com/login"><h4>POST form data</h4><p>Send URL-encoded form data</p><div class="cb"><pre class="p10pre" id="s18" tabindex="0"><code>curl -X POST \
+  -d &quot;username=admin&amp;password=secret&quot; \
+  https://example.com/login</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s18" aria-label="Copy: POST form data"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data post from file send file contents as request body curl -x post \
+  -h &quot;content-type: application/json&quot; \
+  -d @data.json \
+  https://api.example.com/import"><h4>POST from file</h4><p>Send file contents as request body</p><div class="cb"><pre class="p10pre" id="s19" tabindex="0"><code>curl -X POST \
+  -H &quot;Content-Type: application/json&quot; \
+  -d @data.json \
+  https://api.example.com/import</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s19" aria-label="Copy: POST from file"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data multipart file upload upload a file using multipart/form-data curl -x post \
+  -f &quot;file=@photo.jpg&quot; \
+  -f &quot;description=my photo&quot; \
+  https://api.example.com/upload"><h4>Multipart file upload</h4><p>Upload a file using multipart/form-data</p><div class="cb"><pre class="p10pre" id="s20" tabindex="0"><code>curl -X POST \
+  -F &quot;file=@photo.jpg&quot; \
+  -F &quot;description=My photo&quot; \
+  https://api.example.com/upload</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s20" aria-label="Copy: Multipart file upload"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data put request update a resource with put curl -x put \
+  -h &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;jane&quot;}&#x27; \
+  https://api.example.com/users/1"><h4>PUT request</h4><p>Update a resource with PUT</p><div class="cb"><pre class="p10pre" id="s21" tabindex="0"><code>curl -X PUT \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;name&quot;:&quot;Jane&quot;}&#x27; \
+  https://api.example.com/users/1</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s21" aria-label="Copy: PUT request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data patch request partially update a resource curl -x patch \
+  -h &quot;content-type: application/json&quot; \
+  -d &#x27;{&quot;status&quot;:&quot;active&quot;}&#x27; \
+  https://api.example.com/users/1"><h4>PATCH request</h4><p>Partially update a resource</p><div class="cb"><pre class="p10pre" id="s22" tabindex="0"><code>curl -X PATCH \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;status&quot;:&quot;active&quot;}&#x27; \
+  https://api.example.com/users/1</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s22" aria-label="Copy: PATCH request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl post/put data delete request delete a resource curl -x delete https://api.example.com/users/1"><h4>DELETE request</h4><p>Delete a resource</p><div class="cb"><pre class="p10pre" id="s23" tabindex="0"><code>curl -X DELETE https://api.example.com/users/1</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s23" aria-label="Copy: DELETE request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-ssl">curl: SSL &amp; Certs</h3><ul class="o-sn"><li data-g="curl" data-q="curl ssl &amp; certs skip ssl verification ignore ssl certificate errors (insecure) curl -k https://self-signed.example.com"><h4>Skip SSL verification</h4><p>Ignore SSL certificate errors (insecure)</p><div class="cb"><pre class="p10pre" id="s24" tabindex="0"><code>curl -k https://self-signed.example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s24" aria-label="Copy: Skip SSL verification"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl ssl &amp; certs custom ca certificate use a specific ca certificate bundle curl --cacert /path/to/ca-bundle.crt https://example.com"><h4>Custom CA certificate</h4><p>Use a specific CA certificate bundle</p><div class="cb"><pre class="p10pre" id="s25" tabindex="0"><code>curl --cacert /path/to/ca-bundle.crt https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s25" aria-label="Copy: Custom CA certificate"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl ssl &amp; certs client certificate auth authenticate with a client certificate curl --cert client.pem --key client-key.pem \
+  https://example.com"><h4>Client certificate auth</h4><p>Authenticate with a client certificate</p><div class="cb"><pre class="p10pre" id="s26" tabindex="0"><code>curl --cert client.pem --key client-key.pem \
+  https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s26" aria-label="Copy: Client certificate auth"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl ssl &amp; certs show ssl certificate info display server ssl certificate details curl -vi --stderr - https://example.com \
+  | grep -a6 &quot;server certificate&quot;"><h4>Show SSL certificate info</h4><p>Display server SSL certificate details</p><div class="cb"><pre class="p10pre" id="s27" tabindex="0"><code>curl -vI --stderr - https://example.com \
+  | grep -A6 &quot;Server certificate&quot;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s27" aria-label="Copy: Show SSL certificate info"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl ssl &amp; certs force tls version force a specific tls version # tls 1.2
+curl --tlsv1.2 https://example.com
+
+# tls 1.3
+curl --tlsv1.3 https://example.com"><h4>Force TLS version</h4><p>Force a specific TLS version</p><div class="cb"><pre class="p10pre" id="s28" tabindex="0"><code># TLS 1.2
+curl --tlsv1.2 https://example.com
+
+# TLS 1.3
+curl --tlsv1.3 https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s28" aria-label="Copy: Force TLS version"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-debug">curl: debugging</h3><ul class="o-sn"><li data-g="curl" data-q="curl debugging show timing info display connection timing breakdown curl -s -o /dev/null -w &quot;\
+  dns:     %{time_namelookup}s\
+  connect: %{time_connect}s\
+  tls:     %{time_appconnect}s\
+  total:   %{time_total}s\
+&quot; https://example.com"><h4>Show timing info</h4><p>Display connection timing breakdown</p><div class="cb"><pre class="p10pre" id="s29" tabindex="0"><code>curl -s -o /dev/null -w &quot;\
+  DNS:     %{time_namelookup}s\
+  Connect: %{time_connect}s\
+  TLS:     %{time_appconnect}s\
+  Total:   %{time_total}s\
+&quot; https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s29" aria-label="Copy: Show timing info"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl debugging trace full request/response write full trace to a file curl --trace trace.log https://example.com"><h4>Trace full request/response</h4><p>Write full trace to a file</p><div class="cb"><pre class="p10pre" id="s30" tabindex="0"><code>curl --trace trace.log https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s30" aria-label="Copy: Trace full request/response"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl debugging trace in ascii trace in human-readable ascii curl --trace-ascii - https://example.com"><h4>Trace in ASCII</h4><p>Trace in human-readable ASCII</p><div class="cb"><pre class="p10pre" id="s31" tabindex="0"><code>curl --trace-ascii - https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s31" aria-label="Copy: Trace in ASCII"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl debugging show redirect chain follow redirects and show each hop curl -l -v -s -o /dev/null https://example.com 2&gt;&amp;1 \
+  | grep &quot;&lt; http\|&lt; location&quot;"><h4>Show redirect chain</h4><p>Follow redirects and show each hop</p><div class="cb"><pre class="p10pre" id="s32" tabindex="0"><code>curl -L -v -s -o /dev/null https://example.com 2&gt;&amp;1 \
+  | grep &quot;&lt; HTTP\|&lt; Location&quot;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s32" aria-label="Copy: Show redirect chain"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl debugging show response size display downloaded content size curl -s -o /dev/null \
+  -w &quot;size: %{size_download} bytes\n&quot; \
+  https://example.com"><h4>Show response size</h4><p>Display downloaded content size</p><div class="cb"><pre class="p10pre" id="s33" tabindex="0"><code>curl -s -o /dev/null \
+  -w &quot;Size: %{size_download} bytes\n&quot; \
+  https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s33" aria-label="Copy: Show response size"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl debugging dns resolution override resolve hostname to a specific ip curl --resolve example.com:443:93.184.216.34 \
+  https://example.com"><h4>DNS resolution override</h4><p>Resolve hostname to a specific IP</p><div class="cb"><pre class="p10pre" id="s34" tabindex="0"><code>curl --resolve example.com:443:93.184.216.34 \
+  https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s34" aria-label="Copy: DNS resolution override"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-download">curl: download</h3><ul class="o-sn"><li data-g="curl" data-q="curl download save to file download and save to a specific file curl -o output.html https://example.com"><h4>Save to file</h4><p>Download and save to a specific file</p><div class="cb"><pre class="p10pre" id="s35" tabindex="0"><code>curl -o output.html https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s35" aria-label="Copy: Save to file"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl download save with remote filename save using the server-provided filename curl -o https://example.com/file.tar.gz"><h4>Save with remote filename</h4><p>Save using the server-provided filename</p><div class="cb"><pre class="p10pre" id="s36" tabindex="0"><code>curl -O https://example.com/file.tar.gz</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s36" aria-label="Copy: Save with remote filename"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl download resume download resume a previously interrupted download curl -c - -o https://example.com/largefile.zip"><h4>Resume download</h4><p>Resume a previously interrupted download</p><div class="cb"><pre class="p10pre" id="s37" tabindex="0"><code>curl -C - -O https://example.com/largefile.zip</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s37" aria-label="Copy: Resume download"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl download download with progress bar show a progress bar during download curl -# -o https://example.com/largefile.zip"><h4>Download with progress bar</h4><p>Show a progress bar during download</p><div class="cb"><pre class="p10pre" id="s38" tabindex="0"><code>curl -# -O https://example.com/largefile.zip</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s38" aria-label="Copy: Download with progress bar"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl download limit download speed limit bandwidth to 1mb/s curl --limit-rate 1m -o https://example.com/largefile.zip"><h4>Limit download speed</h4><p>Limit bandwidth to 1MB/s</p><div class="cb"><pre class="p10pre" id="s39" tabindex="0"><code>curl --limit-rate 1M -O https://example.com/largefile.zip</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s39" aria-label="Copy: Limit download speed"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl download download multiple files download several files at once curl -o https://example.com/file1.txt \
+  -o https://example.com/file2.txt \
+  -o https://example.com/file3.txt"><h4>Download multiple files</h4><p>Download several files at once</p><div class="cb"><pre class="p10pre" id="s40" tabindex="0"><code>curl -O https://example.com/file1.txt \
+  -O https://example.com/file2.txt \
+  -O https://example.com/file3.txt</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s40" aria-label="Copy: Download multiple files"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="curl"><h3 id="curl-advanced">curl: advanced</h3><ul class="o-sn"><li data-g="curl" data-q="curl advanced set connection timeout set max time for connection and total request curl --connect-timeout 5 --max-time 30 \
+  https://example.com"><h4>Set connection timeout</h4><p>Set max time for connection and total request</p><div class="cb"><pre class="p10pre" id="s41" tabindex="0"><code>curl --connect-timeout 5 --max-time 30 \
+  https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s41" aria-label="Copy: Set connection timeout"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced retry on failure retry request on transient errors curl --retry 3 --retry-delay 2 https://example.com"><h4>Retry on failure</h4><p>Retry request on transient errors</p><div class="cb"><pre class="p10pre" id="s42" tabindex="0"><code>curl --retry 3 --retry-delay 2 https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s42" aria-label="Copy: Retry on failure"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced use specific http version force http/1.1 or http/2 # http/1.1
+curl --http1.1 https://example.com
+
+# http/2
+curl --http2 https://example.com"><h4>Use specific HTTP version</h4><p>Force HTTP/1.1 or HTTP/2</p><div class="cb"><pre class="p10pre" id="s43" tabindex="0"><code># HTTP/1.1
+curl --http1.1 https://example.com
+
+# HTTP/2
+curl --http2 https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s43" aria-label="Copy: Use specific HTTP version"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced proxy request route request through a proxy # http proxy
+curl -x http://proxy:8080 https://example.com
+
+# socks5 proxy
+curl -x socks5://proxy:1080 https://example.com"><h4>Proxy request</h4><p>Route request through a proxy</p><div class="cb"><pre class="p10pre" id="s44" tabindex="0"><code># HTTP proxy
+curl -x http://proxy:8080 https://example.com
+
+# SOCKS5 proxy
+curl -x socks5://proxy:1080 https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s44" aria-label="Copy: Proxy request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced compressed response request compressed response and auto-decompress curl --compressed https://example.com"><h4>Compressed response</h4><p>Request compressed response and auto-decompress</p><div class="cb"><pre class="p10pre" id="s45" tabindex="0"><code>curl --compressed https://example.com</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s45" aria-label="Copy: Compressed response"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced parallel requests (xargs) run multiple curl requests in parallel cat urls.txt | xargs -p 5 -i {} \
+  curl -s -o /dev/null -w &quot;%{url}: %{http_code}\n&quot; {}"><h4>Parallel requests (xargs)</h4><p>Run multiple curl requests in parallel</p><div class="cb"><pre class="p10pre" id="s46" tabindex="0"><code>cat urls.txt | xargs -P 5 -I {} \
+  curl -s -o /dev/null -w &quot;%{url}: %{http_code}\n&quot; {}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s46" aria-label="Copy: Parallel requests (xargs)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced url-encode data automatically url-encode post data curl --data-urlencode &quot;query=hello world&amp;lang=en&quot; \
+  https://example.com/search"><h4>URL-encode data</h4><p>Automatically URL-encode POST data</p><div class="cb"><pre class="p10pre" id="s47" tabindex="0"><code>curl --data-urlencode &quot;query=hello world&amp;lang=en&quot; \
+  https://example.com/search</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s47" aria-label="Copy: URL-encode data"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="curl" data-q="curl advanced conditional request only download if modified since date curl -z &quot;2024-01-01&quot; https://example.com/data.json"><h4>Conditional request</h4><p>Only download if modified since date</p><div class="cb"><pre class="p10pre" id="s48" tabindex="0"><code>curl -z &quot;2024-01-01&quot; https://example.com/data.json</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s48" aria-label="Copy: Conditional request"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-server">nginx: server Blocks</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx server blocks basic server block minimal server block for a domain server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com;
+    root /var/www/example.com;
+    index index.html;
+}"><h4>Basic server block</h4><p>Minimal server block for a domain</p><div class="cb"><pre class="p10pre" id="s49" tabindex="0"><code>server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com;
+    root /var/www/example.com;
+    index index.html;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s49" aria-label="Copy: Basic server block"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx server blocks https server block server block with ssl/tls and http/2 server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name example.com;
+    root /var/www/example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+}"><h4>HTTPS server block</h4><p>Server block with SSL/TLS and HTTP/2</p><div class="cb"><pre class="p10pre" id="s50" tabindex="0"><code>server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name example.com;
+    root /var/www/example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s50" aria-label="Copy: HTTPS server block"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx server blocks http to https redirect redirect all http traffic to https server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+    return 301 https://example.com$request_uri;
+}"><h4>HTTP to HTTPS redirect</h4><p>Redirect all HTTP traffic to HTTPS</p><div class="cb"><pre class="p10pre" id="s51" tabindex="0"><code>server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+    return 301 https://example.com$request_uri;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s51" aria-label="Copy: HTTP to HTTPS redirect"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx server blocks www to non-www redirect redirect www to apex domain server {
+    listen 443 ssl;
+    server_name www.example.com;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    return 301 https://example.com$request_uri;
+}"><h4>www to non-www redirect</h4><p>Redirect www to apex domain</p><div class="cb"><pre class="p10pre" id="s52" tabindex="0"><code>server {
+    listen 443 ssl;
+    server_name www.example.com;
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    return 301 https://example.com$request_uri;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s52" aria-label="Copy: www to non-www redirect"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx server blocks default catch-all server return 444 for unmatched server names server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}"><h4>Default catch-all server</h4><p>Return 444 for unmatched server names</p><div class="cb"><pre class="p10pre" id="s53" tabindex="0"><code>server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s53" aria-label="Copy: Default catch-all server"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-location">nginx: Location</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx location exact match match exact uri path location = /favicon.ico {
+    access_log off;
+    log_not_found off;
+    expires 30d;
+}"><h4>Exact match</h4><p>Match exact URI path</p><div class="cb"><pre class="p10pre" id="s54" tabindex="0"><code>location = /favicon.ico {
+    access_log off;
+    log_not_found off;
+    expires 30d;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s54" aria-label="Copy: Exact match"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx location prefix match match uri prefix location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+}"><h4>Prefix match</h4><p>Match URI prefix</p><div class="cb"><pre class="p10pre" id="s55" tabindex="0"><code>location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s55" aria-label="Copy: Prefix match"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx location regex match for php match .php files by regex location ~ \.php$ {
+    fastcgi_pass unix:/run/php/php-fpm.sock;
+    fastcgi_param script_filename $document_root$fastcgi_script_name;
+    include fastcgi_params;
+}"><h4>Regex match for PHP</h4><p>Match .php files by regex</p><div class="cb"><pre class="p10pre" id="s56" tabindex="0"><code>location ~ \.php$ {
+    fastcgi_pass unix:/run/php/php-fpm.sock;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    include fastcgi_params;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s56" aria-label="Copy: Regex match for PHP"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx location static file match (case-insensitive) cache-friendly match for static assets location ~* \.(jpg|jpeg|png|gif|ico|svg|webp)$ {
+    expires 30d;
+    add_header cache-control &quot;public, immutable&quot;;
+    access_log off;
+}"><h4>Static file match (case-insensitive)</h4><p>Cache-friendly match for static assets</p><div class="cb"><pre class="p10pre" id="s57" tabindex="0"><code>location ~* \.(jpg|jpeg|png|gif|ico|svg|webp)$ {
+    expires 30d;
+    add_header Cache-Control &quot;public, immutable&quot;;
+    access_log off;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s57" aria-label="Copy: Static file match (case-insensitive)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx location try files fallback try file, then directory, then fallback location / {
+    try_files $uri $uri/ /index.html;
+}"><h4>Try files fallback</h4><p>Try file, then directory, then fallback</p><div class="cb"><pre class="p10pre" id="s58" tabindex="0"><code>location / {
+    try_files $uri $uri/ /index.html;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s58" aria-label="Copy: Try files fallback"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx location deny hidden files block access to dotfiles location ~ /\. {
+    deny all;
+    access_log off;
+    log_not_found off;
+}"><h4>Deny hidden files</h4><p>Block access to dotfiles</p><div class="cb"><pre class="p10pre" id="s59" tabindex="0"><code>location ~ /\. {
+    deny all;
+    access_log off;
+    log_not_found off;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s59" aria-label="Copy: Deny hidden files"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-proxy">nginx: proxy</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx proxy basic reverse proxy proxy requests to a backend server location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header host $host;
+    proxy_set_header x-real-ip $remote_addr;
+    proxy_set_header x-forwarded-for $proxy_add_x_forwarded_for;
+    proxy_set_header x-forwarded-proto $scheme;
+}"><h4>Basic reverse proxy</h4><p>Proxy requests to a backend server</p><div class="cb"><pre class="p10pre" id="s60" tabindex="0"><code>location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s60" aria-label="Copy: Basic reverse proxy"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx proxy websocket proxy proxy websocket connections location /ws/ {
+    proxy_pass http://127.0.0.1:3001;
+    proxy_http_version 1.1;
+    proxy_set_header upgrade $http_upgrade;
+    proxy_set_header connection &quot;upgrade&quot;;
+    proxy_set_header host $host;
+    proxy_read_timeout 86400;
+}"><h4>WebSocket proxy</h4><p>Proxy WebSocket connections</p><div class="cb"><pre class="p10pre" id="s61" tabindex="0"><code>location /ws/ {
+    proxy_pass http://127.0.0.1:3001;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection &quot;upgrade&quot;;
+    proxy_set_header Host $host;
+    proxy_read_timeout 86400;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s61" aria-label="Copy: WebSocket proxy"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx proxy upstream load balancing distribute traffic across backends upstream backend {
+    least_conn;
+    server 127.0.0.1:3001;
+    server 127.0.0.1:3002;
+    server 127.0.0.1:3003;
+}
+
+server {
+    location / {
+        proxy_pass http://backend;
+    }
+}"><h4>Upstream load balancing</h4><p>Distribute traffic across backends</p><div class="cb"><pre class="p10pre" id="s62" tabindex="0"><code>upstream backend {
+    least_conn;
+    server 127.0.0.1:3001;
+    server 127.0.0.1:3002;
+    server 127.0.0.1:3003;
+}
+
+server {
+    location / {
+        proxy_pass http://backend;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s62" aria-label="Copy: Upstream load balancing"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx proxy proxy timeouts configure proxy timeout settings location / {
+    proxy_pass http://backend;
+    proxy_connect_timeout 10s;
+    proxy_send_timeout 30s;
+    proxy_read_timeout 60s;
+    send_timeout 30s;
+}"><h4>Proxy timeouts</h4><p>Configure proxy timeout settings</p><div class="cb"><pre class="p10pre" id="s63" tabindex="0"><code>location / {
+    proxy_pass http://backend;
+    proxy_connect_timeout 10s;
+    proxy_send_timeout 30s;
+    proxy_read_timeout 60s;
+    send_timeout 30s;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s63" aria-label="Copy: Proxy timeouts"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx proxy proxy buffering configure proxy response buffering location / {
+    proxy_pass http://backend;
+    proxy_buffering on;
+    proxy_buffer_size 16k;
+    proxy_buffers 8 16k;
+    proxy_busy_buffers_size 32k;
+}"><h4>Proxy buffering</h4><p>Configure proxy response buffering</p><div class="cb"><pre class="p10pre" id="s64" tabindex="0"><code>location / {
+    proxy_pass http://backend;
+    proxy_buffering on;
+    proxy_buffer_size 16k;
+    proxy_buffers 8 16k;
+    proxy_busy_buffers_size 32k;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s64" aria-label="Copy: Proxy buffering"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-ssl">nginx: SSL</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx ssl modern ssl configuration secure tls 1.2/1.3 configuration ssl_protocols tlsv1.2 tlsv1.3;
+ssl_ciphers ecdhe-ecdsa-aes128-gcm-sha256:ecdhe-rsa-aes128-gcm-sha256:ecdhe-ecdsa-aes256-gcm-sha384:ecdhe-rsa-aes256-gcm-sha384;
+ssl_prefer_server_ciphers off;
+ssl_session_timeout 1d;
+ssl_session_cache shared:ssl:10m;
+ssl_session_tickets off;"><h4>Modern SSL configuration</h4><p>Secure TLS 1.2/1.3 configuration</p><div class="cb"><pre class="p10pre" id="s65" tabindex="0"><code>ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+ssl_prefer_server_ciphers off;
+ssl_session_timeout 1d;
+ssl_session_cache shared:SSL:10m;
+ssl_session_tickets off;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s65" aria-label="Copy: Modern SSL configuration"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx ssl ocsp stapling enable ocsp stapling for faster ssl ssl_stapling on;
+ssl_stapling_verify on;
+ssl_trusted_certificate /etc/letsencrypt/live/example.com/chain.pem;
+resolver 1.1.1.1 8.8.8.8 valid=300s;
+resolver_timeout 5s;"><h4>OCSP stapling</h4><p>Enable OCSP stapling for faster SSL</p><div class="cb"><pre class="p10pre" id="s66" tabindex="0"><code>ssl_stapling on;
+ssl_stapling_verify on;
+ssl_trusted_certificate /etc/letsencrypt/live/example.com/chain.pem;
+resolver 1.1.1.1 8.8.8.8 valid=300s;
+resolver_timeout 5s;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s66" aria-label="Copy: OCSP stapling"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx ssl dh parameters use custom diffie-hellman parameters # generate: openssl dhparam -out /etc/nginx/dhparam.pem 2048
+ssl_dhparam /etc/nginx/dhparam.pem;"><h4>DH parameters</h4><p>Use custom Diffie-Hellman parameters</p><div class="cb"><pre class="p10pre" id="s67" tabindex="0"><code># Generate: openssl dhparam -out /etc/nginx/dhparam.pem 2048
+ssl_dhparam /etc/nginx/dhparam.pem;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s67" aria-label="Copy: DH parameters"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx ssl let&#x27;s encrypt acme challenge allow acme challenge for cert renewal location ^~ /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+    allow all;
+}"><h4>Let&#x27;s Encrypt ACME challenge</h4><p>Allow ACME challenge for cert renewal</p><div class="cb"><pre class="p10pre" id="s68" tabindex="0"><code>location ^~ /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+    allow all;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s68" aria-label="Copy: Let&#x27;s Encrypt ACME challenge"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-headers">nginx: headers</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx headers security headers add essential security headers add_header x-frame-options &quot;sameorigin&quot; always;
+add_header x-content-type-options &quot;nosniff&quot; always;
+add_header x-xss-protection &quot;1; mode=block&quot; always;
+add_header referrer-policy &quot;strict-origin-when-cross-origin&quot; always;
+add_header permissions-policy &quot;camera=(), microphone=(), geolocation=()&quot; always;"><h4>Security headers</h4><p>Add essential security headers</p><div class="cb"><pre class="p10pre" id="s69" tabindex="0"><code>add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+add_header X-Content-Type-Options &quot;nosniff&quot; always;
+add_header X-XSS-Protection &quot;1; mode=block&quot; always;
+add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+add_header Permissions-Policy &quot;camera=(), microphone=(), geolocation=()&quot; always;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s69" aria-label="Copy: Security headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx headers hsts header enable http strict transport security add_header strict-transport-security &quot;max-age=63072000; includesubdomains; preload&quot; always;"><h4>HSTS header</h4><p>Enable HTTP Strict Transport Security</p><div class="cb"><pre class="p10pre" id="s70" tabindex="0"><code>add_header Strict-Transport-Security &quot;max-age=63072000; includeSubDomains; preload&quot; always;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s70" aria-label="Copy: HSTS header"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx headers content security policy set a content security policy header add_header content-security-policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; font-src &#x27;self&#x27;;&quot; always;"><h4>Content Security Policy</h4><p>Set a Content Security Policy header</p><div class="cb"><pre class="p10pre" id="s71" tabindex="0"><code>add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; font-src &#x27;self&#x27;;&quot; always;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s71" aria-label="Copy: Content Security Policy"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx headers cors headers enable cross-origin resource sharing location /api/ {
+    add_header access-control-allow-origin &quot;*&quot;;
+    add_header access-control-allow-methods &quot;get, post, options&quot;;
+    add_header access-control-allow-headers &quot;content-type, authorization&quot;;
+
+    if ($request_method = options) {
+        return 204;
+    }
+}"><h4>CORS headers</h4><p>Enable Cross-Origin Resource Sharing</p><div class="cb"><pre class="p10pre" id="s72" tabindex="0"><code>location /api/ {
+    add_header Access-Control-Allow-Origin &quot;*&quot;;
+    add_header Access-Control-Allow-Methods &quot;GET, POST, OPTIONS&quot;;
+    add_header Access-Control-Allow-Headers &quot;Content-Type, Authorization&quot;;
+
+    if ($request_method = OPTIONS) {
+        return 204;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s72" aria-label="Copy: CORS headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx headers hide server version remove nginx version from headers server_tokens off;"><h4>Hide server version</h4><p>Remove nginx version from headers</p><div class="cb"><pre class="p10pre" id="s73" tabindex="0"><code>server_tokens off;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s73" aria-label="Copy: Hide server version"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-rewrites">nginx: rewrites</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx rewrites simple redirect permanent redirect to new url rewrite ^/old-page$ /new-page permanent;"><h4>Simple redirect</h4><p>Permanent redirect to new URL</p><div class="cb"><pre class="p10pre" id="s74" tabindex="0"><code>rewrite ^/old-page$ /new-page permanent;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s74" aria-label="Copy: Simple redirect"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx rewrites rewrite with regex capture redirect with captured path segments rewrite ^/blog/(\d+)/(.+)$ /articles/$1-$2 permanent;"><h4>Rewrite with regex capture</h4><p>Redirect with captured path segments</p><div class="cb"><pre class="p10pre" id="s75" tabindex="0"><code>rewrite ^/blog/(\d+)/(.+)$ /articles/$1-$2 permanent;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s75" aria-label="Copy: Rewrite with regex capture"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx rewrites remove trailing slash strip trailing slash from urls rewrite ^/(.*)/$ /$1 permanent;"><h4>Remove trailing slash</h4><p>Strip trailing slash from URLs</p><div class="cb"><pre class="p10pre" id="s76" tabindex="0"><code>rewrite ^/(.*)/$ /$1 permanent;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s76" aria-label="Copy: Remove trailing slash"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx rewrites clean urls (remove .html) serve pages without .html extension location / {
+    try_files $uri $uri.html $uri/ =404;
+}
+
+rewrite ^(/.+)\.html$ $1 permanent;"><h4>Clean URLs (remove .html)</h4><p>Serve pages without .html extension</p><div class="cb"><pre class="p10pre" id="s77" tabindex="0"><code>location / {
+    try_files $uri $uri.html $uri/ =404;
+}
+
+rewrite ^(/.+)\.html$ $1 permanent;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s77" aria-label="Copy: Clean URLs (remove .html)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-ratelimit">nginx: Rate Limiting</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx rate limiting basic rate limiting limit requests per ip address limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+
+server {
+    location /api/ {
+        limit_req zone=api burst=20 nodelay;
+        limit_req_status 429;
+    }
+}"><h4>Basic rate limiting</h4><p>Limit requests per IP address</p><div class="cb"><pre class="p10pre" id="s78" tabindex="0"><code>limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+
+server {
+    location /api/ {
+        limit_req zone=api burst=20 nodelay;
+        limit_req_status 429;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s78" aria-label="Copy: Basic rate limiting"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx rate limiting connection limit limit concurrent connections per ip limit_conn_zone $binary_remote_addr zone=addr:10m;
+
+server {
+    location /downloads/ {
+        limit_conn addr 5;
+        limit_rate 256k;
+    }
+}"><h4>Connection limit</h4><p>Limit concurrent connections per IP</p><div class="cb"><pre class="p10pre" id="s79" tabindex="0"><code>limit_conn_zone $binary_remote_addr zone=addr:10m;
+
+server {
+    location /downloads/ {
+        limit_conn addr 5;
+        limit_rate 256k;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s79" aria-label="Copy: Connection limit"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx rate limiting rate limit with whitelist skip rate limiting for trusted ips geo $limit {
+    default 1;
+    10.0.0.0/8 0;
+    192.168.0.0/16 0;
+}
+
+map $limit $limit_key {
+    0 &quot;&quot;;
+    1 $binary_remote_addr;
+}
+
+limit_req_zone $limit_key zone=api:10m rate=30r/s;"><h4>Rate limit with whitelist</h4><p>Skip rate limiting for trusted IPs</p><div class="cb"><pre class="p10pre" id="s80" tabindex="0"><code>geo $limit {
+    default 1;
+    10.0.0.0/8 0;
+    192.168.0.0/16 0;
+}
+
+map $limit $limit_key {
+    0 &quot;&quot;;
+    1 $binary_remote_addr;
+}
+
+limit_req_zone $limit_key zone=api:10m rate=30r/s;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s80" aria-label="Copy: Rate limit with whitelist"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-caching">nginx: caching</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx caching static file caching cache static assets with long expiry location ~* \.(jpg|jpeg|png|gif|ico|svg|webp|woff2|woff|ttf|css|js)$ {
+    expires 30d;
+    add_header cache-control &quot;public, immutable&quot;;
+    access_log off;
+}"><h4>Static file caching</h4><p>Cache static assets with long expiry</p><div class="cb"><pre class="p10pre" id="s81" tabindex="0"><code>location ~* \.(jpg|jpeg|png|gif|ico|svg|webp|woff2|woff|ttf|css|js)$ {
+    expires 30d;
+    add_header Cache-Control &quot;public, immutable&quot;;
+    access_log off;
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s81" aria-label="Copy: Static file caching"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx caching proxy cache cache responses from backend proxy_cache_path /var/cache/nginx levels=1:2
+    keys_zone=my_cache:10m max_size=1g inactive=60m;
+
+server {
+    location / {
+        proxy_cache my_cache;
+        proxy_cache_valid 200 60m;
+        proxy_cache_valid 404 1m;
+        proxy_cache_use_stale error timeout updating;
+        add_header x-cache-status $upstream_cache_status;
+        proxy_pass http://backend;
+    }
+}"><h4>Proxy cache</h4><p>Cache responses from backend</p><div class="cb"><pre class="p10pre" id="s82" tabindex="0"><code>proxy_cache_path /var/cache/nginx levels=1:2
+    keys_zone=my_cache:10m max_size=1g inactive=60m;
+
+server {
+    location / {
+        proxy_cache my_cache;
+        proxy_cache_valid 200 60m;
+        proxy_cache_valid 404 1m;
+        proxy_cache_use_stale error timeout updating;
+        add_header X-Cache-Status $upstream_cache_status;
+        proxy_pass http://backend;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s82" aria-label="Copy: Proxy cache"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx caching fastcgi cache cache php/fastcgi responses fastcgi_cache_path /var/cache/nginx/fcgi levels=1:2
+    keys_zone=fcgi:10m max_size=512m inactive=30m;
+
+server {
+    set $skip_cache 0;
+    if ($http_cookie ~* &quot;session&quot;) {
+        set $skip_cache 1;
+    }
+    location ~ \.php$ {
+        fastcgi_cache fcgi;
+        fastcgi_cache_valid 200 10m;
+        fastcgi_cache_bypass $skip_cache;
+        fastcgi_no_cache $skip_cache;
+        add_header x-fastcgi-cache $upstream_cache_status;
+    }
+}"><h4>FastCGI cache</h4><p>Cache PHP/FastCGI responses</p><div class="cb"><pre class="p10pre" id="s83" tabindex="0"><code>fastcgi_cache_path /var/cache/nginx/fcgi levels=1:2
+    keys_zone=fcgi:10m max_size=512m inactive=30m;
+
+server {
+    set $skip_cache 0;
+    if ($http_cookie ~* &quot;session&quot;) {
+        set $skip_cache 1;
+    }
+    location ~ \.php$ {
+        fastcgi_cache fcgi;
+        fastcgi_cache_valid 200 10m;
+        fastcgi_cache_bypass $skip_cache;
+        fastcgi_no_cache $skip_cache;
+        add_header X-FastCGI-Cache $upstream_cache_status;
+    }
+}</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s83" aria-label="Copy: FastCGI cache"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="nginx"><h3 id="nginx-logging">nginx: Logging</h3><ul class="o-sn"><li data-g="nginx" data-q="nginx logging custom log format define a custom access log format log_format detailed &#x27;$remote_addr - $remote_user [$time_local] &#x27;
+    &#x27;&quot;$request&quot; $status $body_bytes_sent &#x27;
+    &#x27;&quot;$http_referer&quot; &quot;$http_user_agent&quot; &#x27;
+    &#x27;$request_time $upstream_response_time&#x27;;"><h4>Custom log format</h4><p>Define a custom access log format</p><div class="cb"><pre class="p10pre" id="s84" tabindex="0"><code>log_format detailed &#x27;$remote_addr - $remote_user [$time_local] &#x27;
+    &#x27;&quot;$request&quot; $status $body_bytes_sent &#x27;
+    &#x27;&quot;$http_referer&quot; &quot;$http_user_agent&quot; &#x27;
+    &#x27;$request_time $upstream_response_time&#x27;;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s84" aria-label="Copy: Custom log format"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx logging json log format log in json for log aggregation tools log_format json escape=json &#x27;{&quot;time&quot;:&quot;$time_iso8601&quot;,&#x27;
+    &#x27;&quot;remote_addr&quot;:&quot;$remote_addr&quot;,&#x27;
+    &#x27;&quot;method&quot;:&quot;$request_method&quot;,&#x27;
+    &#x27;&quot;uri&quot;:&quot;$request_uri&quot;,&#x27;
+    &#x27;&quot;status&quot;:$status,&#x27;
+    &#x27;&quot;body_bytes&quot;:$body_bytes_sent,&#x27;
+    &#x27;&quot;request_time&quot;:$request_time,&#x27;
+    &#x27;&quot;user_agent&quot;:&quot;$http_user_agent&quot;}&#x27;;"><h4>JSON log format</h4><p>Log in JSON for log aggregation tools</p><div class="cb"><pre class="p10pre" id="s85" tabindex="0"><code>log_format json escape=json &#x27;{&quot;time&quot;:&quot;$time_iso8601&quot;,&#x27;
+    &#x27;&quot;remote_addr&quot;:&quot;$remote_addr&quot;,&#x27;
+    &#x27;&quot;method&quot;:&quot;$request_method&quot;,&#x27;
+    &#x27;&quot;uri&quot;:&quot;$request_uri&quot;,&#x27;
+    &#x27;&quot;status&quot;:$status,&#x27;
+    &#x27;&quot;body_bytes&quot;:$body_bytes_sent,&#x27;
+    &#x27;&quot;request_time&quot;:$request_time,&#x27;
+    &#x27;&quot;user_agent&quot;:&quot;$http_user_agent&quot;}&#x27;;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s85" aria-label="Copy: JSON log format"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx logging conditional logging skip logging for health checks and static files map $request_uri $loggable {
+    ~*\.(css|js|ico|jpg|png|gif|svg|woff2)$ 0;
+    /health 0;
+    default 1;
+}
+
+access_log /var/log/nginx/access.log combined if=$loggable;"><h4>Conditional logging</h4><p>Skip logging for health checks and static files</p><div class="cb"><pre class="p10pre" id="s86" tabindex="0"><code>map $request_uri $loggable {
+    ~*\.(css|js|ico|jpg|png|gif|svg|woff2)$ 0;
+    /health 0;
+    default 1;
+}
+
+access_log /var/log/nginx/access.log combined if=$loggable;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s86" aria-label="Copy: Conditional logging"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="nginx" data-q="nginx logging error log levels set specific error log verbosity error_log /var/log/nginx/error.log warn;
+
+# available levels:
+# debug, info, notice, warn, error, crit, alert, emerg"><h4>Error log levels</h4><p>Set specific error log verbosity</p><div class="cb"><pre class="p10pre" id="s87" tabindex="0"><code>error_log /var/log/nginx/error.log warn;
+
+# Available levels:
+# debug, info, notice, warn, error, crit, alert, emerg</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s87" aria-label="Copy: Error log levels"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-redirects">.htaccess: redirects</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess redirects force https redirect all http traffic to https rewriteengine on
+rewritecond %{https} !=on
+rewriterule ^(.*)$ https://%{http_host}/$1 [r=301,l]"><h4>Force HTTPS</h4><p>Redirect all HTTP traffic to HTTPS</p><div class="cb"><pre class="p10pre" id="s88" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s88" aria-label="Copy: Force HTTPS"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects remove www redirect www to non-www rewriteengine on
+rewritecond %{http_host} ^www\.(.+)$ [nc]
+rewriterule ^(.*)$ https://%1/$1 [r=301,l]"><h4>Remove www</h4><p>Redirect www to non-www</p><div class="cb"><pre class="p10pre" id="s89" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s89" aria-label="Copy: Remove www"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects add www redirect non-www to www rewriteengine on
+rewritecond %{http_host} !^www\. [nc]
+rewriterule ^(.*)$ https://www.%{http_host}/$1 [r=301,l]"><h4>Add www</h4><p>Redirect non-www to www</p><div class="cb"><pre class="p10pre" id="s90" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s90" aria-label="Copy: Add www"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects remove trailing slash strip trailing slash from urls rewriteengine on
+rewritecond %{request_filename} !-d
+rewriterule ^(.*)/$ /$1 [r=301,l]"><h4>Remove trailing slash</h4><p>Strip trailing slash from URLs</p><div class="cb"><pre class="p10pre" id="s91" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)/$ /$1 [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s91" aria-label="Copy: Remove trailing slash"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects add trailing slash add trailing slash to urls rewriteengine on
+rewritecond %{request_filename} !-f
+rewriterule ^(.*[^/])$ /$1/ [r=301,l]"><h4>Add trailing slash</h4><p>Add trailing slash to URLs</p><div class="cb"><pre class="p10pre" id="s92" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*[^/])$ /$1/ [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s92" aria-label="Copy: Add trailing slash"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects 301 redirect single page permanent redirect one url to another redirect 301 /old-page https://example.com/new-page"><h4>301 redirect single page</h4><p>Permanent redirect one URL to another</p><div class="cb"><pre class="p10pre" id="s93" tabindex="0"><code>Redirect 301 /old-page https://example.com/new-page</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s93" aria-label="Copy: 301 redirect single page"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects redirect entire directory redirect all urls under a directory redirectmatch 301 ^/old-dir/(.*)$ https://example.com/new-dir/$1"><h4>Redirect entire directory</h4><p>Redirect all URLs under a directory</p><div class="cb"><pre class="p10pre" id="s94" tabindex="0"><code>RedirectMatch 301 ^/old-dir/(.*)$ https://example.com/new-dir/$1</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s94" aria-label="Copy: Redirect entire directory"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess redirects domain redirect redirect entire domain to another rewriteengine on
+rewritecond %{http_host} ^old-domain\.com$ [nc]
+rewriterule ^(.*)$ https://new-domain.com/$1 [r=301,l]"><h4>Domain redirect</h4><p>Redirect entire domain to another</p><div class="cb"><pre class="p10pre" id="s95" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTP_HOST} ^old-domain\.com$ [NC]
+RewriteRule ^(.*)$ https://new-domain.com/$1 [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s95" aria-label="Copy: Domain redirect"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-rewrites">.htaccess: rewrites</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess rewrites clean urls (remove .php) serve pages without .php extension rewriteengine on
+rewritecond %{request_filename} !-d
+rewritecond %{request_filename}\.php -f
+rewriterule ^(.+)$ $1.php [l]"><h4>Clean URLs (remove .php)</h4><p>Serve pages without .php extension</p><div class="cb"><pre class="p10pre" id="s96" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.+)$ $1.php [L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s96" aria-label="Copy: Clean URLs (remove .php)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess rewrites clean urls (remove .html) serve pages without .html extension rewriteengine on
+rewritecond %{request_filename} !-d
+rewritecond %{request_filename}\.html -f
+rewriterule ^(.+)$ $1.html [l]"><h4>Clean URLs (remove .html)</h4><p>Serve pages without .html extension</p><div class="cb"><pre class="p10pre" id="s97" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.+)$ $1.html [L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s97" aria-label="Copy: Clean URLs (remove .html)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess rewrites front controller pattern route all requests through index.php rewriteengine on
+rewritecond %{request_filename} !-f
+rewritecond %{request_filename} !-d
+rewriterule ^(.*)$ /index.php?q=$1 [l,qsa]"><h4>Front controller pattern</h4><p>Route all requests through index.php</p><div class="cb"><pre class="p10pre" id="s98" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /index.php?q=$1 [L,QSA]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s98" aria-label="Copy: Front controller pattern"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess rewrites rewrite query string map old query params to new url structure rewriteengine on
+rewritecond %{query_string} ^id=([0-9]+)$
+rewriterule ^page\.php$ /page/%1? [r=301,l]"><h4>Rewrite query string</h4><p>Map old query params to new URL structure</p><div class="cb"><pre class="p10pre" id="s99" tabindex="0"><code>RewriteEngine On
+RewriteCond %{QUERY_STRING} ^id=([0-9]+)$
+RewriteRule ^page\.php$ /page/%1? [R=301,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s99" aria-label="Copy: Rewrite query string"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-security">.htaccess: security</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess security security headers add essential security http headers &lt;ifmodule mod_headers.c&gt;
+  header always set x-frame-options &quot;sameorigin&quot;
+  header always set x-content-type-options &quot;nosniff&quot;
+  header always set x-xss-protection &quot;1; mode=block&quot;
+  header always set referrer-policy &quot;strict-origin-when-cross-origin&quot;
+  header always set permissions-policy &quot;camera=(), microphone=(), geolocation=()&quot;
+  header always set strict-transport-security &quot;max-age=63072000; includesubdomains; preload&quot;
+&lt;/ifmodule&gt;"><h4>Security headers</h4><p>Add essential security HTTP headers</p><div class="cb"><pre class="p10pre" id="s100" tabindex="0"><code>&lt;IfModule mod_headers.c&gt;
+  Header always set X-Frame-Options &quot;SAMEORIGIN&quot;
+  Header always set X-Content-Type-Options &quot;nosniff&quot;
+  Header always set X-XSS-Protection &quot;1; mode=block&quot;
+  Header always set Referrer-Policy &quot;strict-origin-when-cross-origin&quot;
+  Header always set Permissions-Policy &quot;camera=(), microphone=(), geolocation=()&quot;
+  Header always set Strict-Transport-Security &quot;max-age=63072000; includeSubDomains; preload&quot;
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s100" aria-label="Copy: Security headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess security block dotfiles deny access to hidden files (.git, .env) &lt;filesmatch &quot;^\.&quot;&gt;
+  require all denied
+&lt;/filesmatch&gt;"><h4>Block dotfiles</h4><p>Deny access to hidden files (.git, .env)</p><div class="cb"><pre class="p10pre" id="s101" tabindex="0"><code>&lt;FilesMatch &quot;^\.&quot;&gt;
+  Require all denied
+&lt;/FilesMatch&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s101" aria-label="Copy: Block dotfiles"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess security block sensitive files block access to config and backup files &lt;filesmatch &quot;\.(bak|config|sql|ini|log|sh|inc|swp|dist|env)$&quot;&gt;
+  require all denied
+&lt;/filesmatch&gt;"><h4>Block sensitive files</h4><p>Block access to config and backup files</p><div class="cb"><pre class="p10pre" id="s102" tabindex="0"><code>&lt;FilesMatch &quot;\.(bak|config|sql|ini|log|sh|inc|swp|dist|env)$&quot;&gt;
+  Require all denied
+&lt;/FilesMatch&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s102" aria-label="Copy: Block sensitive files"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess security disable directory listing prevent directory index browsing options -indexes"><h4>Disable directory listing</h4><p>Prevent directory index browsing</p><div class="cb"><pre class="p10pre" id="s103" tabindex="0"><code>Options -Indexes</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s103" aria-label="Copy: Disable directory listing"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess security block bad bots block known scraper bots by user-agent rewriteengine on
+rewritecond %{http_user_agent} (ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|petalbot|bytespider) [nc]
+rewriterule .* - [f,l]"><h4>Block bad bots</h4><p>Block known scraper bots by User-Agent</p><div class="cb"><pre class="p10pre" id="s104" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTP_USER_AGENT} (AhrefsBot|SemrushBot|MJ12bot|DotBot|BLEXBot|PetalBot|Bytespider) [NC]
+RewriteRule .* - [F,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s104" aria-label="Copy: Block bad bots"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess security block ip access block or allow specific ip addresses &lt;requireall&gt;
+  require all granted
+  require not ip 192.168.1.100
+  require not ip 10.0.0.0/8
+&lt;/requireall&gt;"><h4>Block IP access</h4><p>Block or allow specific IP addresses</p><div class="cb"><pre class="p10pre" id="s105" tabindex="0"><code>&lt;RequireAll&gt;
+  Require all granted
+  Require not ip 192.168.1.100
+  Require not ip 10.0.0.0/8
+&lt;/RequireAll&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s105" aria-label="Copy: Block IP access"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-caching">.htaccess: caching</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess caching browser caching (expires) set expiry times for static assets &lt;ifmodule mod_expires.c&gt;
+  expiresactive on
+  expiresbytype image/jpeg &quot;access plus 1 year&quot;
+  expiresbytype image/png &quot;access plus 1 year&quot;
+  expiresbytype image/gif &quot;access plus 1 year&quot;
+  expiresbytype image/webp &quot;access plus 1 year&quot;
+  expiresbytype image/svg+xml &quot;access plus 1 year&quot;
+  expiresbytype text/css &quot;access plus 1 month&quot;
+  expiresbytype application/javascript &quot;access plus 1 month&quot;
+  expiresbytype application/font-woff2 &quot;access plus 1 year&quot;
+  expiresbytype text/html &quot;access plus 0 seconds&quot;
+&lt;/ifmodule&gt;"><h4>Browser caching (Expires)</h4><p>Set expiry times for static assets</p><div class="cb"><pre class="p10pre" id="s106" tabindex="0"><code>&lt;IfModule mod_expires.c&gt;
+  ExpiresActive On
+  ExpiresByType image/jpeg &quot;access plus 1 year&quot;
+  ExpiresByType image/png &quot;access plus 1 year&quot;
+  ExpiresByType image/gif &quot;access plus 1 year&quot;
+  ExpiresByType image/webp &quot;access plus 1 year&quot;
+  ExpiresByType image/svg+xml &quot;access plus 1 year&quot;
+  ExpiresByType text/css &quot;access plus 1 month&quot;
+  ExpiresByType application/javascript &quot;access plus 1 month&quot;
+  ExpiresByType application/font-woff2 &quot;access plus 1 year&quot;
+  ExpiresByType text/html &quot;access plus 0 seconds&quot;
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s106" aria-label="Copy: Browser caching (Expires)"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess caching cache-control headers set cache-control for static files &lt;ifmodule mod_headers.c&gt;
+  &lt;filesmatch &quot;\.(ico|jpg|jpeg|png|gif|webp|svg|css|js|woff2)$&quot;&gt;
+    header set cache-control &quot;max-age=2592000, public&quot;
+  &lt;/filesmatch&gt;
+  &lt;filesmatch &quot;\.(html|php)$&quot;&gt;
+    header set cache-control &quot;no-cache, no-store, must-revalidate&quot;
+  &lt;/filesmatch&gt;
+&lt;/ifmodule&gt;"><h4>Cache-Control headers</h4><p>Set Cache-Control for static files</p><div class="cb"><pre class="p10pre" id="s107" tabindex="0"><code>&lt;IfModule mod_headers.c&gt;
+  &lt;FilesMatch &quot;\.(ico|jpg|jpeg|png|gif|webp|svg|css|js|woff2)$&quot;&gt;
+    Header set Cache-Control &quot;max-age=2592000, public&quot;
+  &lt;/FilesMatch&gt;
+  &lt;FilesMatch &quot;\.(html|php)$&quot;&gt;
+    Header set Cache-Control &quot;no-cache, no-store, must-revalidate&quot;
+  &lt;/FilesMatch&gt;
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s107" aria-label="Copy: Cache-Control headers"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess caching disable etags disable etags for better caching consistency &lt;ifmodule mod_headers.c&gt;
+  header unset etag
+&lt;/ifmodule&gt;
+fileetag none"><h4>Disable ETags</h4><p>Disable ETags for better caching consistency</p><div class="cb"><pre class="p10pre" id="s108" tabindex="0"><code>&lt;IfModule mod_headers.c&gt;
+  Header unset ETag
+&lt;/IfModule&gt;
+FileETag None</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s108" aria-label="Copy: Disable ETags"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess caching gzip compression enable gzip compression for text assets &lt;ifmodule mod_deflate.c&gt;
+  addoutputfilterbytype deflate text/html
+  addoutputfilterbytype deflate text/css
+  addoutputfilterbytype deflate text/javascript
+  addoutputfilterbytype deflate application/javascript
+  addoutputfilterbytype deflate application/json
+  addoutputfilterbytype deflate application/xml
+  addoutputfilterbytype deflate image/svg+xml
+  addoutputfilterbytype deflate font/woff2
+&lt;/ifmodule&gt;"><h4>Gzip compression</h4><p>Enable gzip compression for text assets</p><div class="cb"><pre class="p10pre" id="s109" tabindex="0"><code>&lt;IfModule mod_deflate.c&gt;
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
+  AddOutputFilterByType DEFLATE font/woff2
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s109" aria-label="Copy: Gzip compression"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-cors">.htaccess: CORS</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess cors allow all origins allow cors from any origin &lt;ifmodule mod_headers.c&gt;
+  header set access-control-allow-origin &quot;*&quot;
+  header set access-control-allow-methods &quot;get, post, options&quot;
+  header set access-control-allow-headers &quot;content-type, authorization&quot;
+&lt;/ifmodule&gt;"><h4>Allow all origins</h4><p>Allow CORS from any origin</p><div class="cb"><pre class="p10pre" id="s110" tabindex="0"><code>&lt;IfModule mod_headers.c&gt;
+  Header set Access-Control-Allow-Origin &quot;*&quot;
+  Header set Access-Control-Allow-Methods &quot;GET, POST, OPTIONS&quot;
+  Header set Access-Control-Allow-Headers &quot;Content-Type, Authorization&quot;
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s110" aria-label="Copy: Allow all origins"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess cors allow specific origin allow cors only from a specific domain &lt;ifmodule mod_headers.c&gt;
+  header set access-control-allow-origin &quot;https://example.com&quot;
+  header set access-control-allow-methods &quot;get, post, options&quot;
+  header set access-control-allow-credentials &quot;true&quot;
+&lt;/ifmodule&gt;"><h4>Allow specific origin</h4><p>Allow CORS only from a specific domain</p><div class="cb"><pre class="p10pre" id="s111" tabindex="0"><code>&lt;IfModule mod_headers.c&gt;
+  Header set Access-Control-Allow-Origin &quot;https://example.com&quot;
+  Header set Access-Control-Allow-Methods &quot;GET, POST, OPTIONS&quot;
+  Header set Access-Control-Allow-Credentials &quot;true&quot;
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s111" aria-label="Copy: Allow specific origin"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess cors cors for fonts allow cross-origin font loading &lt;filesmatch &quot;\.(ttf|otf|woff|woff2|eot)$&quot;&gt;
+  &lt;ifmodule mod_headers.c&gt;
+    header set access-control-allow-origin &quot;*&quot;
+  &lt;/ifmodule&gt;
+&lt;/filesmatch&gt;"><h4>CORS for fonts</h4><p>Allow cross-origin font loading</p><div class="cb"><pre class="p10pre" id="s112" tabindex="0"><code>&lt;FilesMatch &quot;\.(ttf|otf|woff|woff2|eot)$&quot;&gt;
+  &lt;IfModule mod_headers.c&gt;
+    Header set Access-Control-Allow-Origin &quot;*&quot;
+  &lt;/IfModule&gt;
+&lt;/FilesMatch&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s112" aria-label="Copy: CORS for fonts"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-errors">.htaccess: error Pages</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess error pages custom error pages define custom error document pages errordocument 400 /errors/400.html
+errordocument 401 /errors/401.html
+errordocument 403 /errors/403.html
+errordocument 404 /errors/404.html
+errordocument 500 /errors/500.html
+errordocument 503 /errors/503.html"><h4>Custom error pages</h4><p>Define custom error document pages</p><div class="cb"><pre class="p10pre" id="s113" tabindex="0"><code>ErrorDocument 400 /errors/400.html
+ErrorDocument 401 /errors/401.html
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 500 /errors/500.html
+ErrorDocument 503 /errors/503.html</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s113" aria-label="Copy: Custom error pages"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess error pages maintenance mode show maintenance page for all visitors rewriteengine on
+rewritecond %{remote_addr} !^123\.456\.789\.0$
+rewritecond %{request_uri} !^/maintenance\.html$
+rewriterule ^(.*)$ /maintenance.html [r=503,l]
+
+errordocument 503 /maintenance.html"><h4>Maintenance mode</h4><p>Show maintenance page for all visitors</p><div class="cb"><pre class="p10pre" id="s114" tabindex="0"><code>RewriteEngine On
+RewriteCond %{REMOTE_ADDR} !^123\.456\.789\.0$
+RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+RewriteRule ^(.*)$ /maintenance.html [R=503,L]
+
+ErrorDocument 503 /maintenance.html</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s114" aria-label="Copy: Maintenance mode"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-php">.htaccess: pHP Settings</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess php settings upload and memory limits configure php upload and memory settings &lt;ifmodule mod_php.c&gt;
+  php_value upload_max_filesize 64m
+  php_value post_max_size 64m
+  php_value max_execution_time 300
+  php_value max_input_time 300
+  php_value memory_limit 256m
+&lt;/ifmodule&gt;"><h4>Upload and memory limits</h4><p>Configure PHP upload and memory settings</p><div class="cb"><pre class="p10pre" id="s115" tabindex="0"><code>&lt;IfModule mod_php.c&gt;
+  php_value upload_max_filesize 64M
+  php_value post_max_size 64M
+  php_value max_execution_time 300
+  php_value max_input_time 300
+  php_value memory_limit 256M
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s115" aria-label="Copy: Upload and memory limits"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess php settings disable error display hide php errors from visitors &lt;ifmodule mod_php.c&gt;
+  php_flag display_errors off
+  php_flag log_errors on
+  php_value error_log /path/to/php-errors.log
+&lt;/ifmodule&gt;"><h4>Disable error display</h4><p>Hide PHP errors from visitors</p><div class="cb"><pre class="p10pre" id="s116" tabindex="0"><code>&lt;IfModule mod_php.c&gt;
+  php_flag display_errors Off
+  php_flag log_errors On
+  php_value error_log /path/to/php-errors.log
+&lt;/IfModule&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s116" aria-label="Copy: Disable error display"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess php settings disable php in uploads prevent php execution in upload directory # place in /uploads/.htaccess
+&lt;filesmatch &quot;\.php$&quot;&gt;
+  require all denied
+&lt;/filesmatch&gt;
+
+php_flag engine off"><h4>Disable PHP in uploads</h4><p>Prevent PHP execution in upload directory</p><div class="cb"><pre class="p10pre" id="s117" tabindex="0"><code># Place in /uploads/.htaccess
+&lt;FilesMatch &quot;\.php$&quot;&gt;
+  Require all denied
+&lt;/FilesMatch&gt;
+
+php_flag engine off</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s117" aria-label="Copy: Disable PHP in uploads"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div><div class="of-gr" data-gr="htaccess"><h3 id="htaccess-auth">.htaccess: auth</h3><ul class="o-sn"><li data-g="htaccess" data-q="htaccess auth password protection require password for directory access authtype basic
+authname &quot;restricted area&quot;
+authuserfile /path/to/.htpasswd
+require valid-user"><h4>Password protection</h4><p>Require password for directory access</p><div class="cb"><pre class="p10pre" id="s118" tabindex="0"><code>AuthType Basic
+AuthName &quot;Restricted Area&quot;
+AuthUserFile /path/to/.htpasswd
+Require valid-user</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s118" aria-label="Copy: Password protection"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess auth protect single file require password for a specific file &lt;files &quot;admin.php&quot;&gt;
+  authtype basic
+  authname &quot;admin&quot;
+  authuserfile /path/to/.htpasswd
+  require valid-user
+&lt;/files&gt;"><h4>Protect single file</h4><p>Require password for a specific file</p><div class="cb"><pre class="p10pre" id="s119" tabindex="0"><code>&lt;Files &quot;admin.php&quot;&gt;
+  AuthType Basic
+  AuthName &quot;Admin&quot;
+  AuthUserFile /path/to/.htpasswd
+  Require valid-user
+&lt;/Files&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s119" aria-label="Copy: Protect single file"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess auth allow by ip only allow only specific ips &lt;requireany&gt;
+  require ip 192.168.1.0/24
+  require ip 10.0.0.1
+&lt;/requireany&gt;"><h4>Allow by IP only</h4><p>Allow only specific IPs</p><div class="cb"><pre class="p10pre" id="s120" tabindex="0"><code>&lt;RequireAny&gt;
+  Require ip 192.168.1.0/24
+  Require ip 10.0.0.1
+&lt;/RequireAny&gt;</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s120" aria-label="Copy: Allow by IP only"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li><li data-g="htaccess" data-q="htaccess auth hotlink protection prevent other sites from embedding your images rewriteengine on
+rewritecond %{http_referer} !^$
+rewritecond %{http_referer} !^https?://(www\.)?example\.com [nc]
+rewriterule \.(jpg|jpeg|png|gif|webp|svg)$ - [f,nc,l]"><h4>Hotlink protection</h4><p>Prevent other sites from embedding your images</p><div class="cb"><pre class="p10pre" id="s121" tabindex="0"><code>RewriteEngine On
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^https?://(www\.)?example\.com [NC]
+RewriteRule \.(jpg|jpeg|png|gif|webp|svg)$ - [F,NC,L]</code></pre><button type="button" class="btn btn--ghost btn--sm" data-copy="s121" aria-label="Copy: Hotlink protection"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-copy"></use></svg><span>Copy</span></button></div></li></ul></div></div><div class="ice" id="of-0" hidden><p><b>Nothing found</b></p><p>Try a command name or a word from it.</p><button type="button" class="btn btn--ghost" id="of-x">Show all</button></div></section><section class="sec" id="ref" aria-labelledby="ref-h"><div class="sec__head"><h2 id="ref-h">References</h2></div><ul class="p14d"><li><a href="status-codes-en.html">HTTP status codes</a><span>What 301, 404 or 502 means</span></li><li><a href="headers-en.html">HTTP headers</a><span>HSTS, CSP, Cache-Control</span></li><li><a href="ports-en.html">Ports</a><span>Which service uses which port</span></li><li><a href="dns-record-en.html">DNS records</a><span>A, MX, TXT, CAA</span></li><li><a href="cookbook-en.html">Cookbook</a><span>Monitoring and alert scripts</span></li><li><a href="how-to-en.html">How-to guides</a><span>Step-by-step setup</span></li></ul></section><section class="fin p10fin" aria-labelledby="fin-h"><div class="fin__txt"><h2 id="fin-h">Check that the setting works</h2><p>We will look at your site from outside: headers, redirects and compression.</p></div><div class="ctas"><a class="btn btn--primary btn--lg" href="https://enterno.io/en/">Check headers</a><a class="btn btn--ghost btn--lg" href="redirects-en.html">Check redirects</a></div></section></main>
+<footer class="foot"><div class="foot__in"><div class="foot__brand"><a class="foot__logo" href="https://enterno.io/en/"><img src="logo.svg" alt="" width="28" height="28">Enterno.io</a><p>Website monitoring and analysis tools</p><ul class="fsocs"><li><a class="fsoc" href="https://t.me/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/telegram.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>Telegram</span></a></li><li><a class="fsoc" href="https://vk.ru/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/vk.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>VK</span></a></li><li><a class="fsoc" href="https://dzen.ru/enterno_io" target="_blank" rel="noopener"><img class="lg" src="brand/dzen.svg" alt="" width="20" height="20" loading="lazy" decoding="async"><span>Dzen</span></a></li></ul><p class="foot__note">A concept for review. Links go to current enterno.io pages; the dashboards shown are made-up examples.</p></div><div class="fcols"><div class="fcol"><p class="fcol__h">Monitoring</p><ul><li><a href="monitoring-en.html">Website monitoring</a></li><li><a href="https://enterno.io/en/heartbeat">Cron job monitoring</a></li><li><a href="https://enterno.io/en/status-settings">Status pages</a></li><li><a href="integrations-en.html">Integrations and alerts</a></li><li><a href="https://enterno.io/en/incidents">Incidents</a></li><li><a href="https://enterno.io/en/ai-visibility">AI visibility</a></li><li><a href="https://enterno.io/en/seo-guard">SEO release check</a></li><li><a href="https://enterno.io/en/radar">Competitor radar</a></li></ul></div><div class="fcol"><p class="fcol__h">Site audit</p><ul><li><a href="headers-en.html">HTTP Headers</a></li><li><a href="https://enterno.io/en/extended">HTTP request</a></li><li><a href="https://enterno.io/en/health">Website health score</a></li><li><a href="https://enterno.io/en/speed">Website speed</a></li><li><a href="https://enterno.io/en/security">Security</a></li><li><a href="https://enterno.io/en/seo-audit">SEO Audit</a></li><li><a href="https://enterno.io/en/redirects">Redirect Chain</a></li><li><a href="https://enterno.io/en/broken-links">Broken Links</a></li><li><a href="https://enterno.io/en/protocol-test">HTTP/2 and HTTP/3</a></li><li><a href="https://enterno.io/en/har">HAR Analyzer</a></li><li><a href="https://enterno.io/en/http-status">HTTP status codes</a></li><li><a href="https://enterno.io/en/http-compare">HTTP Compare</a></li></ul></div><div class="fcol"><p class="fcol__h">DNS and domain</p><ul><li><a href="https://enterno.io/en/dns">DNS Lookup</a></li><li><a href="https://enterno.io/en/propagation">DNS propagation</a></li><li><a href="https://enterno.io/en/mx-lookup">MX Lookup</a></li><li><a href="https://enterno.io/en/whois">WHOIS</a></li><li><a href="https://enterno.io/en/subdomain-enum">Subdomains</a></li><li><a href="https://enterno.io/en/reverse-ip">Reverse IP lookup</a></li><li><a href="https://enterno.io/en/cms">CMS Detector</a></li><li><a href="https://enterno.io/en/tech-detect">Site technologies</a></li><li><a href="https://enterno.io/en/screenshot">Screenshot</a></li></ul></div><div class="fcol"><p class="fcol__h">Security</p><ul><li><a href="https://enterno.io/en/ssl">SSL Check</a></li><li><a href="https://enterno.io/en/csp">CSP</a></li><li><a href="https://enterno.io/en/cors">CORS</a></li><li><a href="https://enterno.io/en/cookie">Cookie</a></li><li><a href="https://enterno.io/en/password-generator">Password Generator</a></li><li><a href="https://enterno.io/en/mixed-content">Mixed content</a></li><li><a href="https://enterno.io/en/malware">Malware check</a></li><li><a href="https://enterno.io/en/php2shell">PHP2Shell</a></li><li><a href="https://enterno.io/en/nginx2root">nginx2root</a></li><li><a href="https://enterno.io/en/spam">Spam blacklists</a></li><li><a href="https://enterno.io/en/abuse">IP Abuse Check</a></li><li><a href="https://enterno.io/en/rkn">RKN Check</a></li><li><a href="https://enterno.io/en/compliance">Cookie consent</a></li></ul></div><div class="fcol"><p class="fcol__h">About</p><ul><li><a href="about-en.html">About us</a></li><li><a href="https://enterno.io/en/tools">All Tools</a></li><li><a href="pricing-en.html">Pricing</a></li><li><a href="https://enterno.io/en/api-docs">API Documentation</a></li><li><a href="https://enterno.io/en/mcp-server">MCP Server (Claude Desktop)</a></li><li><a href="articles-en.html">Articles</a></li><li><a href="help-en.html">Help</a></li><li><a href="https://enterno.io/en/compare">Comparisons</a></li><li><a href="https://enterno.io/en/verified">Verified by Enterno</a></li><li><a href="https://enterno.io/en/partners">Partner program</a></li><li><a href="https://enterno.io/en/referral">Referral Program</a></li><li><a href="https://enterno.io/en/advertise">Advertise</a></li><li><a href="monitoring-ips-en.html">Monitoring IP addresses</a></li><li><a href="contact-en.html">Contact</a></li></ul></div></div></div><ul class="fhubs"><li><a href="headers-en.html">HTTP Headers</a></li><li><a href="status-codes-en.html">Status Codes</a></li><li><a href="ssl-errors-en.html">SSL Errors</a></li><li><a href="ports-en.html">TCP/UDP Ports</a></li><li><a href="glossary-en.html">Glossary</a></li><li><a href="how-to-en.html">How-to Guides</a></li><li><a href="https://enterno.io/en/research">Research</a></li><li><a href="https://enterno.io/en/alternatives">Alternatives</a></li></ul><div class="foot__bot"><div><p>© 2025–2026 Enterno.io. All rights reserved.</p><p class="foot__consent">How we process personal data is described in the <a href="privacy-en.html">Privacy Policy</a>. Consent to processing is given separately, at sign-up and in forms (<a href="consent-en.html">consent text</a>); analytics cookies can be turned off in the cookie banner. The service is provided under its <a href="offer-en.html">Terms</a>.</p></div><p class="foot__meta">Hosted on Selectel · Development and design by <a href="https://enterno.ru" target="_blank" rel="noopener">enterno.ru</a></p></div></footer>
+
+<script>window.ENT_I18N = { "en": {"grpAct": "Quick actions", "grpPop": "Popular", "grpRecent": "Recent", "grpTools": "Tools", "grpCheck": "Check a site", "grpCab": "Dashboard", "chkHealth": "Check %s with Health Score", "none": "Nothing found for “%s”. Open <a href=\"https://enterno.io/en/tools\">all tools</a> or the <a href=\"https://enterno.io/en/help\">help center</a>.", "menuOpen": "Open menu", "menuClose": "Close menu", "allIn": "All in section", "allTools": "All tools", "actions": [["Create a free account", "https://enterno.io/en/register", "user", "", "out"], ["Sign in", "https://enterno.io/en/login", "log-out", "", "out"], ["Add monitor", "https://enterno.io/en/monitors", "plus", "", "in"], ["Pricing", "https://enterno.io/en/pricing", "credit-card", "", ""]], "popular": ["/health", "/ssl", "/dns", "/speed", "/whois", "/ping"], "st": {"usage": {"free-low": ["3 of 10", 30], "free-high": ["9 of 10", 90], "paid-low": ["42 of 150", 28], "paid-high": ["141 of 150", 94]}, "aria": "Plan “%p”, Monitors %s. Open monitors", "left": {"free": "1 monitor left", "paid": "9 monitors left"}, "plan": {"free": "Scout", "paid": "Navigator"}, "btnPlan": {"free": "Plan “Scout”", "paid": "Plan “Navigator”"}}} };</script>
+<script src="tools-data.js"></script>
+<script src="header.js"></script>
+<script type="application/json" id="p10d">{"plans": [{"k": "scout", "n": ["Разведчик", "Scout"], "rub": [0, 0], "usd": [0, 0], "mon": 10, "intv": 5, "hist": 14, "regs": 1, "team": false, "api": 200, "has": {"reg": false, "weekly": false, "csv": false, "domain": false, "brand": false, "sso": false}}, {"k": "explorer", "n": ["Следопыт", "Explorer"], "rub": [299, 2511], "usd": [5, 51], "mon": 30, "intv": 3, "hist": 30, "regs": 1, "team": false, "api": 500, "has": {"reg": false, "weekly": false, "csv": false, "domain": false, "brand": false, "sso": false}}, {"k": "starter", "n": ["Пионер", "Pioneer"], "rub": [490, 4116], "usd": [9, 91], "mon": 75, "intv": 3, "hist": 60, "regs": 1, "team": 1, "api": 1500, "has": {"reg": false, "weekly": false, "csv": true, "domain": false, "brand": false, "sso": false}}, {"k": "pro", "n": ["Штурман", "Navigator"], "rub": [1490, 12516], "usd": [19, 193], "mon": 150, "intv": 1, "hist": 90, "regs": 12, "team": 5, "api": 10000, "has": {"reg": true, "weekly": true, "csv": true, "domain": false, "brand": false, "sso": false}}, {"k": "business", "n": ["Капитан", "Captain"], "rub": [3990, 33516], "usd": [49, 499], "mon": 750, "intv": 1, "hist": 730, "regs": 12, "team": 30, "api": 100000, "has": {"reg": true, "weekly": true, "csv": true, "domain": true, "brand": true, "sso": true}}, {"k": "enterprise", "n": ["Командующий", "Commander"], "rub": [null, null], "usd": [null, null], "mon": "∞", "intv": 1, "hist": 730, "regs": 12, "team": "∞", "api": 500000, "has": {"reg": true, "weekly": true, "csv": true, "domain": true, "brand": true, "sso": true}}], "i": 1, "reg": "https://enterno.io/en/register", "up": "upgrade-en.html"}</script>
+<script src="pack10-core.js"></script>
+<script src="pack10.js"></script>
+<script src="pack11-core.js"></script>
+<script type="application/json" id="p11d">{}</script>
+<script src="pack11.js"></script>
+<script src="pack14-core.js"></script>
+<script src="pack14.js"></script>
+<script src="svc.js"></script>
+<script src="pack19.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
