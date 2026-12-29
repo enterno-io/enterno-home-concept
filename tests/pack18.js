@@ -9,7 +9,7 @@ const DOCS = ['privacy', 'offer', 'consent', 'marketing-consent', 'reviews-rules
 const ACT = { unsubscribe: 5, 'email-change': 8, 'watch-confirm': 9, 'reviews-complaint-confirm': 5, 'successful-payment': 6, 'failed-payment': 1, 403: 3 };
 const PART = process.env.PART || '';
 const on = k => !PART || PART === k;
-const ALONE = ['500', '503', 'offline'];
+const ALONE = ['500', 'error-503', 'offline'];
 const langs = process.env.ONLY_LANG ? [process.env.ONLY_LANG === 'en' ? '-en' : ''] : ['', '-en'];
 const widths = (process.argv[2] || '1440,390').split(',').map(Number);
 const src = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'svc_docs.json'), 'utf8'));
@@ -118,7 +118,7 @@ function measure() {
     const u = new URL(await p.$eval('a[href*="request_id"]', a => a.href));
     await p.goto(u.href); t('номер в обращении', (await p.inputValue('#ct-msg')).includes(u.searchParams.get('request_id')));
     for (const k of ALONE) { await go(k); await base(`${w} ${k}${l}`); await shot(k); t(k + ' автономность', !(await p.$$('link,img,script[src]')).length); }
-    for (const k of ['500', '503', 'unsubscribe', 'privacy']) {
+    for (const k of ['500', 'error-503', 'unsubscribe', 'privacy']) {
       const q = await b.newContext({ viewport: { width: w, height: 900 }, javaScriptEnabled: false });
       const n = await q.newPage();
       await n.goto('file://' + path.join(__dirname, '..', k + l + '.html'));
@@ -128,10 +128,10 @@ function measure() {
     }
     await go('email-change', '?state=late'); t('заголовок вкладки', (await p.title()).startsWith(await p.textContent('#h1')), await p.title());
     await go('500'); await Promise.all([p.waitForNavigation(), p.click('#r')]); t('500 повтор', /500/.test(p.url()));
-    await p.clock.install(); await go('503'); await p.clock.runFor(301000);
+    await p.clock.install(); await go('error-503'); await p.clock.runFor(301000);
     t('503 конец отсчета', (await p.textContent('#say')).length > 5, await p.textContent('#say'));
     await p.clock.resume();
-    await go('503'); await p.waitForTimeout(1300);
+    await go('error-503'); await p.waitForTimeout(1300);
     t('503 отсчет', /4:5\d/.test(await p.textContent('#n')) && /\d\d:\d\d/.test(await p.textContent('#at')));
     }
     t(w + l + ' ошибки скриптов', !err.length, err.join(' | '));

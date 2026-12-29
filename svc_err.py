@@ -14,6 +14,7 @@ h1{margin:0;color:#f0f2f8;font-size:2.5rem;font-weight:700;line-height:1.15;lett
 aside{padding:24px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#14171f}h2{margin:0;color:#f0f2f8;font-size:1.0625rem;font-weight:600}dl{margin:8px 0 0}dl div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}dl div:last-child{border:0}dt{color:#f0f2f8;font-weight:600}dd{margin:0;overflow-wrap:anywhere}code{font:400 .875rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 footer{padding-top:20px;padding-bottom:28px;color:#8494ae;font-size:.875rem}
 @media (max-width:760px){header,main,footer{padding-left:16px;padding-right:16px}main{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px;padding-bottom:40px}h1{font-size:1.875rem}.b a,.b button{width:100%}aside{padding:20px}dl div{grid-template-columns:minmax(0,1fr)}}"""
+NAME = {'503': 'error-503'}  # адрес 503.html GitHub Pages занимает своей страницей
 RID = '6f1c2a90-4b7e-4d15-9c38-0a5e7d21b46f'
 COPY = "var c=document.getElementById('c');if(c)c.hidden=false,c.onclick=function(){var t=document.getElementById('d').innerText,say=function(k){c.textContent=c.getAttribute(k);document.getElementById('say').textContent=c.textContent},ok=function(){say('data-ok')},no=function(){say('data-no')};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()};"
 RE = "document.getElementById('r').onclick=function(e){e.preventDefault();location.reload()};"
@@ -25,7 +26,7 @@ ONLINE = "window.addEventListener('online',function(){location.reload()});"
 
 def out(key, en, title, h1, lead, wait, acts, aside, js):
     t = lambda r, e: e if en else r
-    other = key + ('' if en else '-en') + '.html'
+    other = NAME.get(key, key) + ('' if en else '-en') + '.html'
     home = 'https://enterno.io' + t('/', '/en')
     return f'''<!DOCTYPE html>
 <html lang="{t('ru', 'en')}">
@@ -70,6 +71,6 @@ if __name__ == '__main__':
         for en in (False, True):
             h = page(key, en)
             assert 'ё' not in h and 'style="' not in h and not re.search(r'<link|<img|src=|@import|url\(https?', h)
-            f = key + ('-en' if en else '') + '.html'
+            f = NAME.get(key, key) + ('-en' if en else '') + '.html'
             (build.D / f).write_text(h, encoding='utf-8')
             print('ok', f, len(h.encode()))

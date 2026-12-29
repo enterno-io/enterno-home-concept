@@ -967,7 +967,7 @@ EN-версия — после согласования RU.
 
 ## Восемнадцатый пакет: служебные страницы, часть 2 (29.12.2026)
 
-Документы `privacy`, `offer`, `consent`, `marketing-consent`, `reviews-rules` (`svc_b.py`), экраны одного действия `unsubscribe`, `email-change`, `watch-confirm`, `reviews-complaint-confirm`, `successful-payment`, `failed-payment`, `403` (`svc_c.py`), автономные `500`, `503`, `offline` (`svc_err.py`). Все RU и `-en`. Сборка: `python3 pack17.py [ключ ...]` и `python3 svc_err.py`.
+Документы `privacy`, `offer`, `consent`, `marketing-consent`, `reviews-rules` (`svc_b.py`), экраны одного действия `unsubscribe`, `email-change`, `watch-confirm`, `reviews-complaint-confirm`, `successful-payment`, `failed-payment`, `403` (`svc_c.py`), автономные `500`, `error-503` (адрес `503.html` GitHub Pages занимает своей страницей), `offline` (`svc_err.py`). Все RU и `-en`. Сборка: `python3 pack17.py [ключ ...]` и `python3 svc_err.py`.
 
 - Текст документов лежит в `svc_docs.json` дословно, имя и ИНН заменены пометкой. При переносе берется текст с сайта, меняется только оформление. Блок «Коротко» юридической силы не имеет, его проверяет юрист.
 - Сохранить якоря `#privInventoryTitle`, `#privDsarTitle`, `#privConsentTitle`, `#marketing`, `#complaints`. Новые якоря пунктов: `#p6-3` для пункта 6.3.
