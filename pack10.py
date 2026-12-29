@@ -412,6 +412,9 @@ def page(key, lang, files=None, pack='pack10', ld=None):
     fn, tr, te, dr, de, path = (files or FILES)[key]
     main = f'<main id="main" class="hm tx p10{" p11" if pack != "pack10" else ""} p10-{key}" tabindex="-1">{fn()}</main>'
     build.ICONS = list(dict.fromkeys(build.ICONS + re.findall(r'href="#i-([a-z0-9-]+)"', main)))
+    # дословный текст документов обходит проверки букв и расстановку пробелов: он такой же, как на сайте
+    own = []
+    main = re.sub(r'<!--doc-->.*?<!--/doc-->|<a [^>]*lang="ru">.*?</a>', lambda m: own.append(m[0]) or f'<!--own{len(own) - 1}-->', main, flags=re.S)
     title, desc = (tr, dr) if i == 0 else (te, de)
     build.T[lang] = dict(build.T[lang], title=title)
     out = build.shell(lang, main)
@@ -431,7 +434,8 @@ def page(key, lang, files=None, pack='pack10', ld=None):
         assert not re.findall(r'[А-Яа-я]+', re.sub(r'<[^>]+>', ' ', main)), re.findall(r'[А-Яа-я]+', main)
     else:
         assert 'ChatGPT' not in out
-    return td.glue(out) if hasattr(td, 'glue') else out
+    out = td.glue(out) if hasattr(td, 'glue') else out
+    return re.sub(r'<!--own(\d+)-->', lambda m: own[int(m[1])], out)
 
 
 if __name__ == '__main__':

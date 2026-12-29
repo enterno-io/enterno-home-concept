@@ -1,4 +1,4 @@
-/* Служебные страницы: форма обращения, лента изменений, правило для файрвола, шкалы. В сеть ничего не уходит. */
+/* Служебные страницы: форма обращения, лента изменений, правило для файрвола, шкалы, документы, экраны одного действия. В сеть ничего не уходит. */
 (function () {
   'use strict';
   var en = document.documentElement.lang === 'en', T = function (r, e) { return en ? e : r; };
@@ -62,4 +62,52 @@
     var v = +ms.value; $('#ms-o').textContent = v;
     $$('[data-b]').forEach(function (d) { var l = 'F'; d.getAttribute('data-b').split(',').some(function (x, k) { if (x !== '' && v >= +x) { l = ['A+', 'A', 'B', 'C', 'D'][k]; return true; } return false; }); d.textContent = l; });
   });
+
+  /* документы: печать и реестр cookie. В макете cookie не меняются, кнопка только показывает состояние */
+  if ($('.sd') && window.matchMedia('(max-width:1100px)').matches) $('.kb-toc details').open = false; /* на узком экране длинное содержание свернуто */
+  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+  $$('[data-ck]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var off = b.getAttribute('data-ck') !== 'off', n = b.getAttribute('aria-label').replace(/^\S+ /, '');
+      b.setAttribute('data-ck', off ? 'off' : ''); b.textContent = off ? T('Включить', 'Enable') : T('Отключить', 'Disable');
+      b.setAttribute('aria-label', b.textContent + ' ' + n); $('#ck-n').textContent = n + ': ' + (off ? T('отключено', 'disabled') : T('включено', 'enabled'));
+    });
+  });
+
+  /* экраны одного действия: состояние из ?state=, переключатель и кнопка действия */
+  var sp = $('#sp');
+  if (sp) (function () {
+    var st = $$('[data-st]'), name = document.title;
+    function show(k, move) {
+      var t = $$('[data-t]').filter(function (x) { return x.getAttribute('data-t') === k; })[0];
+      if (!t) return;
+      sp.replaceChildren(t.content.cloneNode(true));
+      st.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-st') === k)); });
+      try { history.replaceState(null, '', location.pathname + (st.length && k !== st[0].getAttribute('data-st') ? '?state=' + k : '')); } catch (e) { /* файл открыт с диска */ }
+      document.title = st.length && k === st[0].getAttribute('data-st') ? name : $('#h1').textContent + ' · Enterno.io';
+      if (move) $('#h1').focus();
+    }
+    st.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-st')); }); });
+    sp.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-go')) show(b.getAttribute('data-go'), true);
+      if (b.hasAttribute('data-re')) location.reload();
+      if (b.hasAttribute('data-rq')) {
+        var x = $$('.sp-i .p10d > div').map(function (d) { return $('dt', d).textContent + ': ' + $('dd', d).textContent; }).join('\n');
+        var say = function (m) { $('span', b).textContent = m; $('#rq-n').textContent = m; };
+        if (!navigator.clipboard) { say(T('Выделите номер запроса и скопируйте', 'Select the request ID and copy it')); return; }
+        navigator.clipboard.writeText(x).then(function () { say(T('Скопировано', 'Copied')); }, function () { say(T('Выделите номер запроса и скопируйте', 'Select the request ID and copy it')); });
+      }
+    });
+    sp.addEventListener('submit', function (e) {
+      e.preventDefault(); var bad = null;
+      ['wc-t', 'wc-p'].forEach(function (id) {
+        var c = $('#' + id); $('#' + id + '-e').textContent = c.checked ? '' : T('Отметьте, чтобы продолжить', 'Tick this box to continue');
+        if (c.checked) c.removeAttribute('aria-invalid'); else { c.setAttribute('aria-invalid', 'true'); bad = bad || c; }
+      });
+      if (bad) bad.focus(); else show('made', true);
+    });
+    sp.addEventListener('change', function (e) { if (e.target.checked && $('#' + e.target.id + '-e')) { $('#' + e.target.id + '-e').textContent = ''; e.target.removeAttribute('aria-invalid'); } });
+    var k = new URLSearchParams(location.search).get('state'); if (k) show(k);
+  })();
 })();
